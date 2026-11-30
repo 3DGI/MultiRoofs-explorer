@@ -1,0 +1,65 @@
+import { AmbientLight, HemisphereLight } from "three";
+import { MapCityJsonViewer } from "vimoc/maplibre/cityjson";
+import { terrain } from "./map-config";
+
+class MultiRoofsMapViewer extends MapCityJsonViewer {
+  refreshAttributionControl() {
+    if (!this.map) return;
+    this.attributionObserver?.disconnect();
+    this.attributionControl?.onRemove();
+    this.attributionControl = this.createAttributionControl();
+
+    // Keep MapLibre's source tracking and sanitization in a detached control.
+    const control = this.attributionControl.onAdd(this.map);
+    this.attributionContent = control.querySelector(
+      ".maplibregl-ctrl-attrib-inner",
+    );
+    const notify = () => this.emit("attribution-change");
+    this.attributionObserver = new MutationObserver(notify);
+    this.attributionObserver.observe(this.attributionContent, {
+      childList: true,
+      subtree: true,
+    });
+    notify();
+  }
+
+  destroy() {
+    this.attributionObserver?.disconnect();
+    this.attributionControl?.onRemove();
+    this.attributionControl = null;
+    super.destroy();
+  }
+
+  onSceneReady() {
+    super.onSceneReady();
+    // The pinned VIMOC release supplies camera-following lights.
+    for (const child of [...this.scene.children]) {
+      if (child.isLight) child.removeFromParent();
+    }
+
+    const hemisphere = new HemisphereLight(0xffffff, 0x777777, 1.75);
+    hemisphere.position.set(0.6, 1, -0.4);
+    this.scene.add(new AmbientLight(0xffffff, 0.9), hemisphere);
+  }
+}
+
+export function createMapViewer(container) {
+  const showTerrain = terrain.heightMode !== "flat";
+  const viewer = new MultiRoofsMapViewer(container, {
+    toLngLat: (longitude, latitude, height) => [longitude, latitude, height],
+    enablePicking: false,
+    showTerrain,
+    showHillshade: false,
+    fitOnLoad: false,
+    config: {
+      mapStyleUrl: "https://tiles.openfreemap.org/styles/positron",
+      terrainTileJsonUrl: showTerrain ? terrain.tileJsonUrl : undefined,
+      terrainEncoding: terrain.encoding,
+    },
+  });
+
+  viewer.map.jumpTo({ center: [4.4777, 51.917], zoom: 14, pitch: 35 });
+  viewer.map.getCanvas().setAttribute("aria-label", "MultiRoofs map");
+
+  return viewer;
+}

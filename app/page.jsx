@@ -1,7 +1,5 @@
+import Explorer from "./explorer";
+
 export default function Home() {
-  return (
-    <main>
-      <h1>MultiRoofs</h1>
-    </main>
-  );
+  return <Explorer />;
 }

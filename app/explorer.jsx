@@ -219,7 +219,7 @@ export default function Explorer() {
       <input
         ref={fileInput}
         type="file"
-        accept=".json,.cityjson,.jsonl,application/json"
+        accept=".city.json"
         aria-label="CityJSON file"
         hidden
         onChange={onFileChange}

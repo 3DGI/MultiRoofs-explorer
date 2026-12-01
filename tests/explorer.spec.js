@@ -26,6 +26,12 @@ function cityJson(
   return JSON.stringify({
     type: "CityJSON",
     version: "2.0",
+    extensions: {
+      multiroofs: {
+        url: "https://raw.githubusercontent.com/MultiRoofs/cityjson-extension/main/multiroofs.ext.json",
+        version: "0.3.0",
+      },
+    },
     transform: { scale, translate },
     metadata: {
       referenceSystem: `https://www.opengis.net/def/crs/EPSG/0/${crs}`,
@@ -217,14 +223,29 @@ test("fills the viewport and imports files dropped over map controls", async ({
   if (heightMode === "flat") expect(terrainRequests).toEqual([]);
 });
 
-test("rejects CityJSON and CityJSONSeq files that omit the CRS", async ({
-  page,
-}) => {
-  const { type, version, transform, CityObjects, vertices } = JSON.parse(
+test("rejects a CityJSON document that omits the CRS", async ({ page }) => {
+  const document = JSON.parse(cityJson([4.47, 51.917, 0]));
+  delete document.metadata.referenceSystem;
+
+  await page.goto("/");
+  const canvas = page.getByLabel("MultiRoofs map");
+  await expect(canvas).toBeVisible();
+  await dropFile(canvas, "missing-crs.city.json", JSON.stringify(document));
+  const error = page.locator('[data-slot="toast"][data-type="error"]');
+  await expect(error).toContainText("Could not open missing-crs.city.json");
+  await expect(error).toContainText("metadata.referenceSystem");
+  await expect(
+    page.getByRole("dialog", { name: "Loading CityJSON" }),
+  ).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Browse files" }),
+  ).toBeVisible();
+});
+
+test("rejects CityJSON sequences even when renamed", async ({ page }) => {
+  const { CityObjects, vertices, ...header } = JSON.parse(
     cityJson([4.47, 51.917, 0]),
   );
-  const header = { type, version, transform };
-  const document = JSON.stringify({ ...header, CityObjects, vertices });
   const sequence = [
     JSON.stringify(header),
     JSON.stringify({
@@ -238,24 +259,98 @@ test("rejects CityJSON and CityJSONSeq files that omit the CRS", async ({
   await page.goto("/");
   const canvas = page.getByLabel("MultiRoofs map");
   await expect(canvas).toBeVisible();
-  for (const [filename, contents] of [
-    ["missing-crs.city.json", document],
-    ["missing-crs.city.jsonl", sequence],
+  for (const [filename, message] of [
+    ["sequence.city.jsonl", "with the .city.json extension"],
+    ["sequence.city.json", "Expected a CityJSON object"],
   ]) {
-    await dropFile(canvas, filename, contents);
+    await dropFile(canvas, filename, sequence);
     const error = page
       .locator('[data-slot="toast"][data-type="error"]')
-      .filter({
-        has: page.getByText(`Could not open ${filename}`, { exact: true }),
-      });
-    await expect(error).toContainText("metadata.referenceSystem");
-    await expect(
-      page.getByRole("dialog", { name: "Loading CityJSON" }),
-    ).toBeHidden();
+      .first();
+    await expect(error).toContainText(`Could not open ${filename}`);
+    await expect(error).toContainText(message);
     await expect(
       page.getByRole("button", { name: "Browse files" }),
     ).toBeVisible();
   }
+});
+
+test("rejects incompatible MultiRoofs replacements and retains the model", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const canvas = page.getByLabel("MultiRoofs map");
+  await expect(canvas).toBeVisible();
+  const original = cityJson([4.47, 51.917, 0]);
+  await dropModel(canvas, "original.city.json", original);
+
+  const cases = [
+    [
+      "missing-extension",
+      "must declare the multiroofs extension",
+      (document) => {
+        delete document.extensions;
+      },
+    ],
+    [
+      "missing-version",
+      'version as "0.3.0"',
+      (document) => {
+        delete document.extensions.multiroofs.version;
+      },
+    ],
+    [
+      "wrong-version",
+      'version as "0.3.0"',
+      (document) => {
+        document.extensions.multiroofs.version = "0.3.1";
+      },
+    ],
+    [
+      "parentless",
+      'BuildingPart "parentless" must reference a parent Building',
+      (document) => {
+        document.CityObjects.parentless = { type: "BuildingPart" };
+      },
+    ],
+    [
+      "dangling",
+      'BuildingPart "dangling" must reference a parent Building',
+      (document) => {
+        document.CityObjects.dangling = {
+          type: "BuildingPart",
+          parents: ["missing"],
+        };
+      },
+    ],
+    [
+      "non-building",
+      'BuildingPart "non-building" must reference a parent Building',
+      (document) => {
+        document.CityObjects.road = { type: "Road" };
+        document.CityObjects["non-building"] = {
+          type: "BuildingPart",
+          parents: ["road"],
+        };
+      },
+    ],
+  ];
+  for (const [name, message, modify] of cases) {
+    const replacement = JSON.parse(original);
+    modify(replacement);
+    const filename = `${name}.city.json`;
+    await dropFile(canvas, filename, JSON.stringify(replacement));
+    const error = page
+      .locator('[data-slot="toast"][data-type="error"]')
+      .first();
+    await expect(error).toContainText(`Could not open ${filename}`);
+    await expect(error).toContainText(message);
+    await error.getByRole("button", { name: "Dismiss notification" }).click();
+  }
+  await page.getByRole("button", { name: "MultiRoofs" }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Zoom to model" }),
+  ).toBeVisible();
 });
 
 test("navigates the map with the keyboard and draggable compass", async ({
@@ -336,7 +431,7 @@ async function mockGeoid(page, requests) {
   });
 }
 
-test("clears a stalled Dutch CityJSONSeq import and lets the same file load on retry", async ({
+test("clears a stalled Dutch CityJSON import and lets the same file load on retry", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -372,19 +467,11 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
     body: geoidTile,
   });
 
-  const { version, transform, metadata, CityObjects, vertices } = JSON.parse(
-    cityJson([120000, 485000, 5], { crs: 7415, scale: [1, 1, 1] }),
-  );
-  const sequence = [
-    JSON.stringify({ type: "CityJSON", version, transform, metadata }),
-    JSON.stringify({
-      type: "CityJSONFeature",
-      id: "building",
-      CityObjects,
-      vertices,
-    }),
-  ].join("\n");
-  const filename = "dutch.city.jsonl";
+  const document = cityJson([120000, 485000, 5], {
+    crs: 7415,
+    scale: [1, 1, 1],
+  });
+  const filename = "dutch.city.json";
 
   await page.goto("/");
   const canvas = page.getByLabel("MultiRoofs map");
@@ -405,7 +492,7 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
     stalledUrl = url;
     await Promise.all([
       page.waitForRequest(url),
-      dropFile(canvas, filename, sequence),
+      dropFile(canvas, filename, document),
     ]);
     await expect(dialog).toBeVisible();
     await expect(errors).toHaveCount(index + 1);
@@ -414,7 +501,7 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
   }
 
   stalledUrl = undefined;
-  await dropModel(canvas, filename, sequence);
+  await dropModel(canvas, filename, document);
   await expect(errors).toHaveCount(stalledRequests.length);
 });
 
@@ -553,6 +640,10 @@ test("opens the native picker from the keyboard and removes the model", async ({
     page.getByRole("button", { name: "Zoom in", exact: true }),
   ).toBeVisible();
 
+  await expect(page.getByLabel("CityJSON file")).toHaveAttribute(
+    "accept",
+    ".city.json",
+  );
   const trigger = page.getByRole("button", { name: "MultiRoofs" });
   const chooserPromise = page.waitForEvent("filechooser");
   await trigger.focus();

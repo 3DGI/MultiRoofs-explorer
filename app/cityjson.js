@@ -129,9 +129,42 @@ async function readHeightGrid(name, tiff) {
   };
 }
 
+function validateMultiRoofsDocument(text) {
+  const { extensions, CityObjects } = JSON.parse(text);
+  const extension = extensions?.multiroofs;
+  if (!extension) {
+    throw new Error("CityJSON must declare the multiroofs extension.");
+  }
+  if (extension.version !== "0.3.0") {
+    throw new Error(
+      'CityJSON must declare extensions.multiroofs.version as "0.3.0".',
+    );
+  }
+
+  for (const [id, object] of Object.entries(CityObjects)) {
+    if (object.type !== "BuildingPart") continue;
+    const hasBuildingParent =
+      Array.isArray(object.parents) &&
+      object.parents.some(
+        (parentId) =>
+          typeof parentId === "string" &&
+          Object.hasOwn(CityObjects, parentId) &&
+          CityObjects[parentId].type === "Building",
+      );
+    if (!hasBuildingParent) {
+      throw new Error(`BuildingPart "${id}" must reference a parent Building.`);
+    }
+  }
+}
+
 export async function loadModel(file) {
+  if (!file.name.toLowerCase().endsWith(".city.json")) {
+    throw new Error("Open a CityJSON document with the .city.json extension.");
+  }
   const dataset = await loadCityJsonFromFile(file, {
+    cityJsonKind: "document",
     normalizeObjectHeights: terrain.heightMode === "flat",
+    onLoad: (_dataset, text) => validateMultiRoofsDocument(text),
   });
   const hasPolygons = dataset.features.some((feature) =>
     feature.objects.some((object) =>

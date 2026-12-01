@@ -3,6 +3,7 @@
   "files": {
     "includes": [
       "**",
+      "!!tmp",
       "!!**/.agents",
       "!!**/.aws",
       "!!**/.codex",

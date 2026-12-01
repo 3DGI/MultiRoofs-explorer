@@ -36,7 +36,8 @@ The explorer installs its shared renderer from
 [3DGI/vimoc on GitHub](https://github.com/3DGI/vimoc). The dependency in
 `package.json` pins the revision used by the explorer.
 
-The view starts in Rotterdam with the OpenFreeMap Positron basemap. Set
+The map opens after a model is imported and uses the OpenFreeMap Positron
+basemap. Set
 `NEXT_PUBLIC_CITYJSON_HEIGHT_MODE` before running `npm run dev` or `npm run build`
 to choose how object heights are displayed.
 

@@ -36,38 +36,19 @@ export default function Explorer() {
   const viewerRef = useRef(null);
   const importRequest = useRef(0);
   const [toast] = useState(() => createToaster({ duration: Infinity }));
-  const [mapViewer, setMapViewer] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [model, setModel] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    let disposed = false;
-    let viewer;
-    viewerRef.current = import("./map-viewer")
-      .then(({ createMapViewer }) => {
-        if (disposed) return null;
-        viewer = createMapViewer(mapElement.current);
-        setMapViewer(viewer);
-        return viewer;
-      })
-      .catch(() => {
-        if (!disposed) {
-          toast.error("The map could not start", {
-            description: "Reload the page in a browser with WebGL support.",
-          });
-        }
-        return null;
-      });
-
-    return () => {
-      disposed = true;
+  useEffect(
+    () => () => {
       importRequest.current += 1;
+      viewerRef.current?.destroy();
       viewerRef.current = null;
       toast.dismiss();
-      viewer?.destroy();
-    };
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     if (!document.modelContext?.registerTool) return;
@@ -80,14 +61,21 @@ export default function Explorer() {
       setLoading(true);
 
       try {
-        const [viewer, dataset] = await Promise.all([
-          viewerRef.current,
+        const [dataset, { createMapViewer }] = await Promise.all([
           import("./cityjson").then(({ loadModel }) => loadModel(file)),
+          import("./map-viewer"),
         ]);
-        if (request !== importRequest.current || !viewer) return;
-        viewer.setData(dataset);
+        if (request !== importRequest.current) return;
+
+        let viewer = viewerRef.current;
+        if (viewer) {
+          viewer.setData(dataset);
+        } else {
+          viewer = createMapViewer(mapElement.current, dataset);
+          viewerRef.current = viewer;
+        }
         viewer.fitToData();
-        setModel({ dataset, request });
+        setModel({ dataset, request, viewer });
       } catch (error) {
         if (request === importRequest.current) {
           toast.error(`Could not open ${file.name}`, {
@@ -162,18 +150,18 @@ export default function Explorer() {
     if (file) void loadFile(file);
   }
 
-  async function onMenuAction(action) {
+  function onMenuAction(action) {
     if (action === "open") {
       openFilePicker();
       return;
     }
-    const viewer = await viewerRef.current;
+    const viewer = viewerRef.current;
     if (action === "fit") {
       viewer?.fitToData();
     } else if (action === "remove") {
       importRequest.current += 1;
-      viewer?.setData(null);
-      viewer?.cityLayer.setAttributeColors(null);
+      viewer?.destroy();
+      viewerRef.current = null;
       setModel(null);
       setLoading(false);
     }
@@ -181,7 +169,7 @@ export default function Explorer() {
 
   return (
     <main className="explorer">
-      <div className="map-pane" ref={mapElement} />
+      <div className="map-pane" ref={mapElement} inert={!model} />
 
       <div className="app-heading">
         <Menu onAction={onMenuAction}>
@@ -206,14 +194,18 @@ export default function Explorer() {
         </Menu>
       </div>
 
-      {mapViewer && <MapNavigation map={mapViewer.map} />}
-
       {model && (
-        <AttributeColormap
-          key={model.request}
-          dataset={model.dataset}
-          layer={mapViewer.cityLayer}
-        />
+        <>
+          <MapNavigation map={model.viewer.map} />
+          <AttributeColormap
+            key={model.request}
+            dataset={model.dataset}
+            layer={model.viewer.cityLayer}
+          />
+          <div className="map-footer">
+            <MapAttribution viewer={model.viewer} />
+          </div>
+        </>
       )}
 
       <input
@@ -225,8 +217,8 @@ export default function Explorer() {
         onChange={onFileChange}
       />
 
-      <div className="map-footer">
-        {!model && (
+      {!model && (
+        <div className="landing">
           <div className="file-status">
             <p className="file-message">
               Drop a CityJSON file anywhere in this window.
@@ -239,9 +231,8 @@ export default function Explorer() {
               Browse files
             </Button>
           </div>
-        )}
-        {mapViewer && <MapAttribution viewer={mapViewer} />}
-      </div>
+        </div>
+      )}
 
       <Dialog open={loading} dismissible={false}>
         <DialogBackdrop />

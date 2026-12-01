@@ -167,12 +167,33 @@ test("fills the viewport and imports files dropped over map controls", async ({
 }) => {
   await page.clock.install();
   const terrainRequests = [];
+  const basemapRequests = [];
   page.on("request", (request) => {
+    if (request.url() === basemapUrl) basemapRequests.push(request.url());
     if (request.url().startsWith("https://terrain.reearth.land/")) {
       terrainRequests.push(request.url());
     }
   });
   await page.goto("/");
+  const trigger = page.getByRole("button", { name: "MultiRoofs" });
+  const canvas = page.getByLabel("MultiRoofs map");
+  const navigation = page.getByRole("toolbar", { name: "Map navigation" });
+  const browse = page.getByRole("button", { name: "Browse files" });
+  await expect(trigger).toBeVisible();
+  await expect(browse).toBeVisible();
+  await expect(canvas).toBeHidden();
+  await expect(navigation).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Map attribution" }),
+  ).toBeHidden();
+  const prompt = await page.locator(".file-status").boundingBox();
+  const viewport = page.viewportSize();
+  expect(prompt.x + prompt.width / 2).toBeCloseTo(viewport.width / 2, 0);
+  expect(prompt.y + prompt.height / 2).toBeCloseTo(viewport.height / 2, 0);
+  expect(basemapRequests).toEqual([]);
+  expect(terrainRequests).toEqual([]);
+
+  await dropModel(trigger, "first.city.json", cityJson([4.47, 51.917, 0]));
   const attribution = page.getByRole("button", { name: "Map attribution" });
   const credit = page.getByRole("link", { name: "Test basemap" });
   await expect(attribution).toHaveAttribute("aria-expanded", "false");
@@ -187,13 +208,9 @@ test("fills the viewport and imports files dropped over map controls", async ({
   await expect(attribution).toHaveAttribute("aria-expanded", "false");
   await expect(credit).toBeHidden();
 
-  const canvas = page.getByLabel("MultiRoofs map");
   await expect(canvas).toBeVisible();
   const mapSize = await canvas.boundingBox();
   expect(mapSize).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
-
-  const trigger = page.getByRole("button", { name: "MultiRoofs" });
-  await dropModel(trigger, "first.city.json", cityJson([4.47, 51.917, 0]));
 
   await dropModel(
     page.getByRole("button", { name: "Zoom in", exact: true }),
@@ -236,13 +253,12 @@ test("rejects CityJSON and CityJSONSeq files that omit the CRS", async ({
   ].join("\n");
 
   await page.goto("/");
-  const canvas = page.getByLabel("MultiRoofs map");
-  await expect(canvas).toBeVisible();
+  const landing = page.getByRole("main");
   for (const [filename, contents] of [
     ["missing-crs.city.json", document],
     ["missing-crs.city.jsonl", sequence],
   ]) {
-    await dropFile(canvas, filename, contents);
+    await dropFile(landing, filename, contents);
     const error = page
       .locator('[data-slot="toast"][data-type="error"]')
       .filter({
@@ -263,6 +279,11 @@ test("navigates the map with the keyboard and draggable compass", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await dropModel(
+    page.getByRole("main"),
+    "navigation.city.json",
+    cityJson([4.47, 51.917, 0]),
+  );
 
   const navigation = page.getByRole("toolbar", { name: "Map navigation" });
   const zoomIn = navigation.getByRole("button", { name: "Zoom in" });
@@ -387,8 +408,7 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
   const filename = "dutch.city.jsonl";
 
   await page.goto("/");
-  const canvas = page.getByLabel("MultiRoofs map");
-  await expect(canvas).toBeVisible();
+  const target = page.getByRole("main");
   const errors = page.locator('[data-slot="toast"][data-type="error"]');
   const dialog = page.getByRole("dialog", { name: "Loading CityJSON" });
 
@@ -405,7 +425,7 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
     stalledUrl = url;
     await Promise.all([
       page.waitForRequest(url),
-      dropFile(canvas, filename, sequence),
+      dropFile(target, filename, sequence),
     ]);
     await expect(dialog).toBeVisible();
     await expect(errors).toHaveCount(index + 1);
@@ -414,7 +434,7 @@ test("clears a stalled Dutch CityJSONSeq import and lets the same file load on r
   }
 
   stalledUrl = undefined;
-  await dropModel(canvas, filename, sequence);
+  await dropModel(target, filename, sequence);
   await expect(errors).toHaveCount(stalledRequests.length);
 });
 
@@ -447,11 +467,10 @@ test("imports Belgian compound CRSs using the configured height mode", async ({
     heightMode === "egm2008" ? ["metadata", "/test-geoid/5/16/10.png"] : [];
 
   await page.goto("/");
-  const canvas = page.getByLabel("MultiRoofs map");
-  await expect(canvas).toBeVisible();
+  const target = page.getByRole("main");
 
   await dropModel(
-    canvas,
+    target,
     "ellipsoidal.city.json",
     cityJson([4.47, 51.917, 10]),
   );
@@ -459,7 +478,7 @@ test("imports Belgian compound CRSs using the configured height mode", async ({
   expect(gridRequests).toEqual([]);
 
   await dropModel(
-    canvas,
+    target,
     "lambert-2008.city.json",
     cityJson([656961.738, 692379.444, 5.56], { crs: 8370, scale: [1, 1, 1] }),
   );
@@ -467,7 +486,7 @@ test("imports Belgian compound CRSs using the configured height mode", async ({
   expect(geoidRequests).toEqual(expectedGeoid);
 
   await dropModel(
-    canvas,
+    target,
     "lambert-72.city.json",
     cityJson([156964.706, 192378.256, 5.56], { crs: 6190, scale: [1, 1, 1] }),
   );
@@ -508,8 +527,7 @@ test("imports mainland French and German compound CRSs using the configured heig
   await mockGeoid(page, geoidRequests);
 
   await page.goto("/");
-  const canvas = page.getByLabel("MultiRoofs map");
-  await expect(canvas).toBeVisible();
+  const target = page.getByRole("main");
 
   const cities = [
     ["paris.city.json", 5698, [652469.023, 6862035.259, 30]],
@@ -517,7 +535,7 @@ test("imports mainland French and German compound CRSs using the configured heig
   ];
   for (const [name, crs, coordinates] of cities) {
     await dropModel(
-      canvas,
+      target,
       name,
       cityJson(coordinates, { crs, scale: [1, 1, 1] }),
     );
@@ -528,7 +546,7 @@ test("imports mainland French and German compound CRSs using the configured heig
     expect(geoidRequests).toEqual([]);
 
     await dropFile(
-      canvas,
+      target,
       "zurich.city.json",
       cityJson([465403.284, 5247150.839, 60], { crs: 5555, scale: [1, 1, 1] }),
     );
@@ -549,9 +567,8 @@ test("opens the native picker from the keyboard and removes the model", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Zoom in", exact: true }),
-  ).toBeVisible();
+  const navigation = page.getByRole("toolbar", { name: "Map navigation" });
+  await expect(navigation).toBeHidden();
 
   const trigger = page.getByRole("button", { name: "MultiRoofs" });
   const chooserPromise = page.waitForEvent("filechooser");
@@ -569,6 +586,7 @@ test("opens the native picker from the keyboard and removes the model", async ({
     buffer: Buffer.from(cityJson([4.48, 51.917, 0])),
   });
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
+  await expect(navigation).toBeVisible();
 
   await trigger.click();
   await expect(
@@ -578,7 +596,15 @@ test("opens the native picker from the keyboard and removes the model", async ({
   await expect(
     page.getByText("Drop a CityJSON file", { exact: false }),
   ).toBeVisible();
+  await expect(page.getByLabel("MultiRoofs map")).toHaveCount(0);
+  await expect(navigation).toBeHidden();
   await expect(trigger).toBeFocused();
+  await dropModel(
+    page.getByRole("main"),
+    "reopened.city.json",
+    cityJson([4.49, 51.917, 0]),
+  );
+  await expect(navigation).toBeVisible();
 });
 
 test("the ui-sdk agent can operate the menu, map controls, and notifications", async ({
@@ -589,6 +615,20 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
   await registerAgentTools(page);
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.appTools.size)).toBe(3);
+  const landingSnapshot = await page.evaluate(() =>
+    window.appTools.get("snapshot")({}),
+  );
+  const landingEntries = JSON.stringify(
+    landingSnapshot.structuredContent ?? landingSnapshot,
+  );
+  expect(landingEntries).toContain("MultiRoofs");
+  expect(landingEntries).toContain("Browse files");
+  expect(landingEntries).not.toContain("Map navigation");
+  await dropModel(
+    page.getByRole("main"),
+    "agent.city.json",
+    cityJson([4.47, 51.917, 0]),
+  );
   const credit = page.getByRole("link", { name: "Test basemap" });
   const attribution = page.getByRole("button", { name: "Map attribution" });
   await expect(attribution).toHaveAttribute("aria-expanded", "false");
@@ -600,7 +640,6 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
   const entries = structuredClone(snapshot.structuredContent ?? snapshot);
   for (const label of [
     "MultiRoofs",
-    "Browse files",
     "Zoom in",
     "Zoom out",
     "Reset north and tilt",
@@ -699,7 +738,11 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     values: [[0, 1, 1, null, 3, 2]],
   };
   const map = page.getByLabel("MultiRoofs map");
-  await dropModel(map, "attributes.city.json", JSON.stringify(source));
+  await dropModel(
+    page.getByRole("main"),
+    "attributes.city.json",
+    JSON.stringify(source),
+  );
   const field = page.getByRole("combobox", { name: "Color by attribute" });
   const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
   const palette = toolbar.getByRole("combobox", { name: "Color palette" });

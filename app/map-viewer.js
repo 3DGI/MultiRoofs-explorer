@@ -43,9 +43,10 @@ class MultiRoofsMapViewer extends MapCityJsonViewer {
   }
 }
 
-export function createMapViewer(container) {
+export function createMapViewer(container, dataset) {
   const showTerrain = terrain.heightMode !== "flat";
   const viewer = new MultiRoofsMapViewer(container, {
+    dataset,
     toLngLat: (longitude, latitude, height) => [longitude, latitude, height],
     enablePicking: false,
     showTerrain,
@@ -58,7 +59,7 @@ export function createMapViewer(container) {
     },
   });
 
-  viewer.map.jumpTo({ center: [4.4777, 51.917], zoom: 14, pitch: 35 });
+  viewer.map.jumpTo({ pitch: 35 });
   viewer.map.getCanvas().setAttribute("aria-label", "MultiRoofs map");
 
   return viewer;

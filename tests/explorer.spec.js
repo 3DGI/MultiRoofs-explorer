@@ -981,7 +981,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
       { type: "GroundSurface" },
       { type: "WallSurface", pitch: 0 },
       { type: "RoofSurface", pitch: 30 },
-      { type: "WallSurface", pitch: 10 },
+      { type: "WallSurface", pitch: 10, wallHeight: 35 },
     ],
     values: [[0, 1, 1, null, 3, 2]],
   };
@@ -1000,6 +1000,18 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const palette = toolbar.getByRole("combobox", { name: "Color palette" });
   await expect(field).toHaveText("Choose an attribute");
   await expect(toolbar).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Map attribution" }),
+  ).toBeVisible();
+  const viewport = page.viewportSize();
+  const roof = {
+    x: Math.floor(viewport.width / 2) - 8,
+    y: Math.floor(viewport.height / 4),
+    width: 16,
+    height: 16,
+  };
+  const renderedRoof = () => page.screenshot({ clip: roof });
+  const defaultRoof = await renderedRoof();
   await field.press("Enter");
   const attributeMenu = page.locator(".attribute-menu");
   const search = page.getByRole("combobox", { name: "Search attributes" });
@@ -1029,7 +1041,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await field.click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
-  await page.keyboard.type("(surface)");
+  await page.keyboard.type("pitch (surface)");
   await expect(attributeMenu.getByRole("option")).toHaveText([
     "pitch (surface)",
   ]);
@@ -1038,6 +1050,10 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(field).toHaveText("pitch (surface)");
   const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(legend).toContainText("1 missing");
+  await expect(legend.locator(".missing-values .legend-swatch")).toHaveCSS(
+    "background-color",
+    "rgb(203, 213, 225)",
+  );
   const hoverMarker = legend.locator(".colormap-hover");
   await expect(hoverMarker).toBeHidden();
   const chart = await legend.locator(".continuous-chart").boundingBox();
@@ -1054,15 +1070,8 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(hoverMarker).toBeHidden();
   const band = legend.locator(".colormap-band");
   const bandLabels = legend.locator(".colormap-band-label");
-  const viewport = page.viewportSize();
-  const roof = {
-    x: Math.floor(viewport.width / 2) - 8,
-    y: Math.floor(viewport.height / 4),
-    width: 16,
-    height: 16,
-  };
-  const renderedRoof = () => page.screenshot({ clip: roof });
   const originalRoof = await renderedRoof();
+  expect(originalRoof.equals(defaultRoof)).toBe(false);
 
   await page.mouse.move(chart.x + chart.width / 2, chart.y + 4);
   await expect(bandLabels).toHaveText("15");
@@ -1250,6 +1259,15 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(legend).toBeHidden();
   await expect(field).toBeFocused();
   await expect(field).toHaveText("Choose an attribute");
+  await expect
+    .poll(async () => (await renderedRoof()).equals(defaultRoof))
+    .toBe(true);
+  await field.press("Enter");
+  await page.getByRole("option", { name: "wallHeight", exact: true }).click();
+  await expect(legend).toContainText("missing");
+  await expect
+    .poll(async () => (await renderedRoof()).equals(defaultRoof))
+    .toBe(true);
   await field.press("Enter");
   await page.getByRole("option", { name: "pitch (object)" }).click();
   await expect(clear).toBeEnabled();

@@ -1,6 +1,7 @@
 import { AmbientLight, HemisphereLight } from "three";
 import { MapCityJsonViewer } from "vimoc/maplibre/cityjson";
 import { terrain } from "./map-config";
+import { defaultModelColors } from "./model-colors";
 
 class MultiRoofsMapViewer extends MapCityJsonViewer {
   refreshAttributionControl() {
@@ -59,6 +60,7 @@ export function createMapViewer(container, dataset) {
     },
   });
 
+  viewer.cityLayer.setAttributeColors(defaultModelColors);
   viewer.map.jumpTo({ pitch: 35 });
   viewer.map.getCanvas().setAttribute("aria-label", "MultiRoofs map");
 

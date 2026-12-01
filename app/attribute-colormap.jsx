@@ -60,7 +60,6 @@ import {
   collectSurfaceAttributeValues,
 } from "vimoc/cityjson-core/attributes";
 import {
-  ATTRIBUTE_COLOR_MISSING,
   analyzeAttributeValues,
   attributeColorState,
   CATEGORICAL_COLORMAP_GROUPS,
@@ -72,6 +71,7 @@ import {
   getColorMapPreviewBackground,
   getContinuousAttributeColorMapColors,
 } from "vimoc/colors";
+import { defaultModelColors, defaultObjectColor } from "./model-colors";
 
 const formatBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 5,
@@ -418,7 +418,7 @@ function ContinuousLegend({
       </div>
       {model.missingCount > 0 && (
         <figcaption className="missing-values">
-          <ColorSwatch color={ATTRIBUTE_COLOR_MISSING} />
+          <ColorSwatch color={defaultObjectColor} />
           {model.missingCount} missing
         </figcaption>
       )}
@@ -494,7 +494,7 @@ function CategoryLegend({ model, onCategoryColorChange }) {
         ))}
         {model.missingCount > 0 && (
           <li>
-            <ColorSwatch color={ATTRIBUTE_COLOR_MISSING} />
+            <ColorSwatch color={defaultObjectColor} />
             <span className="category-label">Missing</span>
             <CategoryCount count={model.missingCount} maxCount={maxCount} />
           </li>
@@ -566,10 +566,11 @@ export function AttributeColormap({ dataset, layer }) {
   }, [analysis, palette, colors, reversed, random]);
   useEffect(() => {
     if (!model) {
-      layer.setAttributeColors(null);
+      layer.setAttributeColors(defaultModelColors);
       return;
     }
     const state = attributeColorState(model, scope, colors);
+    state.missingColor = defaultObjectColor;
     if (model.kind === "continuous") {
       state.domainMin = valueAt(model, range[0]);
       state.domainMax = valueAt(model, range[1]);

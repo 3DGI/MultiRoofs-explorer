@@ -971,7 +971,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const source = JSON.parse(cityJson([4.47, 51.917, 0]));
   const building = source.CityObjects.building;
   building.attributes = {
-    pitch: 7,
+    pitch: 1234.5,
     ...Object.fromEntries(
       Array.from({ length: 40 }, (_, index) => [`test field ${index}`, index]),
     ),
@@ -1291,6 +1291,10 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     .toBe(true);
   await field.press("Enter");
   await page.getByRole("option", { name: "pitch (object)" }).click();
+  await expect(maxLabel).toHaveText("1234.5");
+  await expect(
+    legend.getByTitle("1234.5–1234.5 (1)", { exact: true }),
+  ).toHaveCount(1);
   await expect(clear).toBeEnabled();
   await expect(toolbar).toBeVisible();
   await page.setViewportSize({ width: 320, height: 660 });

@@ -75,6 +75,7 @@ import { defaultModelColors, missingAttributeColor } from "./model-colors";
 
 const formatBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 5,
+  useGrouping: false,
 });
 const formatSmallOrLargeBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 4,

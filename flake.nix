@@ -1,7 +1,7 @@
 {
   description = "MultiRoofs Next.js development environment";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { nixpkgs, ... }: {
     devShells = nixpkgs.lib.genAttrs [
@@ -13,7 +13,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       default = pkgs.mkShellNoCC {
-        packages = [ pkgs.nodejs_24 pkgs.git ];
+        packages = [ pkgs.nodejs_24 pkgs.git pkgs.playwright-test ];
       };
     });
   };

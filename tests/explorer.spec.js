@@ -1050,11 +1050,15 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(field).toHaveText("pitch (surface)");
   const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(legend).toContainText("1 missing");
-  await expect(legend.locator(".missing-values .legend-swatch")).toHaveCSS(
+  const missingSwatch = legend.locator(".missing-values .legend-swatch");
+  await expect(missingSwatch).toHaveCSS(
     "background-color",
-    "rgb(203, 213, 225)",
+    "rgb(242, 242, 242)",
   );
   const hoverMarker = legend.locator(".colormap-hover");
+  const ramp = legend.locator(".color-ramp");
+  const rampBackgroundImage = () =>
+    ramp.evaluate((element) => getComputedStyle(element).backgroundImage);
   await expect(hoverMarker).toBeHidden();
   const chart = await legend.locator(".continuous-chart").boundingBox();
   await page.mouse.move(chart.x + chart.width - 1, chart.y + 4);
@@ -1068,10 +1072,25 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   ).toBeCloseTo(chart.width / 2, 0);
   await page.mouse.move(chart.x + chart.width / 2, chart.y - 10);
   await expect(hoverMarker).toBeHidden();
-  const band = legend.locator(".colormap-band");
-  const bandLabels = legend.locator(".colormap-band-label");
+  const fullRampBackground = await rampBackgroundImage();
   const originalRoof = await renderedRoof();
   expect(originalRoof.equals(defaultRoof)).toBe(false);
+  await palette.click();
+  await page.getByRole("option", { name: "Coolwarm", exact: true }).click();
+  await page.mouse.move(chart.x + chart.width / 2, chart.y + 4);
+  await expect(ramp).toHaveCSS("background-image", /rgb\(242, 242, 242\)/);
+  await expect(missingSwatch).toHaveCSS(
+    "background-color",
+    "rgb(242, 242, 242)",
+  );
+  await page.mouse.move(chart.x + chart.width / 2, chart.y - 10);
+  await palette.click();
+  await page.getByRole("option", { name: "Viridis", exact: true }).click();
+  await expect
+    .poll(async () => (await renderedRoof()).equals(originalRoof))
+    .toBe(true);
+  const band = legend.locator(".colormap-band");
+  const bandLabels = legend.locator(".colormap-band-label");
 
   await page.mouse.move(chart.x + chart.width / 2, chart.y + 4);
   await expect(bandLabels).toHaveText("15");
@@ -1082,13 +1101,15 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await page.mouse.up();
   await page.mouse.move(chart.x + chart.width / 2, chart.y - 10);
   await expect(band).toBeVisible();
+  await expect(ramp).toHaveCSS("background-image", /rgb\(242, 242, 242\)/);
   await expect
     .poll(async () => (await renderedRoof()).equals(originalRoof))
-    .toBe(false);
+    .toBe(true);
 
   await page.mouse.click(chart.x + chart.width / 2, chart.y + 4);
   await expect(band).toBeHidden();
   await expect(bandLabels).toHaveCount(0);
+  await expect.poll(rampBackgroundImage).toBe(fullRampBackground);
   await expect
     .poll(async () => (await renderedRoof()).equals(originalRoof))
     .toBe(true);
@@ -1100,6 +1121,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   });
   await page.mouse.up();
   await expect(bandLabels).toHaveText("15 – 22.5");
+  await expect
+    .poll(async () => (await renderedRoof()).equals(originalRoof))
+    .toBe(false);
   await page.mouse.move(chart.x + chart.width * 0.75, chart.y + 4);
   await page.mouse.down();
   await page.mouse.move(chart.x + chart.width / 4, chart.y + 4, { steps: 4 });
@@ -1137,10 +1161,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(maxLabel).not.toHaveText("30");
   await expect(max).toHaveAttribute("aria-orientation", "horizontal");
 
-  const ramp = legend.locator(".color-ramp");
   const rampBox = await ramp.boundingBox();
   expect(rampBox.width).toBeGreaterThan(rampBox.height);
-  const forward = await ramp.evaluate((element) => element.style.background);
+  const forward = await rampBackgroundImage();
   const preview = palette.locator(".palette-sample");
   const forwardPreview = await preview.evaluate(
     (element) => element.style.background,
@@ -1149,9 +1172,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const reverse = toolbar.getByRole("button", { name: "Reverse colormap" });
   await reverse.press("Space");
   await expect(reverse).toHaveAttribute("aria-pressed", "true");
-  await expect
-    .poll(() => ramp.evaluate((element) => element.style.background))
-    .not.toBe(forward);
+  await expect.poll(rampBackgroundImage).not.toBe(forward);
   await expect
     .poll(() => preview.evaluate((element) => element.style.background))
     .not.toBe(forwardPreview);

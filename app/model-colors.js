@@ -1,4 +1,5 @@
 export const defaultObjectColor = "#cbd5e1";
+export const missingAttributeColor = "#f2f2f2";
 
 export const defaultModelColors = {
   mode: "direct",

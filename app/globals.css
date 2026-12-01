@@ -595,20 +595,14 @@
 }
 
 .colormap-hover::before,
-.colormap-hover::after,
-.colormap-band::before,
-.colormap-band::after {
+.colormap-band::before {
   position: absolute;
   content: "";
 }
 
-.colormap-hover::before,
-.colormap-hover::after {
+.colormap-hover::before {
   left: 0;
   translate: -50% 0;
-}
-
-.colormap-hover::before {
   inset-block: 0 var(--color-ramp-height);
   width: 1px;
   background: var(--app-ink);
@@ -619,21 +613,6 @@
   inset: 0 0 var(--color-ramp-height);
   border-inline: 1px solid var(--app-focus);
   background: #d7eee555;
-}
-
-.colormap-band::after {
-  inset-inline: 0;
-}
-
-.colormap-hover::after {
-  width: var(--hover-band-width);
-}
-
-.colormap-hover::after,
-.colormap-band::after {
-  inset-block-end: 0;
-  height: var(--color-ramp-height);
-  backdrop-filter: invert(1);
 }
 
 .colormap-band-label {
@@ -662,6 +641,17 @@
   height: var(--color-ramp-height);
   border-end-start-radius: 2px;
   border-end-end-radius: 2px;
+  background: var(--ramp-background);
+}
+
+.color-ramp[data-muted] {
+  background:
+    linear-gradient(
+      var(--ramp-direction),
+      var(--ramp-muted-color) var(--ramp-band-start),
+      transparent var(--ramp-band-start) var(--ramp-band-end),
+      var(--ramp-muted-color) var(--ramp-band-end)
+    ), var(--ramp-background);
 }
 
 .histogram {

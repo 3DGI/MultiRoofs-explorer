@@ -71,7 +71,7 @@ import {
   getColorMapPreviewBackground,
   getContinuousAttributeColorMapColors,
 } from "vimoc/colors";
-import { defaultModelColors, defaultObjectColor } from "./model-colors";
+import { defaultModelColors, missingAttributeColor } from "./model-colors";
 
 const formatBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 5,
@@ -230,7 +230,9 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
   useEffect(() => () => stopDrag.current?.(), []);
 
   const selected = draft ?? band;
-  const [from, to] = selected ?? [hover, hover];
+  const activeBand = selected ?? hover?.band;
+  const hoverPosition = hover?.position ?? null;
+  const [from, to] = selected ?? [hoverPosition, hoverPosition];
   const constant = model.dataMin === model.dataMax;
   const maxCount = Math.max(...model.bins.map((bin) => bin.count));
   const values = from === null ? null : bandValues(model, [from, to]);
@@ -247,8 +249,12 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
     if (!width) return;
     const position = positionAt(event.clientX);
     const radius = hoverBandWidth / (2 * width);
-    setHover(position);
-    preview([Math.max(0, position - radius), Math.min(1, position + radius)]);
+    const hoverBand = [
+      Math.max(0, position - radius),
+      Math.min(1, position + radius),
+    ];
+    setHover({ position, band: hoverBand });
+    preview(hoverBand);
   }
 
   function leaveHover() {
@@ -294,7 +300,6 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
       className="continuous-chart"
       aria-label="Clear color band"
       aria-description="Drag across the chart to select a range. Click to clear it."
-      style={{ "--hover-band-width": `${hoverBandWidth}px` }}
       onPointerDown={startBandDrag}
       onPointerMove={moveHover}
       onPointerLeave={leaveHover}
@@ -316,8 +321,16 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
       </span>
       <span
         className="color-ramp"
+        data-muted={activeBand ? "" : undefined}
         style={{
-          background: constant ? colors[0] : rampBackground(colors, range),
+          "--ramp-background": constant
+            ? colors[0]
+            : rampBackground(colors, range),
+          ...(activeBand && {
+            "--ramp-muted-color": missingAttributeColor,
+            "--ramp-band-start": `${100 * activeBand[0]}%`,
+            "--ramp-band-end": `${100 * activeBand[1]}%`,
+          }),
         }}
       />
       {values && (
@@ -418,7 +431,7 @@ function ContinuousLegend({
       </div>
       {model.missingCount > 0 && (
         <figcaption className="missing-values">
-          <ColorSwatch color={defaultObjectColor} />
+          <ColorSwatch color={missingAttributeColor} />
           {model.missingCount} missing
         </figcaption>
       )}
@@ -494,7 +507,7 @@ function CategoryLegend({ model, onCategoryColorChange }) {
         ))}
         {model.missingCount > 0 && (
           <li>
-            <ColorSwatch color={defaultObjectColor} />
+            <ColorSwatch color={missingAttributeColor} />
             <span className="category-label">Missing</span>
             <CategoryCount count={model.missingCount} maxCount={maxCount} />
           </li>
@@ -570,7 +583,7 @@ export function AttributeColormap({ dataset, layer }) {
       return;
     }
     const state = attributeColorState(model, scope, colors);
-    state.missingColor = defaultObjectColor;
+    state.missingColor = missingAttributeColor;
     if (model.kind === "continuous") {
       state.domainMin = valueAt(model, range[0]);
       state.domainMax = valueAt(model, range[1]);

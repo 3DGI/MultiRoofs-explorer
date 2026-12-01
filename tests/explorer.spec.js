@@ -719,6 +719,67 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await page.getByRole("option", { name: "pitch (surface)" }).click();
   const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(legend).toContainText("1 missing");
+  const hoverMarker = legend.locator(".colormap-hover");
+  await expect(hoverMarker).toBeHidden();
+  const chart = await legend.locator(".continuous-chart").boundingBox();
+  await page.mouse.move(chart.x + chart.width - 1, chart.y + 4);
+  await expect(hoverMarker).toBeVisible();
+  expect(
+    await hoverMarker.evaluate((element) => element.offsetLeft),
+  ).toBeCloseTo(chart.width - 1, 0);
+  await page.mouse.move(chart.x + chart.width / 2, chart.y + chart.height - 2);
+  expect(
+    await hoverMarker.evaluate((element) => element.offsetLeft),
+  ).toBeCloseTo(chart.width / 2, 0);
+  await page.mouse.move(chart.x + chart.width / 2, chart.y - 10);
+  await expect(hoverMarker).toBeHidden();
+  const band = legend.locator(".colormap-band");
+  const bandLabels = legend.locator(".colormap-band-label");
+  const viewport = page.viewportSize();
+  const roof = {
+    x: Math.floor(viewport.width / 2) - 8,
+    y: Math.floor(viewport.height / 4),
+    width: 16,
+    height: 16,
+  };
+  const renderedRoof = () => page.screenshot({ clip: roof });
+  const originalRoof = await renderedRoof();
+
+  await page.mouse.move(chart.x + chart.width / 2, chart.y + 4);
+  await expect(bandLabels).toHaveText("15");
+  await page.mouse.down();
+  await page.mouse.move(chart.x + chart.width + 2, chart.y + 4, { steps: 4 });
+  await expect(band).toBeVisible();
+  await expect(bandLabels).toHaveText(["15", "30"]);
+  await page.mouse.up();
+  await page.mouse.move(chart.x + chart.width / 2, chart.y - 10);
+  await expect(band).toBeVisible();
+  await expect
+    .poll(async () => (await renderedRoof()).equals(originalRoof))
+    .toBe(false);
+
+  await page.mouse.click(chart.x + chart.width / 2, chart.y + 4);
+  await expect(band).toBeHidden();
+  await expect(bandLabels).toHaveCount(0);
+  await expect
+    .poll(async () => (await renderedRoof()).equals(originalRoof))
+    .toBe(true);
+
+  await page.mouse.move(chart.x + chart.width / 2, chart.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(chart.x + chart.width * 0.75, chart.y + 4, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect(bandLabels).toHaveText("15 – 22.5");
+  await page.mouse.move(chart.x + chart.width * 0.75, chart.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(chart.x + chart.width / 4, chart.y + 4, { steps: 4 });
+  await expect(bandLabels).toHaveText(["7.5", "22.5"]);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(bandLabels).toHaveText("15 – 22.5");
+
   const widget = page.getByRole("region", { name: "Attribute coloring" });
   const fieldBox = await field.boundingBox();
   const toolbarBox = await toolbar.boundingBox();
@@ -784,6 +845,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     JSON.stringify(result),
   ).toBe(true);
   await expect(palette).toHaveText("Plasma");
+  await expect(bandLabels).toHaveText("15 – 22.5");
   await field.click();
   await page.getByRole("option", { name: "type", exact: true }).click();
   const categories = page.getByRole("figure", { name: "Category colors" });
@@ -847,6 +909,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await field.click();
   await page.getByRole("option", { name: "pitch (surface)" }).click();
   await expect(legend.getByTitle("Mapped minimum")).toHaveText("0.03");
+  await expect(bandLabels).toHaveText("15 – 22.5");
+  await legend.getByRole("button", { name: "Clear color band" }).press("Enter");
+  await expect(bandLabels).toHaveCount(0);
   await expect(randomize).toBeHidden();
   await expect(reverse).toBeVisible();
   const clear = widget.getByRole("button", { name: "Clear colormap" });

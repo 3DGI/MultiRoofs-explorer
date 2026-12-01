@@ -24,6 +24,8 @@ When a model has attributes, the widget in the lower-left corner colors it by
 the first available field. Use the bottom selector to choose an object or
 semantic surface attribute. Click the **X** beside it to clear the mapping. Drag the
 handles below the horizontal colorbar to set the mapped minimum and maximum.
+Hover over the histogram or colorbar to inspect a value. Drag across it to
+keep a range highlighted on the map, then click the chart to clear it.
 For categorical fields, the scrollable legend shows each category's color and
 count. The toolbar shows the selected palette and lets you reverse it. With
 **Random** selected, click a category's swatch to edit it or use **Randomize**

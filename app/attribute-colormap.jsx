@@ -1,5 +1,6 @@
 "use client";
 
+import { bindDrag, dragThreshold } from "@ui-sdk/core";
 import { Button } from "@ui-sdk/react/button";
 import {
   ColorPicker,
@@ -185,32 +186,194 @@ function ColorSwatch({ color }) {
   );
 }
 
-function ContinuousLegend({ model, colors, range, onRangeChange }) {
+const hoverBandWidth = 6;
+
+function chartScale(chart) {
+  const { left, width } = chart.getBoundingClientRect();
+  const rtl = getComputedStyle(chart).direction === "rtl";
+  return {
+    width,
+    positionAt(clientX) {
+      const fraction = Math.max(0, Math.min((clientX - left) / width, 1));
+      return rtl ? 1 - fraction : fraction;
+    },
+  };
+}
+
+function bandValues(model, band) {
+  return (
+    band && {
+      min: valueAt(model, band[0] * rangeSteps),
+      max: valueAt(model, band[1] * rangeSteps),
+    }
+  );
+}
+
+function BandLabel({ position, children }) {
+  return (
+    <span
+      className="colormap-band-label"
+      style={{ "--band-position": `${100 * position}%` }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
+  const stopDrag = useRef(null);
+  const [hover, setHover] = useState(null);
+  const [draft, setDraft] = useState(null);
+
+  useEffect(() => () => stopDrag.current?.(), []);
+
+  const selected = draft ?? band;
+  const [from, to] = selected ?? [hover, hover];
+  const constant = model.dataMin === model.dataMax;
+  const maxCount = Math.max(...model.bins.map((bin) => bin.count));
+  const values = from === null ? null : bandValues(model, [from, to]);
+  const showBounds = selected && !constant;
+  const separatedLabels = showBounds && to - from >= 0.35;
+
+  function preview(selection) {
+    layer.previewColorMapBand(bandValues(model, selection));
+  }
+
+  function moveHover(event) {
+    if (stopDrag.current || band || event.pointerType === "touch") return;
+    const { width, positionAt } = chartScale(event.currentTarget);
+    if (!width) return;
+    const position = positionAt(event.clientX);
+    const radius = hoverBandWidth / (2 * width);
+    setHover(position);
+    preview([Math.max(0, position - radius), Math.min(1, position + radius)]);
+  }
+
+  function leaveHover() {
+    if (stopDrag.current || band) return;
+    setHover(null);
+    preview(null);
+  }
+
+  function startBandDrag(event) {
+    if (!event.isPrimary || event.button !== 0 || stopDrag.current) return;
+    const chart = event.currentTarget;
+    const { width, positionAt } = chartScale(chart);
+    if (!width) return;
+    const origin = positionAt(event.clientX);
+    let nextBand = null;
+    stopDrag.current = bindDrag(chart, event.nativeEvent, {
+      threshold: dragThreshold,
+      cancelOnEscape: true,
+      onStart() {
+        setHover(null);
+      },
+      onMove({ x }) {
+        const position = positionAt(x);
+        nextBand =
+          position === origin
+            ? null
+            : [Math.min(origin, position), Math.max(origin, position)];
+        setDraft(nextBand);
+        preview(nextBand ?? band);
+      },
+      onEnd(_event, canceled) {
+        stopDrag.current = null;
+        setHover(null);
+        setDraft(null);
+        if (!canceled) onBandChange(nextBand);
+        preview(canceled ? band : nextBand);
+      },
+    });
+  }
+
+  return (
+    <Button
+      className="continuous-chart"
+      aria-label="Clear color band"
+      aria-description="Drag across the chart to select a range. Click to clear it."
+      style={{ "--hover-band-width": `${hoverBandWidth}px` }}
+      onPointerDown={startBandDrag}
+      onPointerMove={moveHover}
+      onPointerLeave={leaveHover}
+      onClick={(event) => {
+        if (event.detail !== 0) return;
+        setHover(null);
+        onBandChange(null);
+        preview(null);
+      }}
+    >
+      <span className="histogram">
+        {model.bins.map((bin) => (
+          <span
+            key={bin.start}
+            title={`${formatBound.format(bin.start)}–${formatBound.format(bin.end)} (${bin.count})`}
+            style={{ height: `${(100 * bin.count) / maxCount}%` }}
+          />
+        ))}
+      </span>
+      <span
+        className="color-ramp"
+        style={{
+          background: constant ? colors[0] : rampBackground(colors, range),
+        }}
+      />
+      {values && (
+        <>
+          <span
+            className={selected ? "colormap-band" : "colormap-hover"}
+            style={{
+              insetInlineStart: `${100 * from}%`,
+              ...(selected && { width: `${100 * (to - from)}%` }),
+            }}
+            aria-hidden="true"
+          />
+          {separatedLabels ? (
+            <>
+              <BandLabel position={from}>{formatValue(values.min)}</BandLabel>
+              <BandLabel position={to}>{formatValue(values.max)}</BandLabel>
+            </>
+          ) : (
+            <BandLabel position={(from + to) / 2}>
+              {showBounds
+                ? `${formatValue(values.min)} – ${formatValue(values.max)}`
+                : formatValue(values.min)}
+            </BandLabel>
+          )}
+        </>
+      )}
+    </Button>
+  );
+}
+
+function ContinuousLegend({
+  model,
+  colors,
+  range,
+  layer,
+  band,
+  onBandChange,
+  onRangeChange,
+}) {
   if (!model.continuousCount) {
     return <p className="colormap-empty">No values</p>;
   }
   const constant = model.dataMin === model.dataMax;
-  const maxCount = Math.max(...model.bins.map((bin) => bin.count));
   const formatStep = (step) => formatValue(valueAt(model, step));
   const [min, max] = range;
   const labelsClose = max - min < rangeSteps / 5;
+
   return (
     <figure className="continuous-legend" aria-label="Value distribution">
       <div className="continuous-plot">
-        <div className="histogram">
-          {model.bins.map((bin) => (
-            <span
-              key={bin.start}
-              title={`${formatBound.format(bin.start)}–${formatBound.format(bin.end)} (${bin.count})`}
-              style={{ height: `${(100 * bin.count) / maxCount}%` }}
-            />
-          ))}
-        </div>
-        <div
-          className="color-ramp"
-          style={{
-            background: constant ? colors[0] : rampBackground(colors, range),
-          }}
+        <ColorBandChart
+          key={`${min}:${max}:${colors.join(",")}`}
+          model={model}
+          colors={colors}
+          range={range}
+          layer={layer}
+          band={band}
+          onBandChange={onBandChange}
         />
         {!constant && (
           <Slider
@@ -366,6 +529,7 @@ export function AttributeColormap({ dataset, layer }) {
   });
   const [reversals, setReversals] = useState({});
   const [ranges, setRanges] = useState({});
+  const [bands, setBands] = useState({});
   const [randomSettings, setRandomSettings] = useState({});
   const analysis = useMemo(() => {
     if (!field) return null;
@@ -380,6 +544,7 @@ export function AttributeColormap({ dataset, layer }) {
   const palette = palettes[kind];
   const reversed = palette !== "random" && Boolean(reversals[kind]);
   const range = ranges[field?.value] ?? fullRange;
+  const band = bands[field?.value] ?? null;
   const random = randomSettings[field?.value] ?? defaultRandomColors;
   const colors = useMemo(() => {
     const stops = getContinuousAttributeColorMapColors(palette);
@@ -408,7 +573,10 @@ export function AttributeColormap({ dataset, layer }) {
       state.domainMax = valueAt(model, range[1]);
     }
     layer.setAttributeColors(state);
-  }, [layer, model, scope, colors, range]);
+    if (model.kind === "continuous" && band) {
+      layer.previewColorMapBand(bandValues(model, band));
+    }
+  }, [layer, model, scope, colors, range, band]);
   if (!groups.length) return null;
   const palettesForField =
     kind === "categorical"
@@ -433,9 +601,15 @@ export function AttributeColormap({ dataset, layer }) {
         <>
           {model.kind === "continuous" ? (
             <ContinuousLegend
+              key={field.value}
               model={model}
               colors={colors}
+              layer={layer}
               range={range}
+              band={band}
+              onBandChange={(value) =>
+                setBands((current) => ({ ...current, [field.value]: value }))
+              }
               onRangeChange={(value) =>
                 setRanges((current) => ({ ...current, [field.value]: value }))
               }

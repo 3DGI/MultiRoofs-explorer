@@ -544,8 +544,101 @@
   z-index: 1;
 }
 
+.attribute-colormap .continuous-chart {
+  --color-ramp-height: 0.5rem;
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.attribute-colormap .continuous-chart:is(:hover, :active) {
+  background: transparent;
+}
+
+.colormap-hover,
+.colormap-band {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+}
+
+.colormap-hover {
+  width: 1px;
+}
+
+.colormap-hover::before,
+.colormap-hover::after,
+.colormap-band::before,
+.colormap-band::after {
+  position: absolute;
+  content: "";
+}
+
+.colormap-hover::before,
+.colormap-hover::after {
+  left: 0;
+  translate: -50% 0;
+}
+
+.colormap-hover::before {
+  inset-block: 0 var(--color-ramp-height);
+  width: 1px;
+  background: var(--app-ink);
+  box-shadow: 0 0 0 1px var(--app-surface);
+}
+
+.colormap-band::before {
+  inset: 0 0 var(--color-ramp-height);
+  border-inline: 1px solid var(--app-focus);
+  background: #d7eee555;
+}
+
+.colormap-band::after {
+  inset-inline: 0;
+}
+
+.colormap-hover::after {
+  width: var(--hover-band-width);
+}
+
+.colormap-hover::after,
+.colormap-band::after {
+  inset-block-end: 0;
+  height: var(--color-ramp-height);
+  backdrop-filter: invert(1);
+}
+
+.colormap-band-label {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: var(--band-position);
+  translate: calc(-1 * var(--band-position)) 0;
+  padding: 0.0625rem 0.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.25rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.colormap-band-label:dir(rtl) {
+  translate: var(--band-position) 0;
+}
+
 .color-ramp {
-  height: 0.5rem;
+  display: block;
+  height: var(--color-ramp-height);
   border-end-start-radius: 2px;
   border-end-end-radius: 2px;
 }

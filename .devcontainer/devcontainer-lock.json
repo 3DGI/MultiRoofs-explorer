@@ -1,0 +1,9 @@
+{
+  "features": {
+    "ghcr.io/balazsdukai/devcontainer-tools/tools:1": {
+      "version": "1.4.1",
+      "resolved": "ghcr.io/balazsdukai/devcontainer-tools/tools@sha256:30e20a16e530f28d9f6dcc604cfa98f9163eb23329b1212941938c33dc23258a",
+      "integrity": "sha256:30e20a16e530f28d9f6dcc604cfa98f9163eb23329b1212941938c33dc23258a"
+    }
+  }
+}

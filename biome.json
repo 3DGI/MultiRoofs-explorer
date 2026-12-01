@@ -3,12 +3,14 @@
   "files": {
     "includes": [
       "**",
+      "!!tmp",
       "!!**/.agents",
       "!!**/.aws",
       "!!**/.codex",
       "!!**/.next",
       "!!**/node_modules",
       "!!out",
+      "!**/devcontainer-lock.json",
       "!**/package-lock.json",
       "!**/skills-lock.json"
     ]

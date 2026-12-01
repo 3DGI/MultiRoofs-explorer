@@ -25,6 +25,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
+import { summarizeRoofSurfaces } from "./roof-function-engine";
+
+const roofStatusId = "roof-surface-status";
 
 function hasFiles(event) {
   return event.dataTransfer?.types.includes("Files");
@@ -67,6 +70,7 @@ export default function Explorer() {
         ]);
         if (request !== importRequest.current) return;
 
+        const { surfaceCount, buildingCount } = summarizeRoofSurfaces(dataset);
         let viewer = viewerRef.current;
         if (viewer) {
           viewer.setData(dataset);
@@ -76,6 +80,17 @@ export default function Explorer() {
         }
         viewer.fitToData();
         setModel({ dataset, request, viewer });
+        if (surfaceCount === 0) {
+          toast.warning("No LoD2.2 roof surfaces found.", { id: roofStatusId });
+        } else {
+          const surfaces =
+            surfaceCount === 1 ? "roof surface" : "roof surfaces";
+          const buildings = buildingCount === 1 ? "building" : "buildings";
+          toast.info(
+            `${surfaceCount} ${surfaces} found across ${buildingCount} ${buildings}`,
+            { id: roofStatusId },
+          );
+        }
       } catch (error) {
         if (request === importRequest.current) {
           toast.error(`Could not open ${file.name}`, {
@@ -164,6 +179,7 @@ export default function Explorer() {
       viewerRef.current = null;
       setModel(null);
       setLoading(false);
+      toast.dismiss(roofStatusId);
     }
   }
 
@@ -211,7 +227,7 @@ export default function Explorer() {
       <input
         ref={fileInput}
         type="file"
-        accept=".json,.cityjson,.jsonl,application/json"
+        accept=".city.json"
         aria-label="CityJSON file"
         hidden
         onChange={onFileChange}

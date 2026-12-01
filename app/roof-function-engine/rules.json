@@ -1,0 +1,5 @@
+{
+  "flatRoofMaxGradient": 10,
+  "feasibilityThreshold": 0.5,
+  "functions": {}
+}

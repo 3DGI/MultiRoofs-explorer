@@ -1,3 +1,5 @@
+export { evaluateRoofFunctions } from "./scoring.js";
+
 function* roofSurfacesOn(owner) {
   for (const geometry of owner.geometries) {
     if (geometry.lod !== "2.2") continue;

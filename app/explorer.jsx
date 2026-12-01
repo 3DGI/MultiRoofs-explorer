@@ -53,7 +53,7 @@ export default function Explorer() {
   const fileInput = useRef(null);
   const viewerRef = useRef(null);
   const importRequest = useRef(0);
-  const [toast] = useState(() => createToaster({ duration: Infinity }));
+  const [toast] = useState(() => createToaster({ duration: 5000 }));
   const [dragging, setDragging] = useState(false);
   const [model, setModel] = useState(null);
   const [loadingStage, setLoadingStage] = useState(null);

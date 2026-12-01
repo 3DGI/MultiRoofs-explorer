@@ -72,6 +72,12 @@ as ellipsoidal.
 
 The UI theme tokens are defined in `app/globals.css`.
 
+## GitHub Pages
+
+Select **GitHub Actions** as the publishing source in the repository’s
+**Settings → Pages**. Pushes to `main` build and deploy a static export. The
+workflow reads the site’s base path from GitHub Pages.
+
 ## Browser tests
 
 Run `npx playwright install chromium` once, then `npm test`.

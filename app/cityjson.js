@@ -58,7 +58,7 @@ async function readGrid(name) {
   const { fromArrayBuffer } = await import("geotiff");
   const url =
     name === dhhn92HeightGrid
-      ? `/datum-grids/${name}.tif`
+      ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/datum-grids/${name}.tif`
       : `https://cdn.proj.org/${name}.tif`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(projectionRequestTimeout),

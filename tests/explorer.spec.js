@@ -706,8 +706,10 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(field).toHaveText("Choose an attribute");
   await expect(toolbar).toBeHidden();
   await field.press("Enter");
-  const attributeMenu = page.getByRole("listbox");
+  const attributeMenu = page.locator(".attribute-menu");
+  const search = page.getByRole("combobox", { name: "Search attributes" });
   await expect(attributeMenu).toHaveAttribute("data-side", "right");
+  await expect(search).toBeFocused();
   await expect(attributeMenu.getByText("Object attributes")).toBeAttached();
   await expect(attributeMenu.getByText("Surface attributes")).toBeAttached();
   await expect(
@@ -717,7 +719,28 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const trigger = await field.boundingBox();
   expect(popup.x).toBeGreaterThan(trigger.x + trigger.width);
   expect(popup.height).toBeGreaterThan(page.viewportSize().height * 0.8);
-  await page.getByRole("option", { name: "pitch (surface)" }).click();
+  const searchBox = await search.boundingBox();
+  expect(searchBox.y).toBeGreaterThan(popup.y + popup.height / 2);
+  await page.keyboard.type("FIELD 19");
+  await expect(search).toHaveValue("FIELD 19");
+  await expect(attributeMenu.getByRole("option")).toHaveText(["test field 19"]);
+  await expect(attributeMenu.getByText("Surface attributes")).toBeHidden();
+  await page.keyboard.type("zz");
+  await expect(
+    attributeMenu.getByText("No matching attributes."),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(field).toBeFocused();
+  await field.click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await page.keyboard.type("(surface)");
+  await expect(attributeMenu.getByRole("option")).toHaveText([
+    "pitch (surface)",
+  ]);
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText("pitch (surface)");
   const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(legend).toContainText("1 missing");
   const hoverMarker = legend.locator(".colormap-hover");
@@ -939,6 +962,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await page.setViewportSize({ width: 320, height: 660 });
   await field.press("Enter");
   await expect(attributeMenu).toHaveAttribute("data-side", "top");
+  await expect(search).toBeFocused();
   await expect(
     attributeMenu.getByRole("option", { name: "pitch (surface)" }),
   ).toBeAttached();

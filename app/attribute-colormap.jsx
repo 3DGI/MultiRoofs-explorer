@@ -20,9 +20,12 @@ import {
 import {
   Select,
   SelectContent,
+  SelectEmpty,
   SelectGroup,
   SelectGroupLabel,
+  SelectInput,
   SelectItem,
+  SelectList,
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select";
@@ -117,7 +120,6 @@ function fieldGroups(dataset) {
     .filter(([, names]) => names.length)
     .map(([scope, names]) => ({
       type: "group",
-      scope,
       label: scopeLabels[scope],
       items: names.map((key) => ({
         key,
@@ -722,6 +724,7 @@ export function AttributeColormap({ dataset, layer }) {
         </Button>
         <Select
           items={groups}
+          filter="contains"
           value={field?.value ?? null}
           onValueChange={(value) =>
             setField(
@@ -745,22 +748,36 @@ export function AttributeColormap({ dataset, layer }) {
             align={compactMenu ? "start" : "end"}
             sideOffset={8}
           >
-            {groups.map((group) => {
-              const Icon = group.scope === "object" ? Box : Layers;
-              return (
-                <SelectGroup key={group.scope}>
-                  <SelectGroupLabel>
-                    <Icon aria-hidden="true" />
-                    {group.label}
-                  </SelectGroupLabel>
-                  {group.items.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              );
-            })}
+            <SelectList>
+              {({ items }) =>
+                items.map((group) => {
+                  const Icon =
+                    group.label === scopeLabels.object ? Box : Layers;
+                  return (
+                    <SelectGroup key={group.label}>
+                      <SelectGroupLabel>
+                        <Icon aria-hidden="true" />
+                        {group.label}
+                      </SelectGroupLabel>
+                      {group.items.map((item) => (
+                        <SelectItem
+                          key={item.value}
+                          value={item.value}
+                          label={item.label}
+                        >
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  );
+                })
+              }
+            </SelectList>
+            <SelectEmpty>No matching attributes.</SelectEmpty>
+            <SelectInput
+              aria-label="Search attributes"
+              placeholder="Search attributes…"
+            />
           </SelectContent>
         </Select>
       </div>

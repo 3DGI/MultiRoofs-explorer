@@ -763,7 +763,42 @@
   width: min(21rem, var(--available-width), calc(100vw - 2 * var(--app-inset)));
   min-width: 0;
   max-height: var(--available-height);
+  overflow: hidden;
+}
+
+.attribute-menu[data-open],
+.attribute-menu[data-ending-style] {
+  display: flex;
+  flex-direction: column;
+}
+
+.attribute-menu [data-slot="select-list"] {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scroll-padding-block-start: 2.375rem;
+}
+
+.attribute-menu [data-slot="select-input"] {
+  flex: none;
+  width: 100%;
+  min-height: 2.5rem;
+  margin-block-start: 0.25rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.25rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  outline-offset: -2px;
+}
+
+.attribute-menu [data-slot="select-input"]:focus-visible {
+  outline: 2px solid var(--app-focus);
+}
+
+.attribute-menu [data-slot="select-empty"] {
+  padding: 0.5rem 0.625rem;
+  color: var(--app-muted);
 }
 
 .attribute-menu [data-slot="select-group"] + [data-slot="select-group"] {

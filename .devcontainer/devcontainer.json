@@ -22,7 +22,7 @@
     "source=${localEnv:HOME}/.codex,target=/home/node/.codex,type=bind",
     "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind",
     "source=${localEnv:HOME}/.vibe,target=/home/node/.vibe,type=bind",
-    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+    "source=${localEnv:HOME}/.cache/multiroofs-explorer/ssh-agent,target=/ssh-agent,type=bind"
   ],
   "postCreateCommand": "npm ci",
   "forwardPorts": [3000],

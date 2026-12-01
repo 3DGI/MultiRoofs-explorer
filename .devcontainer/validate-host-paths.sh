@@ -22,25 +22,9 @@ if (( ${#missing[@]} > 0 )); then
     exit 1
 fi
 
-ssh_agent_socket="${SSH_AUTH_SOCK:-}"
-if [[ ! -S "$ssh_agent_socket" ]]; then
+if [[ ! -S "${SSH_AUTH_SOCK:-}" ]]; then
     echo "tools wrapper: SSH_AUTH_SOCK must point to a host SSH agent socket." >&2
     exit 1
-fi
-
-# PyCharm can leave SSH_AUTH_SOCK empty in bind mounts even when this hook sees it.
-ssh_agent_dir="${HOME}/.cache/multiroofs-explorer"
-ssh_agent_link="${ssh_agent_dir}/ssh-agent"
-mkdir -p -m 0700 "$ssh_agent_dir"
-if [[ -e "$ssh_agent_link" && ! -L "$ssh_agent_link" ]]; then
-    echo "tools wrapper: expected a symbolic link at ${ssh_agent_link}." >&2
-    exit 1
-fi
-if [[ ! "$ssh_agent_link" -ef "$ssh_agent_socket" ]]; then
-    if [[ "$ssh_agent_socket" != /* ]]; then
-        ssh_agent_socket="${PWD}/${ssh_agent_socket}"
-    fi
-    ln -sfn "$ssh_agent_socket" "$ssh_agent_link"
 fi
 
 mkdir -p -m 0700 "${HOME}/.vibe"

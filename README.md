@@ -30,8 +30,6 @@ pycharm .
 
 If PyCharm is already running, quit it before launching from this shell so it inherits `SSH_AUTH_SOCK` and `GH_TOKEN`. In PyCharm, open `.devcontainer/devcontainer.json` and use the gutter action **Create Dev Container and Mount Sources**. Choose PyCharm as the backend if prompted. [PyCharm Dev Container documentation](https://www.jetbrains.com/help/pycharm/start-dev-container-inside-ide.html)
 
-The host initialization script links the current SSH agent socket at `~/.cache/multiroofs-explorer/ssh-agent` so Docker has a stable bind source. If the host agent restarts and `ssh-add -l` stops working in the container, recreate the Dev Container from a shell that can reach the new agent socket.
-
 Run these commands in the container terminal to check authentication and start the app.
 
 ```sh

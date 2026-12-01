@@ -138,6 +138,7 @@ async function dropModel(target, name, contents) {
   const existingErrors = await errors.count();
   await dropFile(target, name, contents, { hold: true });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription("Reading file…");
   const progress = dialog.getByRole("progressbar", {
     name: "CityJSON import progress",
   });
@@ -636,21 +637,34 @@ test("clears a stalled Dutch CityJSON import and lets the same file load on retr
   const dialog = page.getByRole("dialog", { name: "Loading CityJSON" });
 
   const stalledRequests = [
-    [horizontalGridUrl, "nl_nsgi_rdtrans2018 datum grid timed out"],
+    [
+      horizontalGridUrl,
+      "Loading datum grids…",
+      "nl_nsgi_rdtrans2018 datum grid timed out",
+    ],
   ];
   if (heightMode === "egm2008") {
     stalledRequests.push(
-      [geoidTileJsonUrl, "EGM2008 geoid request timed out"],
-      [geoidSampleUrl, "EGM2008 geoid request timed out"],
+      [
+        geoidTileJsonUrl,
+        "Loading geoid data…",
+        "EGM2008 geoid request timed out",
+      ],
+      [
+        geoidSampleUrl,
+        "Loading geoid data…",
+        "EGM2008 geoid request timed out",
+      ],
     );
   }
-  for (const [index, [url, message]] of stalledRequests.entries()) {
+  for (const [index, [url, stage, message]] of stalledRequests.entries()) {
     stalledUrl = url;
     await Promise.all([
       page.waitForRequest(url),
       dropFile(target, filename, document),
     ]);
     await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription(stage);
     await expect(errors).toHaveCount(index + 1);
     await expect(errors.first()).toContainText(message);
     await expect(dialog).toBeHidden();

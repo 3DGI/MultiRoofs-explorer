@@ -209,7 +209,7 @@ function retainBuildingContext(dataset, buildingsById, parentsByPart) {
   }
 }
 
-export async function loadModel(file) {
+export async function loadModel(file, showStage) {
   const extension = /\.city\.(jsonl?)$/i.exec(file.name)?.[1].toLowerCase();
   if (!extension) {
     throw new Error(
@@ -219,6 +219,11 @@ export async function loadModel(file) {
   const kind = extension === "jsonl" ? "sequence" : "document";
   const dataset = await loadCityJsonFromFile(file, {
     cityJsonKind: kind,
+    async readText(source) {
+      const text = await source.text();
+      await showStage("Parsing CityJSON…");
+      return text;
+    },
     normalizeObjectHeights: terrain.heightMode === "flat",
     ...multiRoofsContract(),
   });
@@ -244,11 +249,12 @@ export async function loadModel(file) {
   }
 
   const { projection = crs, horizontalGrid, heightGrid } = nationalSystem ?? {};
+  const verticalGrid = terrain.heightMode === "datum-grid" ? heightGrid : null;
+  if (horizontalGrid || verticalGrid) await showStage("Loading datum grids…");
+
   const [, sampleHeightGrid] = await Promise.all([
     horizontalGrid && loadGrid(horizontalGrid, registerHorizontalGrid),
-    heightGrid &&
-      terrain.heightMode === "datum-grid" &&
-      loadGrid(heightGrid, readHeightGrid),
+    verticalGrid && loadGrid(verticalGrid, readHeightGrid),
   ]);
   const toGeographic = proj4(
     horizontalGrid ? `${projection} +nadgrids=${horizontalGrid}` : projection,
@@ -257,11 +263,13 @@ export async function loadModel(file) {
 
   let layerHeightOffset = 0;
   if (heightGrid && terrain.heightMode === "egm2008") {
+    await showStage("Loading geoid data…");
     const [centerX, centerY] = dataset.center;
     const [longitude, latitude] = toGeographic.forward([centerX, centerY]);
     layerHeightOffset = await sampleGeoidOffset(longitude, latitude);
   }
 
+  await showStage("Transforming coordinates…");
   return reprojectDataset(dataset, {
     targetCrs: wgs84,
     transform(x, y, height) {

@@ -6,6 +6,7 @@ import {
   Dialog,
   DialogBackdrop,
   DialogContent,
+  DialogDescription,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/react/menu";
@@ -33,6 +34,20 @@ function hasFiles(event) {
   return event.dataTransfer?.types.includes("Files");
 }
 
+function waitForStagePaint() {
+  return new Promise((resolve) => {
+    const frame = requestAnimationFrame(() => {
+      clearTimeout(timeout);
+      setTimeout(resolve, 0);
+    });
+    // Animation frames can pause when the tab is hidden.
+    const timeout = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      resolve();
+    }, 50);
+  });
+}
+
 export default function Explorer() {
   const mapElement = useRef(null);
   const fileInput = useRef(null);
@@ -41,7 +56,7 @@ export default function Explorer() {
   const [toast] = useState(() => createToaster({ duration: Infinity }));
   const [dragging, setDragging] = useState(false);
   const [model, setModel] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState(null);
 
   useEffect(
     () => () => {
@@ -61,11 +76,23 @@ export default function Explorer() {
   const loadFile = useCallback(
     async (file) => {
       const request = ++importRequest.current;
-      setLoading(true);
+      setLoadingStage({ request, message: "Reading file…" });
+
+      async function showStage(message) {
+        if (request !== importRequest.current) return;
+        setLoadingStage((stage) =>
+          stage?.request === request ? { request, message } : stage,
+        );
+        await waitForStagePaint();
+      }
 
       try {
         const [dataset, { createMapViewer }] = await Promise.all([
-          import("./cityjson").then(({ loadModel }) => loadModel(file)),
+          import("./cityjson").then(async ({ loadModel }) => {
+            const dataset = await loadModel(file, showStage);
+            await showStage("Preparing the map…");
+            return dataset;
+          }),
           import("./map-viewer"),
         ]);
         if (request !== importRequest.current) return;
@@ -101,7 +128,7 @@ export default function Explorer() {
           });
         }
       } finally {
-        if (request === importRequest.current) setLoading(false);
+        if (request === importRequest.current) setLoadingStage(null);
       }
     },
     [toast],
@@ -178,7 +205,7 @@ export default function Explorer() {
       viewer?.destroy();
       viewerRef.current = null;
       setModel(null);
-      setLoading(false);
+      setLoadingStage(null);
       toast.dismiss(roofStatusId);
     }
   }
@@ -250,10 +277,13 @@ export default function Explorer() {
         </div>
       )}
 
-      <Dialog open={loading} dismissible={false}>
+      <Dialog open={loadingStage !== null} dismissible={false}>
         <DialogBackdrop />
         <DialogContent className="import-dialog">
           <DialogTitle>Loading CityJSON</DialogTitle>
+          <DialogDescription aria-live="polite">
+            {loadingStage?.message}
+          </DialogDescription>
           <Progress aria-label="CityJSON import progress">
             <ProgressTrack>
               <ProgressIndicator />

@@ -1,6 +1,21 @@
 # MultiRoofs Explorer
 
-## PyCharm Dev Container
+## Lint and format
+
+For host development, use Node.js 24. If you use Nix, run `nix develop` to enter the development shell.
+
+From the project root, install the locked dependencies and run the same Biome check that GitHub Actions runs on every push.
+
+```sh
+npm ci
+npm run check
+```
+
+Apply formatting and safe lint fixes with `npm run check:fix`. Address any remaining diagnostics in the reported files, then run `npm run check` again before pushing.
+
+### Development
+
+### PyCharm DevContainer
 
 The Dev Container uses Node.js 26 and the `devcontainer-tools` JavaScript wrapper. It installs the locked project dependencies on creation and shares the host's Codex, Claude Code, and Mistral Vibe state directories. [Upstream wrapper](https://github.com/balazsdukai/devcontainer-tools/tree/main/examples/wrappers/javascript)
 

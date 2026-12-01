@@ -766,7 +766,7 @@
 
 .colormap-menu {
   max-width: calc(100vw - 2 * var(--app-inset));
-  max-height: min(50dvh, var(--available-height));
+  max-height: min(65dvh, var(--available-height));
   overflow: auto;
 }
 

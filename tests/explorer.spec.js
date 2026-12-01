@@ -1195,6 +1195,35 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   ).toBe(true);
   await expect(palette).toHaveText("Plasma");
   await expect(bandLabels).toHaveText("15 – 22.5");
+  await expect(palette).toHaveAttribute("aria-expanded", "false");
+
+  await palette.press("Enter");
+  const paletteMenu = page.locator(".colormap-menu");
+  const sequential = paletteMenu.getByRole("group", { name: "Sequential 1" });
+  await expect(sequential.getByRole("option")).toHaveText([
+    "Greys",
+    "Purples",
+    "Blues",
+    "Greens",
+    "Oranges",
+    "Reds",
+    "YlOrBr",
+    "YlOrRd",
+    "OrRd",
+    "PuRd",
+    "RdPu",
+    "BuPu",
+    "GnBu",
+    "PuBu",
+    "YlGnBu",
+    "PuBuGn",
+    "BuGn",
+    "YlGn",
+  ]);
+  await sequential.getByRole("option", { name: "YlGn", exact: true }).click();
+  await expect(palette).toBeFocused();
+  await expect(palette).toHaveText("YlGn");
+
   await field.click();
   await page.getByRole("option", { name: "type", exact: true }).click();
   const categories = page.getByRole("figure", { name: "Category colors" });
@@ -1288,7 +1317,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(legend).toContainText("missing");
   await expect
     .poll(async () => (await renderedRoof()).equals(defaultRoof))
-    .toBe(true);
+    .toBe(false);
   await field.press("Enter");
   await page.getByRole("option", { name: "pitch (object)" }).click();
   await expect(maxLabel).toHaveText("1234.5");
@@ -1307,6 +1336,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const compactPopup = await attributeMenu.boundingBox();
   expect(compactPopup.width).toBeGreaterThan(240);
   await page.keyboard.press("Escape");
+  await palette.click();
+  await paletteMenu.getByRole("option", { name: "Blues", exact: true }).click();
+  await expect(palette).toHaveText("Blues");
   await dropModel(map, "replacement.city.json", JSON.stringify(source));
   await expect(field).toHaveText("Choose an attribute");
   await expect(toolbar).toBeHidden();

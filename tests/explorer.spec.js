@@ -703,7 +703,8 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const field = page.getByRole("combobox", { name: "Color by attribute" });
   const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
   const palette = toolbar.getByRole("combobox", { name: "Color palette" });
-  await expect(field).toHaveText("pitch (object)");
+  await expect(field).toHaveText("Choose an attribute");
+  await expect(toolbar).toBeHidden();
   await field.press("Enter");
   const attributeMenu = page.getByRole("listbox");
   await expect(attributeMenu).toHaveAttribute("data-side", "right");
@@ -944,6 +945,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const compactPopup = await attributeMenu.boundingBox();
   expect(compactPopup.width).toBeGreaterThan(240);
   await page.keyboard.press("Escape");
+  await dropModel(map, "replacement.city.json", JSON.stringify(source));
+  await expect(field).toHaveText("Choose an attribute");
+  await expect(toolbar).toBeHidden();
   await dropModel(map, "plain.city.json", cityJson([4.47, 51.917, 0]));
   await expect(field).toBeHidden();
 });

@@ -515,7 +515,7 @@ function CategoryCount({ count, maxCount }) {
 
 export function AttributeColormap({ dataset, layer }) {
   const groups = useMemo(() => fieldGroups(dataset), [dataset]);
-  const [field, setField] = useState(groups[0]?.items[0] ?? null);
+  const [field, setField] = useState(null);
   const fieldTrigger = useRef(null);
   const compactMenu = useSyncExternalStore(
     subscribeToCompactMenu,

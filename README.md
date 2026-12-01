@@ -20,9 +20,9 @@ Drop a CityJSON or CityJSONSeq file anywhere in the window, or use
 **MultiRoofs → Open CityJSON…**. A successful import replaces the current model
 and zooms to its extent. Files are processed in the browser.
 
-When a model has attributes, the widget in the lower-left corner colors it by
-the first available field. Use the bottom selector to choose an object or
-semantic surface attribute. Click the **X** beside it to clear the mapping. Drag the
+Models open in their original colors. Use the widget in the lower-left corner
+to choose an object or semantic surface attribute for coloring. Click the **X**
+beside the selector to clear the mapping. Drag the
 handles below the horizontal colorbar to set the mapped minimum and maximum.
 Hover over the histogram or colorbar to inspect a value. Drag across it to
 keep a range highlighted on the map, then click the chart to clear it.

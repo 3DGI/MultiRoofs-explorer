@@ -25,6 +25,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
+import { summarizeRoofSurfaces } from "./roof-function-engine";
+
+const roofStatusId = "roof-surface-status";
 
 function hasFiles(event) {
   return event.dataTransfer?.types.includes("Files");
@@ -85,9 +88,21 @@ export default function Explorer() {
           import("./cityjson").then(({ loadModel }) => loadModel(file)),
         ]);
         if (request !== importRequest.current || !viewer) return;
+        const { surfaceCount, buildingCount } = summarizeRoofSurfaces(dataset);
         viewer.setData(dataset);
         viewer.fitToData();
         setModel({ dataset, request });
+        if (surfaceCount === 0) {
+          toast.warning("No LoD2.2 roof surfaces found.", { id: roofStatusId });
+        } else {
+          const surfaces =
+            surfaceCount === 1 ? "roof surface" : "roof surfaces";
+          const buildings = buildingCount === 1 ? "building" : "buildings";
+          toast.info(
+            `${surfaceCount} ${surfaces} found across ${buildingCount} ${buildings}`,
+            { id: roofStatusId },
+          );
+        }
       } catch (error) {
         if (request === importRequest.current) {
           toast.error(`Could not open ${file.name}`, {
@@ -162,20 +177,18 @@ export default function Explorer() {
     if (file) void loadFile(file);
   }
 
-  async function onMenuAction(action) {
+  function onMenuAction(action) {
     if (action === "open") {
       openFilePicker();
-      return;
-    }
-    const viewer = await viewerRef.current;
-    if (action === "fit") {
-      viewer?.fitToData();
+    } else if (action === "fit") {
+      mapViewer?.fitToData();
     } else if (action === "remove") {
       importRequest.current += 1;
-      viewer?.setData(null);
+      mapViewer?.setData(null);
       viewer?.cityLayer.setAttributeColors(null);
       setModel(null);
       setLoading(false);
+      toast.dismiss(roofStatusId);
     }
   }
 

@@ -45,12 +45,8 @@ export function collectRoofSurfaces(object, objectsById) {
   if (object.type !== "Building") return [];
 
   const surfaces = collectOwnerSurfaces(object, object);
-  const childIds = new Set(object.childIds);
   for (const owner of objectsById.values()) {
-    if (
-      !isBuildingPart(owner) ||
-      !(childIds.has(owner.id) || owner.parentIds.includes(object.id))
-    )
+    if (!isBuildingPart(owner) || !owner.parentIds.includes(object.id))
       continue;
     for (const surface of collectOwnerSurfaces(owner, object)) {
       surfaces.push(surface);
@@ -59,17 +55,23 @@ export function collectRoofSurfaces(object, objectsById) {
   return surfaces;
 }
 
-export function summarizeRoofSurfaces(dataset) {
+export function roofObjectsById(dataset) {
   const objectsById = new Map();
+  for (const building of dataset.roofContextBuildings ?? []) {
+    objectsById.set(building.id, building);
+  }
   for (const feature of dataset.features) {
     for (const object of feature.objects) {
       objectsById.set(object.id, object);
     }
   }
+  return objectsById;
+}
 
+export function summarizeRoofSurfaces(dataset) {
+  const objectsById = roofObjectsById(dataset);
   let surfaceCount = 0;
   const buildingIds = new Set();
-  const roofPartIds = new Set();
   for (const owner of objectsById.values()) {
     if (owner.type !== "Building" && !isBuildingPart(owner)) continue;
     let ownerSurfaceCount = 0;
@@ -80,18 +82,9 @@ export function summarizeRoofSurfaces(dataset) {
     if (owner.type === "Building") {
       buildingIds.add(owner.id);
     } else {
-      roofPartIds.add(owner.id);
       for (const building of parentBuildings(owner, objectsById)) {
         buildingIds.add(building.id);
       }
-    }
-  }
-  for (const object of objectsById.values()) {
-    if (
-      object.type === "Building" &&
-      object.childIds.some((id) => roofPartIds.has(id))
-    ) {
-      buildingIds.add(object.id);
     }
   }
   return { surfaceCount, buildingCount: buildingIds.size };

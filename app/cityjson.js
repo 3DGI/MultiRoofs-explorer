@@ -129,7 +129,7 @@ async function readHeightGrid(name, tiff) {
   };
 }
 
-function validateMultiRoofsDocument(text) {
+function applyMultiRoofsContract(dataset, text) {
   const { extensions, CityObjects } = JSON.parse(text);
   const extension = extensions?.multiroofs;
   if (!extension) {
@@ -141,19 +141,52 @@ function validateMultiRoofsDocument(text) {
     );
   }
 
+  const parentsByPart = new Map();
   for (const [id, object] of Object.entries(CityObjects)) {
     if (object.type !== "BuildingPart") continue;
-    const hasBuildingParent =
-      Array.isArray(object.parents) &&
-      object.parents.some(
-        (parentId) =>
-          typeof parentId === "string" &&
-          Object.hasOwn(CityObjects, parentId) &&
-          CityObjects[parentId].type === "Building",
-      );
-    if (!hasBuildingParent) {
+    const parents = Array.isArray(object.parents)
+      ? object.parents.filter(
+          (parentId) =>
+            typeof parentId === "string" &&
+            Object.hasOwn(CityObjects, parentId) &&
+            CityObjects[parentId].type === "Building",
+        )
+      : [];
+    if (parents.length === 0) {
       throw new Error(`BuildingPart "${id}" must reference a parent Building.`);
     }
+    parentsByPart.set(id, parents);
+  }
+
+  if (parentsByPart.size > 0) {
+    retainBuildingContext(dataset, CityObjects, parentsByPart);
+  }
+}
+
+function retainBuildingContext(dataset, cityObjects, parentsByPart) {
+  const buildingIds = new Set();
+  const parentIds = new Set();
+  for (const feature of dataset.features) {
+    for (const object of feature.objects) {
+      if (object.type === "Building") buildingIds.add(object.id);
+      if (object.type !== "BuildingPart") continue;
+      // VIMOC filters parent IDs to the objects within each renderable feature.
+      object.parentIds = parentsByPart.get(object.id);
+      for (const id of object.parentIds) parentIds.add(id);
+    }
+  }
+
+  dataset.roofContextBuildings = [];
+  for (const id of parentIds) {
+    if (buildingIds.has(id)) continue;
+    dataset.roofContextBuildings.push({
+      id,
+      type: "Building",
+      attributes: cityObjects[id].attributes ?? {},
+      geometries: [],
+      parentIds: [],
+      childIds: [],
+    });
   }
 }
 
@@ -164,7 +197,7 @@ export async function loadModel(file) {
   const dataset = await loadCityJsonFromFile(file, {
     cityJsonKind: "document",
     normalizeObjectHeights: terrain.heightMode === "flat",
-    onLoad: (_dataset, text) => validateMultiRoofsDocument(text),
+    onLoad: applyMultiRoofsContract,
   });
   const hasPolygons = dataset.features.some((feature) =>
     feature.objects.some((object) =>

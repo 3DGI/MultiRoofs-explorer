@@ -91,10 +91,13 @@ test("counts a shared part once when it is parsed under two features", () => {
     childIds: [westPart.id],
     geometries: [],
   };
-  const secondPart = { ...westPart, parentIds: [secondBuilding.id] };
+  const sharedPart = {
+    ...westPart,
+    parentIds: [building.id, secondBuilding.id],
+  };
   const features = [
-    { objects: [{ ...building, geometries: [] }, westPart] },
-    { objects: [secondBuilding, secondPart] },
+    { objects: [{ ...building, geometries: [] }, sharedPart] },
+    { objects: [secondBuilding, { ...sharedPart }] },
   ];
   expect(summarizeRoofSurfaces({ features })).toEqual({
     surfaceCount: 1,

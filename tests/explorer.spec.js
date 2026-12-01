@@ -18,10 +18,17 @@ const flatTerrainTile = Buffer.from(
 );
 const northCompass = "rotate(0) scale(1 1) rotate(0)";
 const heightMode = process.env.NEXT_PUBLIC_CITYJSON_HEIGHT_MODE ?? "flat";
+const oneRoofStatus = "1 roof surface found across 1 building";
+
+function modelNotification(page, message) {
+  return page
+    .getByRole("region", { name: "Map notifications" })
+    .getByText(message, { exact: true });
+}
 
 function cityJson(
   translate,
-  { crs = 4979, scale = [0.00001, 0.00001, 1] } = {},
+  { crs = 4979, scale = [0.00001, 0.00001, 1], roof = true } = {},
 ) {
   return JSON.stringify({
     type: "CityJSON",
@@ -43,6 +50,12 @@ function cityJson(
           {
             type: "Solid",
             lod: "2.2",
+            semantics: roof
+              ? {
+                  surfaces: [{ type: "RoofSurface" }],
+                  values: [[null, null, null, null, null, 0]],
+                }
+              : undefined,
             boundaries: [
               [
                 [[0, 3, 2, 1]],
@@ -84,8 +97,12 @@ async function dropFile(
         const read = File.prototype.text;
         File.prototype.text = function () {
           File.prototype.text = read;
+          const text = read.call(this);
           return new Promise((resolve) => {
-            window.resumeCityJsonRead = () => resolve(read.call(this));
+            window.resumeCityJsonRead = () => {
+              resolve(text);
+              return text;
+            };
           });
         };
       }
@@ -105,6 +122,15 @@ async function dropFile(
   );
 }
 
+async function resumeFileRead(page) {
+  await page.waitForFunction(() => window.resumeCityJsonRead);
+  await page.evaluate(async () => {
+    const resume = window.resumeCityJsonRead;
+    delete window.resumeCityJsonRead;
+    await resume();
+  });
+}
+
 async function dropModel(target, name, contents) {
   const page = target.page();
   const dialog = page.getByRole("dialog", { name: "Loading CityJSON" });
@@ -117,11 +143,7 @@ async function dropModel(target, name, contents) {
   });
   await expect(progress).toHaveAttribute("data-indeterminate", "");
   await expect(progress).not.toHaveAttribute("aria-valuenow");
-  await page.waitForFunction(() => window.resumeCityJsonRead);
-  await page.evaluate(() => {
-    window.resumeCityJsonRead();
-    delete window.resumeCityJsonRead;
-  });
+  await resumeFileRead(page);
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
   await expect(errors).toHaveCount(existingErrors);
@@ -200,6 +222,7 @@ test("fills the viewport and imports files dropped over map controls", async ({
 
   const trigger = page.getByRole("button", { name: "MultiRoofs" });
   await dropModel(trigger, "first.city.json", cityJson([4.47, 51.917, 0]));
+  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
 
   await dropModel(
     page.getByRole("button", { name: "Zoom in", exact: true }),
@@ -283,6 +306,8 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
   await expect(canvas).toBeVisible();
   const original = cityJson([4.47, 51.917, 0]);
   await dropModel(canvas, "original.city.json", original);
+  const roofStatus = modelNotification(page, oneRoofStatus);
+  await expect(roofStatus).toBeVisible();
 
   const cases = [
     [
@@ -346,11 +371,80 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
     await expect(error).toContainText(`Could not open ${filename}`);
     await expect(error).toContainText(message);
     await error.getByRole("button", { name: "Dismiss notification" }).click();
+    await expect(roofStatus).toBeVisible();
   }
   await page.getByRole("button", { name: "MultiRoofs" }).click();
   await expect(
     page.getByRole("menuitem", { name: "Zoom to model" }),
   ).toBeVisible();
+});
+
+test("reports a replacement without roofs and ignores an earlier pending import", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const canvas = page.getByLabel("MultiRoofs map");
+  await expect(canvas).toBeVisible();
+  const document = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const { building } = document.CityObjects;
+  building.children = ["part"];
+  document.CityObjects.part = {
+    type: "BuildingPart",
+    parents: ["building"],
+    geometry: building.geometry,
+  };
+  await dropModel(canvas, "multipart.city.json", JSON.stringify(document));
+  const oldStatus = modelNotification(
+    page,
+    "2 roof surfaces found across 1 building",
+  );
+  await expect(oldStatus).toBeVisible();
+
+  await dropFile(canvas, "pending.city.json", cityJson([4.48, 51.917, 0]), {
+    hold: true,
+  });
+  const dialog = page.getByRole("dialog", { name: "Loading CityJSON" });
+  await expect(dialog).toBeVisible();
+  await page.waitForFunction(() => window.resumeCityJsonRead);
+
+  await dropFile(
+    canvas,
+    "without-roofs.city.json",
+    cityJson([4.49, 51.917, 0], { roof: false }),
+  );
+  const diagnostic = modelNotification(page, "No LoD2.2 roof surfaces found.");
+  await expect(diagnostic).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(oldStatus).toBeHidden();
+
+  await resumeFileRead(page);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  await expect(diagnostic).toBeVisible();
+  await expect(modelNotification(page, oneRoofStatus)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
+});
+
+test("counts a part under its source parent even when the parent has no geometry or children list", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const canvas = page.getByLabel("MultiRoofs map");
+  await expect(canvas).toBeVisible();
+  const document = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const { building } = document.CityObjects;
+  document.CityObjects.part = {
+    type: "BuildingPart",
+    parents: ["building"],
+    geometry: building.geometry,
+  };
+  delete building.geometry;
+  await dropModel(canvas, "part-only.city.json", JSON.stringify(document));
+  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
 });
 
 test("navigates the map with the keyboard and draggable compass", async ({
@@ -660,6 +754,8 @@ test("opens the native picker from the keyboard and removes the model", async ({
     buffer: Buffer.from(cityJson([4.48, 51.917, 0])),
   });
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
+  const roofStatus = modelNotification(page, oneRoofStatus);
+  await expect(roofStatus).toBeVisible();
 
   await trigger.click();
   await expect(
@@ -669,6 +765,7 @@ test("opens the native picker from the keyboard and removes the model", async ({
   await expect(
     page.getByText("Drop a CityJSON file", { exact: false }),
   ).toBeVisible();
+  await expect(roofStatus).toBeHidden();
   await expect(trigger).toBeFocused();
 });
 

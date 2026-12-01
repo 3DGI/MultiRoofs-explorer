@@ -254,12 +254,11 @@ test("fills the viewport and imports files dropped over map controls", async ({
   await dropFile(canvas, "duplicate.city.json", "{}", { multiple: true });
   const warning = page.locator('[data-slot="toast"][data-type="warning"]');
   await expect(warning).toContainText("Drop one CityJSON file at a time.");
-  await page.clock.fastForward(10_000);
-  await expect(error).toBeVisible();
-  await expect(warning).toBeVisible();
   await warning.getByRole("button", { name: "Dismiss notification" }).click();
   await expect(warning).toBeHidden();
-  await error.getByRole("button", { name: "Dismiss notification" }).click();
+  await trigger.focus();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(10_000);
   await expect(error).toBeHidden();
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
   if (heightMode === "flat") expect(terrainRequests).toEqual([]);
@@ -528,6 +527,10 @@ test("navigates the map with the keyboard and draggable compass", async ({
   await expect(navigation).toHaveAttribute("aria-orientation", "vertical");
   await expect(navigation.locator('button[tabindex="0"]')).toHaveCount(1);
   await page.getByRole("button", { name: "MultiRoofs" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Roof assessment" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(zoomIn).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -962,6 +965,119 @@ async function registerAgentTools(page) {
     window.appTools = tools;
   });
 }
+
+test("explains building, surface, and combination assessments after import", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 550, height: 660 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await registerAgentTools(page);
+  await page.goto("/");
+  const document = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const { building } = document.CityObjects;
+  document.CityObjects.east = {
+    type: "BuildingPart",
+    parents: ["building"],
+    geometry: structuredClone(building.geometry),
+  };
+  Object.assign(document.CityObjects.east.geometry[0].semantics.surfaces[0], {
+    "roof-gradient": 0.4,
+    mr_roof_area: 10,
+  });
+  document.CityObjects.empty = {
+    type: "Building",
+    geometry: JSON.parse(cityJson([0, 0, 0], { roof: false })).CityObjects
+      .building.geometry,
+  };
+  await dropModel(
+    page.getByRole("main"),
+    "assessment.city.json",
+    JSON.stringify(document),
+  );
+  await expect(
+    modelNotification(page, "2 roof surfaces found across 1 building"),
+  ).toBeVisible();
+
+  async function act(ref, action, args) {
+    const result = await page.evaluate(
+      (step) => window.appTools.get("act")({ steps: [step] }),
+      { ref, action, args },
+    );
+    const outcome = result.structuredContent ?? result;
+    expect(outcome.ok, JSON.stringify(outcome)).toBe(true);
+  }
+
+  const trigger = page.getByRole("button", { name: "Roof assessment" });
+  const dialog = page.getByRole("dialog", { name: "Roof assessment" });
+  await act("Roof assessment", "press");
+  await expect(dialog).toBeVisible();
+  const snapshot = await page.evaluate(() =>
+    window.appTools.get("snapshot")({}),
+  );
+  const entries = snapshot.structuredContent ?? snapshot;
+  for (const label of [
+    "Building",
+    "Roof surface",
+    "Functions for combination",
+  ]) {
+    expect(entries.find((entry) => entry.label === label)?.actions).toContain(
+      "setValue",
+    );
+  }
+  expect(
+    entries.find((entry) => entry.label === "Roof assessment")?.buttons,
+  ).toContain("Close");
+  await expect(dialog.getByText("1 Feasible · 1 Incomplete")).toBeVisible();
+  await expect(
+    dialog.getByText(
+      "The building load check needs a building load-bearing limit.",
+    ),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(/The workbook default is unresolved/),
+  ).toBeVisible();
+
+  await act("Building", "setValue", ["Building empty"]);
+  await expect(dialog.getByText("No LoD2.2 roof surfaces.")).toBeVisible();
+  await expect(
+    dialog.getByRole("combobox", { name: "Roof surface" }),
+  ).toHaveCount(0);
+  await act("Building", "setValue", ["Building building"]);
+
+  const surfacePicker = dialog.getByRole("combobox", { name: "Roof surface" });
+  await act("Roof surface", "setValue", ["east · Geometry 0 · Surface 0"]);
+  await expect(surfacePicker).toContainText("east");
+  const utilities = dialog
+    .getByRole("row")
+    .filter({ hasText: /Utilities.*certainty/ });
+  await expect(utilities).toContainText("Feasible · 100%");
+  await expect(utilities).toContainText("roof-gradient 0.4 °");
+  await expect(utilities).toContainText("3 points");
+  await expect(dialog.getByText("Roof type · flat")).toBeVisible();
+  await expect(
+    dialog.getByText(/The workbook default is unresolved/),
+  ).toHaveCount(0);
+
+  await act("Functions for combination", "setValue", [
+    ["Nature · semi-intensive", "Energy"],
+  ]);
+  await expect(
+    dialog.getByText("Nature · semi-intensive · 63% coverage"),
+  ).toBeVisible();
+  await expect(dialog.getByText("Energy · 37% coverage")).toBeVisible();
+  await expect(
+    dialog.getByText("Peak structural load · 4 points · Incomplete"),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText("Combined area check · Incomplete · 10 m² observed"),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText("The combined area check needs approved area limits."),
+  ).toBeVisible();
+  await act("Roof assessment", "press", ["Close"]);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
 
 test("colors object and semantic surface fields and resets on replacement", async ({
   page,

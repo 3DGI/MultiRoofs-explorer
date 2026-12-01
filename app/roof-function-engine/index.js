@@ -1,14 +1,33 @@
-export { evaluateRoofFunctions } from "./scoring.js";
+import { checkBuildingLoad } from "./building.js";
+import { evaluateRoofFunctions } from "./scoring.js";
+
+export { checkBuildingLoad, summarizeBuildingRoof } from "./building.js";
+export {
+  checkRoofCombination,
+  combinationFunctionKeys,
+} from "./combinations.js";
+export { evaluateRoofFunctions };
+
+export function roofSurfaceKey({ owner, geometryIndex, surfaceIndex }) {
+  return JSON.stringify([owner.id, geometryIndex, surfaceIndex]);
+}
 
 function* roofSurfacesOn(owner) {
   for (const geometry of owner.geometries) {
     if (geometry.lod !== "2.2") continue;
-    const seen = new Set();
+    const byIndex = new Map();
     for (const surface of geometry.semanticSurfaces) {
-      if (surface?.type !== "RoofSurface" || seen.has(surface.surfaceIndex))
-        continue;
-      seen.add(surface.surfaceIndex);
-      yield { geometryIndex: geometry.index, surface };
+      if (surface?.type !== "RoofSurface") continue;
+      const copies = byIndex.get(surface.surfaceIndex);
+      if (copies) copies.push(surface);
+      else byIndex.set(surface.surfaceIndex, [surface]);
+    }
+    for (const surfaceCopies of byIndex.values()) {
+      yield {
+        geometryIndex: geometry.index,
+        surface: surfaceCopies[0],
+        surfaceCopies,
+      };
     }
   }
 }
@@ -25,16 +44,15 @@ function* parentBuildings(part, objectsById) {
 }
 
 function collectOwnerSurfaces(owner, building) {
-  return Array.from(roofSurfacesOn(owner), ({ geometryIndex, surface }) => ({
+  return Array.from(roofSurfacesOn(owner), (roof) => ({
+    ...roof,
     owner,
     building,
-    geometryIndex,
-    surfaceIndex: surface.surfaceIndex,
-    surface,
+    surfaceIndex: roof.surface.surfaceIndex,
     evidence: {
-      gradient: surface.attributes["roof-gradient"] ?? null,
-      azimuth: surface.attributes["roof-azimuth"] ?? null,
-      elevation: surface.attributes["+roof-elevation"] ?? null,
+      gradient: roof.surface.attributes["roof-gradient"] ?? null,
+      azimuth: roof.surface.attributes["roof-azimuth"] ?? null,
+      elevation: roof.surface.attributes["+roof-elevation"] ?? null,
     },
   }));
 }
@@ -68,6 +86,77 @@ export function roofObjectsById(dataset) {
     }
   }
   return objectsById;
+}
+
+export function evaluateRoofDataset(
+  dataset,
+  { rules, loadLimitsByBuilding } = {},
+) {
+  const objectsById = roofObjectsById(dataset);
+  const roofs = [];
+  const parentsByOwner = new Map();
+  const roofsByBuilding = new Map();
+  for (const owner of objectsById.values()) {
+    if (owner.type !== "Building" && !isBuildingPart(owner)) continue;
+    if (owner.type === "Building") roofsByBuilding.set(owner, []);
+    const parents = isBuildingPart(owner)
+      ? Array.from(parentBuildings(owner, objectsById))
+      : [owner];
+    parentsByOwner.set(owner, parents);
+    for (const roof of collectOwnerSurfaces(owner, parents[0] ?? null))
+      roofs.push(roof);
+  }
+
+  const { surfaces, warnings } = evaluateRoofFunctions(roofs, rules);
+  const scoresBySurface = new Map();
+  for (const roof of surfaces) {
+    for (const building of parentsByOwner.get(roof.owner))
+      roofsByBuilding.get(building).push(roof);
+    scoresBySurface.set(
+      roofSurfaceKey(roof),
+      roof.surface.attributes["+rooftop-function"],
+    );
+  }
+  // VIMOC can parse a shared part into more than one feature.
+  for (const feature of dataset.features) {
+    for (const owner of feature.objects) {
+      if (owner === objectsById.get(owner.id)) continue;
+      for (const { geometryIndex, surface, surfaceCopies } of roofSurfacesOn(
+        owner,
+      )) {
+        const scores = scoresBySurface.get(
+          roofSurfaceKey({
+            owner,
+            geometryIndex,
+            surfaceIndex: surface.surfaceIndex,
+          }),
+        );
+        if (!scores) continue;
+        for (const copy of surfaceCopies)
+          copy.attributes["+rooftop-function"] = scores;
+      }
+    }
+  }
+
+  const buildings = Array.from(
+    roofsByBuilding,
+    ([building, buildingSurfaces]) => ({
+      building,
+      surfaces: buildingSurfaces,
+      load: checkBuildingLoad(
+        building.id,
+        buildingSurfaces,
+        loadLimitsByBuilding?.get(building.id),
+      ),
+    }),
+  );
+  return {
+    surfaces,
+    buildings,
+    warnings: warnings.concat(buildings.flatMap(({ load }) => load.warnings)),
+    surfaceCount: surfaces.length,
+    buildingCount: buildings.filter(({ surfaces }) => surfaces.length).length,
+  };
 }
 
 export function summarizeRoofSurfaces(dataset) {

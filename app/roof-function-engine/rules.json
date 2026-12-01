@@ -1,11 +1,35 @@
 {
   "flatRoofMaxGradient": 10,
   "feasibilityThreshold": 0.5,
+  "functionMetadata": {
+    "green-light": {
+      "label": "Nature · extensive",
+      "colour": "light green",
+      "loadPoints": 3
+    },
+    "green-mid": {
+      "label": "Nature · semi-intensive",
+      "colour": "mid green",
+      "loadPoints": 4
+    },
+    "green-dark": {
+      "label": "Nature · intensive",
+      "colour": "dark green",
+      "loadPoints": 5
+    },
+    "water": { "label": "Water", "colour": "blue", "loadPoints": 3 },
+    "energy": { "label": "Energy", "colour": "yellow", "loadPoints": 2 },
+    "social": { "label": "Social", "colour": "red", "loadPoints": 6 },
+    "mobility": { "label": "Mobility", "colour": "orange", "loadPoints": 7 },
+    "densification": {
+      "label": "Densification",
+      "colour": "purple",
+      "loadPoints": 9
+    },
+    "utilities": { "label": "Utilities", "colour": "grey", "loadPoints": 3 }
+  },
   "functions": {
     "utilities": {
-      "label": "Utilities",
-      "colour": "grey",
-      "loadPoints": 3,
       "surfaceRequirements": [
         {
           "attribute": "roof-gradient",

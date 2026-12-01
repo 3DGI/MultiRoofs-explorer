@@ -149,7 +149,9 @@ export function evaluateRoofFunctions(roofSurfaces, config = defaultRules) {
       functions[functionKey] = result;
       scores[functionKey] = result.score;
     }
-    attributes["+rooftop-function"] = scores;
+    for (const copy of roof.surfaceCopies ?? [surface]) {
+      copy.attributes["+rooftop-function"] = scores;
+    }
     warnings.push(...surfaceWarnings);
     return { ...roof, roofType, functions, warnings: surfaceWarnings };
   });

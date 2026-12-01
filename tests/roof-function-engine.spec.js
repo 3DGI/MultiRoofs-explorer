@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
 import {
+  checkBuildingLoad,
+  checkRoofCombination,
   collectRoofSurfaces,
+  evaluateRoofDataset,
   evaluateRoofFunctions,
+  summarizeBuildingRoof,
   summarizeRoofSurfaces,
 } from "../app/roof-function-engine";
 import defaultRules from "../app/roof-function-engine/rules.json";
+import workbook from "../app/roof-function-engine/workbook-combinations.json";
 
 function roof(surfaceIndex, attributes = {}) {
   return { type: "RoofSurface", surfaceIndex, attributes };
@@ -430,4 +435,244 @@ test("rejects malformed configuration before scoring", () => {
       },
     }),
   ).toThrow(/functions\.water\.surfaceRequirements\[0\]/);
+});
+
+test("checks workbook load examples independently of their suitability scores", () => {
+  const {
+    surfaces: [r1],
+  } = evaluateFixtures([{ "roof-gradient": 0.4 }]);
+  // Saved acceptance values for the rules deferred to steps 2–7.
+  r1.functions.mobility = { score: 0.49, status: "Weak" };
+  r1.functions.water = { score: 0.96, status: "Feasible" };
+  const check = (limit) => checkBuildingLoad(building.id, [r1], limit);
+
+  const missing = check(undefined);
+  expect(missing).toMatchObject({
+    limit: null,
+    status: "incomplete",
+    anyExceeds: null,
+  });
+  expect(missing.warnings).toEqual([
+    expect.objectContaining({
+      buildingId: building.id,
+      rule: "building-load",
+      reason: "missing-load-limit",
+    }),
+  ]);
+  expect(check(0)).toMatchObject({ limit: 0, anyExceeds: true });
+  expect(check(0).exceedances).toHaveLength(9);
+  expect(check(3).checks[0].water).toEqual({
+    demand: 3,
+    status: "within",
+    score: 0.96,
+    suitabilityStatus: "Feasible",
+  });
+  expect(check(6).exceedances).toContainEqual({
+    buildingId: building.id,
+    ownerId: "east",
+    geometryIndex: 2,
+    surfaceIndex: 0,
+    functionKey: "mobility",
+    demand: 7,
+    status: "exceeds",
+    score: 0.49,
+    suitabilityStatus: "Weak",
+  });
+  expect(check(11)).toMatchObject({
+    status: "within",
+    anyExceeds: false,
+    exceedances: [],
+  });
+  expect(check(11).checks[0].mobility.status).toBe("within");
+  expect(r1.functions.mobility).toEqual({ score: 0.49, status: "Weak" });
+});
+
+test("checks parts against the parent limit and writes each parsed copy idempotently", () => {
+  const parent = { ...building, geometries: [] };
+  const first = roof(0, {
+    "roof-gradient": 0,
+    "+rooftop-function": { energy: 1 },
+  });
+  const repeated = roof(0, { "roof-gradient": 0 });
+  const east = {
+    ...eastPart,
+    geometries: [geometry(0, "2.2", [first, repeated])],
+  };
+  const otherParsedCopy = roof(0, { "roof-gradient": 0 });
+  const secondEast = {
+    ...east,
+    geometries: [geometry(0, "2.2", [otherParsedCopy])],
+  };
+  const west = { ...westPart, geometries: [geometry(0, "2.2", [roof(0)])] };
+  const dataset = {
+    features: [{ objects: [parent, east, west] }, { objects: [secondEast] }],
+  };
+  const options = { loadLimitsByBuilding: new Map([[parent.id, 6]]) };
+  const result = evaluateRoofDataset(dataset, options);
+  expect(result).toMatchObject({ surfaceCount: 2, buildingCount: 1 });
+  const [assessment] = result.buildings;
+  expect(assessment.surfaces.map(({ owner }) => owner.id)).toEqual([
+    "east",
+    "west",
+  ]);
+  expect(
+    assessment.load.exceedances
+      .filter(({ functionKey }) => functionKey === "mobility")
+      .map(({ ownerId, demand }) => [ownerId, demand]),
+  ).toEqual([
+    ["east", 7],
+    ["west", 7],
+  ]);
+  expect(assessment.load.checks.map(({ social }) => social.status)).toEqual([
+    "within",
+    "within",
+  ]);
+  expect(assessment.load.checks[0].mobility.suitabilityStatus).toBe("Unscored");
+  for (const copy of [first, repeated, otherParsedCopy]) {
+    expect(copy.attributes["+rooftop-function"]).toMatchObject({
+      utilities: 1,
+      energy: null,
+    });
+    expect(Object.keys(copy.attributes["+rooftop-function"])).toHaveLength(9);
+  }
+  const partResult = evaluateRoofFunctions(
+    collectRoofSurfaces(east, new Map([[parent.id, parent]])),
+  );
+  expect(partResult.surfaces).toHaveLength(1);
+  expect(partResult.surfaces[0].building).toBe(parent);
+  expect(partResult.surfaces[0].functions).toEqual(
+    assessment.surfaces[0].functions,
+  );
+  expect(evaluateRoofDataset(dataset, options)).toEqual(result);
+});
+
+test("counts surface statuses without aggregating suitability and distinguishes an empty roof", () => {
+  const { surfaces } = evaluateFixtures(
+    [
+      { "roof-gradient": 0, mr_roof_area: 10, "+roof-sun-hours": 5 },
+      { "roof-gradient": 0, mr_roof_area: 10 },
+    ],
+    {
+      energy: { surfaceRequirements: [energyArea, energySunHours] },
+      utilities: defaultRules.functions.utilities,
+    },
+  );
+  const summary = summarizeBuildingRoof(building.id, surfaces);
+  expect(summary).toMatchObject({
+    status: "incomplete",
+    surfaceCount: 2,
+    suitability: null,
+  });
+  expect(summary.functions.energy).toEqual({
+    Feasible: 1,
+    Weak: 0,
+    Excluded: 0,
+    Unverified: 1,
+    incomplete: 0,
+    Unscored: 0,
+  });
+  expect(summary.functions.mobility.Unscored).toBe(2);
+  expect(summary.warnings).toEqual([
+    expect.objectContaining({
+      buildingId: building.id,
+      reason: "unresolved-aggregation",
+    }),
+  ]);
+  const incompleteSurfaces = evaluateFixtures([{}, {}]).surfaces;
+  expect(
+    summarizeBuildingRoof(building.id, incompleteSurfaces).functions.utilities
+      .incomplete,
+  ).toBe(2);
+  expect(summarizeBuildingRoof(building.id, [])).toMatchObject({
+    status: "empty",
+    surfaceCount: 0,
+    suitability: null,
+    warnings: [],
+  });
+});
+
+test("reproduces all 127 saved combination layouts in workbook v7", () => {
+  const {
+    surfaces: [surface],
+  } = evaluateFixtures([{ "roof-gradient": 0 }]);
+  expect(workbook.rows).toHaveLength(127);
+  for (const [
+    id,
+    keys,
+    allowed,
+    minimum,
+    shares,
+    demand,
+    areaParameters,
+  ] of workbook.rows) {
+    const result = checkRoofCombination(surface, keys.toReversed(), {
+      loadLimit: 50,
+    });
+    expect(result.pairs.allowed && result.layout.status === "within", id).toBe(
+      allowed,
+    );
+    expect(result.layout.minimumSideSharePercent, id).toBe(minimum);
+    expect(
+      keys.map((key) => result.layout.shares[key]),
+      id,
+    ).toEqual(shares);
+    expect(result.load, id).toEqual({ status: "within", limit: 50, demand });
+    expect(result.workbookReference, id).toEqual({ id, areaParameters });
+  }
+});
+
+test("preserves individual outputs when a combination area is unresolved", () => {
+  const {
+    surfaces: [surface],
+  } = evaluateFixtures([{ "roof-gradient": 0, mr_roof_area: 10 }]);
+  surface.functions["green-mid"] = { score: 1, status: "Feasible" };
+  surface.functions.energy = { score: 1, status: "Feasible" };
+  const keys = ["green-mid", "energy"];
+  const result = checkRoofCombination(surface, keys, { loadLimit: 4 });
+  expect(result).toMatchObject({
+    status: "incomplete",
+    functions: { "green-mid": { score: 1 }, energy: { score: 1 } },
+    pairs: { allowed: true, checks: [{ functions: keys, rule: "side" }] },
+    layout: { shares: { "green-mid": 63, energy: 37 } },
+    load: { demand: 4, limit: 4, status: "within" },
+    area: { status: "incomplete", limit: null, observedArea: 10 },
+    workbookReference: { id: "C013", areaParameters: [28, 22, 999999, 0, 0] },
+  });
+  expect(result.warnings).toEqual([
+    {
+      buildingId: building.id,
+      ownerId: "east",
+      geometryIndex: 2,
+      surfaceIndex: 0,
+      combination: keys,
+      rule: "combined-area",
+      missingInput: "combined area limits",
+      reason: "unresolved-area-limits",
+    },
+  ]);
+  expect(checkRoofCombination(surface, keys, { loadLimit: 0 })).toMatchObject({
+    status: "excluded",
+    load: { status: "exceeds" },
+  });
+  expect(checkRoofCombination(surface, keys)).toMatchObject({
+    status: "incomplete",
+    load: { status: "incomplete" },
+  });
+  const greens = checkRoofCombination(surface, ["green-mid", "green-dark"]);
+  expect(greens).toMatchObject({
+    status: "excluded",
+    pairs: { allowed: false },
+    layout: null,
+  });
+  expect(checkRoofCombination(surface, ["energy", "utilities"])).toMatchObject({
+    status: "excluded",
+    pairs: { unsupported: ["utilities"] },
+    workbookReference: null,
+  });
+  surface.functions.energy = { score: 0, status: "Excluded" };
+  expect(checkRoofCombination(surface, keys, { loadLimit: 4 })).toMatchObject({
+    status: "excluded",
+    area: { status: "incomplete" },
+    functions: { energy: { score: 0 } },
+  });
 });

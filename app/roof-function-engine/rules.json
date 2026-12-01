@@ -1,5 +1,20 @@
 {
   "flatRoofMaxGradient": 10,
   "feasibilityThreshold": 0.5,
-  "functions": {}
+  "functions": {
+    "utilities": {
+      "label": "Utilities",
+      "colour": "grey",
+      "loadPoints": 3,
+      "surfaceRequirements": [
+        {
+          "attribute": "roof-gradient",
+          "unit": "°",
+          "flat": [0, 60, 0, 5],
+          "sloped": [0, 60, 0, 5],
+          "missingDefault": "disputed"
+        }
+      ]
+    }
+  }
 }

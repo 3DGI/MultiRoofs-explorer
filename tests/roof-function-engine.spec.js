@@ -182,7 +182,7 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
       social: null,
       mobility: null,
       densification: null,
-      utilities: null,
+      utilities: 1,
     },
   });
   expect(result.functions.energy).toMatchObject({
@@ -191,6 +191,87 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
     certainty: null,
   });
   expect(warnings).toEqual([]);
+});
+
+test("scores utilities for all 22 sample roof slopes", () => {
+  // LoD2.2 roof-gradient observations from fake-sample.city.json.
+  const gradients = [
+    2.0508999824523926, 43.54163360595703, 2.5120134353637695,
+    0.7480812668800354, 44.31113052368164, 0.4454333782196045,
+    44.28233337402344, 44.221824645996094, 44.49602508544922, 44.35349655151367,
+    44.475318908691406, 0.6068404316902161, 44.324092864990234,
+    44.22809219360352, 44.866249084472656, 44.390235900878906,
+    44.176517486572266, 1.397317886352539, 44.402618408203125,
+    6.492654323577881, 0.6682254076004028, 60.55067825317383,
+  ];
+  const { surfaces, warnings } = evaluateFixtures(
+    gradients.map((gradient) => ({ "roof-gradient": gradient })),
+  );
+  expect(surfaces).toHaveLength(22);
+  expect(warnings).toEqual([]);
+  for (const [index, result] of surfaces.entries()) {
+    const expectedScore = index === 21 ? 0.89 : 1;
+    expect(result.functions.utilities).toMatchObject({
+      score: expectedScore,
+      status: "Feasible",
+      certainty: 1,
+      certaintyLevel: "High",
+      borderline: index === 21,
+    });
+    expect(result.surface.attributes["+rooftop-function"].utilities).toBe(
+      expectedScore,
+    );
+  }
+});
+
+test("scores utilities for workbook roofs and at the slope limits", () => {
+  // The first eight slopes are workbook observations R1–R8 (2 Capacity!F7:F14).
+  const gradients = [
+    0.4, 35.5, 14.7, 0.5, 10.8, 0.5, 50.7, 0.6, 0, 60, 62.5, 64, 65,
+  ];
+  const { surfaces, warnings } = evaluateFixtures(
+    gradients.map((gradient) => ({ "roof-gradient": gradient })),
+  );
+  expect(warnings).toEqual([]);
+  expect(
+    surfaces.map(({ functions: { utilities } }) => [
+      utilities.score,
+      utilities.status,
+      utilities.borderline,
+    ]),
+  ).toEqual([
+    ...Array(10).fill([1, "Feasible", false]),
+    [0.5, "Feasible", true],
+    [0.2, "Weak", true],
+    [0, "Excluded", false],
+  ]);
+});
+
+test("reports utilities as incomplete when the slope is missing", () => {
+  const {
+    surfaces: [result],
+    warnings,
+  } = evaluateFixtures([{}]);
+  expect(result.functions.utilities).toMatchObject({
+    score: null,
+    status: "incomplete",
+    certainty: 0,
+    certaintyLevel: "Low",
+    borderline: false,
+  });
+  expect(result.surface.attributes["+rooftop-function"].utilities).toBeNull();
+  expect(warnings).toEqual([
+    {
+      buildingId: "building",
+      ownerId: "east",
+      geometryIndex: 2,
+      surfaceIndex: 0,
+      functionKey: "utilities",
+      rule: "roof-gradient",
+      missingInput: "roof-gradient",
+      reason: "disputed-default",
+    },
+  ]);
 });
 
 test("uses rounded workbook requirements for status and borderline", () => {

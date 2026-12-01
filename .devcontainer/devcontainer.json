@@ -1,0 +1,34 @@
+{
+  "name": "MultiRoofs Explorer",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5-26-trixie",
+  "initializeCommand": [
+    "bash",
+    "${localWorkspaceFolder}/.devcontainer/validate-host-paths.sh"
+  ],
+  "remoteUser": "node",
+  "containerUser": "node",
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+    "TOOLS_CONTAINER_HOME": "/home/node",
+    "SSH_AUTH_SOCK": "/ssh-agent"
+  },
+  "remoteEnv": {
+    "GH_TOKEN": "${localEnv:GH_TOKEN}"
+  },
+  "features": {
+    "ghcr.io/balazsdukai/devcontainer-tools/tools:1": {}
+  },
+  "mounts": [
+    "source=${localEnv:HOME}/.codex,target=/home/node/.codex,type=bind",
+    "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind",
+    "source=${localEnv:HOME}/.vibe,target=/home/node/.vibe,type=bind",
+    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+  ],
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [3000],
+  "customizations": {
+    "jetbrains": {
+      "backend": "PyCharm"
+    }
+  }
+}

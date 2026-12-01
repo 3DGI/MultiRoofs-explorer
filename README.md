@@ -1,8 +1,42 @@
 # MultiRoofs Explorer
 
+## PyCharm Dev Container
+
+The Dev Container uses Node.js 26 and the `devcontainer-tools` JavaScript wrapper. It installs the locked project dependencies on creation and shares the host's Codex, Claude Code, and Mistral Vibe state directories. [Upstream wrapper](https://github.com/balazsdukai/devcontainer-tools/tree/main/examples/wrappers/javascript)
+
+With Docker running, prepare the host environment from a shell that has access to your SSH agent and your GitHub CLI login. If the repository's SSH key is missing from the agent, load it with `ssh-add ~/.ssh/id_ed25519` or use the agent that already has it. If GitHub CLI needs a login, run `gh auth login --hostname github.com` on the host.
+
+```sh
+mkdir -p ~/.codex ~/.claude
+ssh-add -l
+export GH_TOKEN="$(gh auth token --hostname github.com)"
+pycharm .
+```
+
+If PyCharm is already running, quit it before launching from this shell so it inherits `SSH_AUTH_SOCK` and `GH_TOKEN`. In PyCharm, open `.devcontainer/devcontainer.json` and use the gutter action **Create Dev Container and Mount Sources**. Choose PyCharm as the backend if prompted. [PyCharm Dev Container documentation](https://www.jetbrains.com/help/pycharm/start-dev-container-inside-ide.html)
+
+Run these commands in the container terminal to check authentication and start the app.
+
+```sh
+codex login status
+claude auth status --text
+gh auth status
+ssh-add -l
+npm run dev -- --hostname 0.0.0.0
+```
+
+If JetBrains Client prompts to forward port 3000, accept it, then open `http://localhost:3000`. To check Vibe authentication, run `vibe` and use `/whoami`. First-time sign-in and renewal steps are in the upstream wrapper documentation. [Authentication instructions](https://github.com/balazsdukai/devcontainer-tools#Wrapper-Contract)
+
+To run the browser tests in the container, install Chromium and its system dependencies once, then run Playwright.
+
+```sh
+npx playwright install --with-deps chromium
+npx playwright test
+```
+
 ## Lint and format
 
-Use Node.js 24. If you use Nix, run `nix develop` to enter the development shell.
+For host development, use Node.js 24. If you use Nix, run `nix develop` to enter the development shell.
 
 From the project root, install the locked dependencies and run the same Biome check that GitHub Actions runs on every push.
 

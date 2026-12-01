@@ -9,6 +9,7 @@
       "!!**/.next",
       "!!**/node_modules",
       "!!out",
+      "!**/devcontainer-lock.json",
       "!**/package-lock.json",
       "!**/skills-lock.json"
     ]

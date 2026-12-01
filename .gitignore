@@ -2,3 +2,6 @@
 /.next/
 /test-results/
 /out/
+
+.idea
+.run

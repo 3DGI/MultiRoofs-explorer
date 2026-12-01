@@ -1,0 +1,595 @@
+"use client";
+
+import { Button } from "@ui-sdk/react/button";
+import {
+  ColorPicker,
+  ColorPickerArea,
+  ColorPickerAreaThumb,
+  ColorPickerInput,
+  ColorPickerSlider,
+  ColorPickerSliderThumb,
+} from "@ui-sdk/react/color-picker";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/react/popover";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
+import {
+  Slider,
+  SliderControl,
+  SliderThumb,
+  SliderTrack,
+} from "@ui-sdk/react/slider";
+import { Toggle } from "@ui-sdk/react/toggle";
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
+import {
+  ArrowLeftRight,
+  Box,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Layers,
+  Shuffle,
+  X,
+} from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  collectAttributeFields,
+  collectAttributeValues,
+  collectSurfaceAttributeValues,
+} from "vimoc/cityjson-core/attributes";
+import {
+  ATTRIBUTE_COLOR_MISSING,
+  analyzeAttributeValues,
+  attributeColorState,
+  CATEGORICAL_COLORMAP_GROUPS,
+  CONTINUOUS_COLORMAP_GROUPS,
+  colorizeAttributeAnalysis,
+  DEFAULT_ATTRIBUTE_COLOR_MAP_ID,
+  DEFAULT_CATEGORICAL_COLOR_MAP_ID,
+  formatColorMapName,
+  getColorMapPreviewBackground,
+  getContinuousAttributeColorMapColors,
+} from "vimoc/colors";
+
+const formatBound = new Intl.NumberFormat("en", {
+  maximumSignificantDigits: 5,
+});
+const formatSmallOrLargeBound = new Intl.NumberFormat("en", {
+  maximumSignificantDigits: 4,
+  notation: "scientific",
+});
+
+function formatValue(value) {
+  const magnitude = Math.abs(value);
+  return magnitude >= 100000 || (magnitude > 0 && magnitude < 0.001)
+    ? formatSmallOrLargeBound.format(value)
+    : formatBound.format(value);
+}
+
+const displayMode = { kind: "best" };
+const scopeLabels = {
+  object: "Object attributes",
+  surface: "Surface attributes",
+};
+
+const rangeSteps = 1000;
+const fullRange = [0, rangeSteps];
+const defaultRandomColors = { seed: 0, overrides: {} };
+
+const compactMenuQuery = "(max-width: 32rem)";
+
+function subscribeToCompactMenu(onChange) {
+  const media = window.matchMedia(compactMenuQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isCompactMenu() {
+  return window.matchMedia(compactMenuQuery).matches;
+}
+
+function isCompactMenuOnServer() {
+  return false;
+}
+
+function fieldGroups(dataset) {
+  const keys = collectAttributeFields(dataset, displayMode);
+  return Object.entries(keys)
+    .filter(([, names]) => names.length)
+    .map(([scope, names]) => ({
+      type: "group",
+      scope,
+      label: scopeLabels[scope],
+      items: names.map((key) => ({
+        key,
+        scope,
+        value: `${scope}/${key}`,
+        label: keys[scope === "object" ? "surface" : "object"].includes(key)
+          ? `${key} (${scope})`
+          : key,
+      })),
+    }));
+}
+
+function reverseCategoryColors(model) {
+  const { categories, valuesByObjectKey } = model;
+  const reversed = categories.map((category, index) => ({
+    ...category,
+    color: categories[categories.length - 1 - index].color,
+  }));
+  return {
+    ...model,
+    categories: reversed,
+    directColorsByObjectKey: Object.fromEntries(
+      Object.entries(valuesByObjectKey).map(([key, index]) => [
+        key,
+        reversed[index].color,
+      ]),
+    ),
+  };
+}
+
+function valueAt(model, step) {
+  const fraction = step / rangeSteps;
+  return model.dataMin * (1 - fraction) + model.dataMax * fraction;
+}
+
+function rampBackground(colors, range) {
+  const [min, max] = range;
+  const stops = colors.map((color, index) => {
+    const position = min + ((max - min) * index) / (colors.length - 1);
+    return `${color} ${(100 * position) / rangeSteps}%`;
+  });
+  return `linear-gradient(var(--ramp-direction), ${stops.join(", ")})`;
+}
+
+function palettePreview(model, colors) {
+  if (model.kind === "continuous") return rampBackground(colors, fullRange);
+
+  const samples = model.categories.slice(0, 8);
+  if (samples.length === 1) return samples[0].color;
+
+  const bands = samples.map(({ color }, index) => {
+    const start = (100 * index) / samples.length;
+    const end = (100 * (index + 1)) / samples.length;
+    return `${color} ${start}% ${end}%`;
+  });
+  return `linear-gradient(var(--ramp-direction), ${bands.join(", ")})`;
+}
+
+function ColorSwatch({ color }) {
+  return (
+    <i
+      className="legend-swatch"
+      style={{ backgroundColor: color }}
+      aria-hidden="true"
+    />
+  );
+}
+
+function ContinuousLegend({ model, colors, range, onRangeChange }) {
+  if (!model.continuousCount) {
+    return <p className="colormap-empty">No values</p>;
+  }
+  const constant = model.dataMin === model.dataMax;
+  const maxCount = Math.max(...model.bins.map((bin) => bin.count));
+  const formatStep = (step) => formatValue(valueAt(model, step));
+  const [min, max] = range;
+  const labelsClose = max - min < rangeSteps / 5;
+  return (
+    <figure className="continuous-legend" aria-label="Value distribution">
+      <div className="continuous-plot">
+        <div className="histogram">
+          {model.bins.map((bin) => (
+            <span
+              key={bin.start}
+              title={`${formatBound.format(bin.start)}–${formatBound.format(bin.end)} (${bin.count})`}
+              style={{ height: `${(100 * bin.count) / maxCount}%` }}
+            />
+          ))}
+        </div>
+        <div
+          className="color-ramp"
+          style={{
+            background: constant ? colors[0] : rampBackground(colors, range),
+          }}
+        />
+        {!constant && (
+          <Slider
+            className="domain-slider"
+            aria-label="Mapped range"
+            orientation="horizontal"
+            min={0}
+            max={rangeSteps}
+            minStepsBetweenThumbs={1}
+            format={formatStep}
+            value={range}
+            onValueChange={onRangeChange}
+          >
+            <SliderControl>
+              <SliderTrack>
+                <SliderThumb index={0} aria-label="Mapped minimum" />
+                <SliderThumb index={1} aria-label="Mapped maximum" />
+              </SliderTrack>
+            </SliderControl>
+          </Slider>
+        )}
+        <div className="range-labels" data-close={labelsClose || undefined}>
+          {!constant && (
+            <span
+              title="Mapped minimum"
+              style={{ "--range-position": `${(100 * min) / rangeSteps}%` }}
+            >
+              {formatStep(min)}
+            </span>
+          )}
+          <span
+            title="Mapped maximum"
+            style={{
+              "--range-position": `${constant ? 0 : (100 * max) / rangeSteps}%`,
+            }}
+          >
+            {formatStep(max)}
+          </span>
+        </div>
+      </div>
+      {model.missingCount > 0 && (
+        <figcaption className="missing-values">
+          <ColorSwatch color={ATTRIBUTE_COLOR_MISSING} />
+          {model.missingCount} missing
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function CategoryColor({ category, onColorChange }) {
+  if (!onColorChange) return <ColorSwatch color={category.color} />;
+
+  const label = `Color for ${category.label}`;
+  return (
+    <Popover>
+      <PopoverTrigger
+        className="swatch-button"
+        aria-label={label}
+        title={label}
+      >
+        <ColorSwatch color={category.color} />
+      </PopoverTrigger>
+      <PopoverContent
+        className="category-color-editor"
+        side="right"
+        align="start"
+        sideOffset={8}
+      >
+        <PopoverTitle>{label}</PopoverTitle>
+        <ColorPicker
+          aria-label={label}
+          defaultValue={category.color}
+          format="hex"
+          onValueCommit={(hex) => {
+            // CityJSON colormaps use opaque colors.
+            onColorChange(hex.slice(0, 7));
+          }}
+        >
+          <ColorPickerArea>
+            <ColorPickerAreaThumb />
+          </ColorPickerArea>
+          <ColorPickerSlider channel="hue">
+            <ColorPickerSliderThumb />
+          </ColorPickerSlider>
+          <ColorPickerInput aria-label="Hex color" />
+        </ColorPicker>
+        <PopoverClose>Done</PopoverClose>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function CategoryLegend({ model, onCategoryColorChange }) {
+  const maxCount = model.categories.reduce(
+    (max, category) => Math.max(max, category.count),
+    model.missingCount,
+  );
+  return (
+    <figure className="category-legend" aria-label="Category colors">
+      <ul className="category-list">
+        {model.categories.map((category) => (
+          <li key={category.key}>
+            <CategoryColor
+              category={category}
+              onColorChange={
+                onCategoryColorChange &&
+                ((color) => onCategoryColorChange(category.index, color))
+              }
+            />
+            <span className="category-label" title={category.label}>
+              {category.label}
+            </span>
+            <CategoryCount count={category.count} maxCount={maxCount} />
+          </li>
+        ))}
+        {model.missingCount > 0 && (
+          <li>
+            <ColorSwatch color={ATTRIBUTE_COLOR_MISSING} />
+            <span className="category-label">Missing</span>
+            <CategoryCount count={model.missingCount} maxCount={maxCount} />
+          </li>
+        )}
+      </ul>
+    </figure>
+  );
+}
+
+function CategoryCount({ count, maxCount }) {
+  return (
+    <>
+      <span className="count-track" aria-hidden="true">
+        <span style={{ width: `${(100 * count) / maxCount}%` }} />
+      </span>
+      <span className="category-count">{count}</span>
+    </>
+  );
+}
+
+export function AttributeColormap({ dataset, layer }) {
+  const groups = useMemo(() => fieldGroups(dataset), [dataset]);
+  const [field, setField] = useState(groups[0]?.items[0] ?? null);
+  const fieldTrigger = useRef(null);
+  const compactMenu = useSyncExternalStore(
+    subscribeToCompactMenu,
+    isCompactMenu,
+    isCompactMenuOnServer,
+  );
+  const FieldChevron = compactMenu ? ChevronUp : ChevronRight;
+  const [palettes, setPalettes] = useState({
+    categorical: DEFAULT_CATEGORICAL_COLOR_MAP_ID,
+    continuous: DEFAULT_ATTRIBUTE_COLOR_MAP_ID,
+  });
+  const [reversals, setReversals] = useState({});
+  const [ranges, setRanges] = useState({});
+  const [randomSettings, setRandomSettings] = useState({});
+  const analysis = useMemo(() => {
+    if (!field) return null;
+    const entries =
+      field.scope === "surface"
+        ? collectSurfaceAttributeValues(dataset, field.key, displayMode)
+        : collectAttributeValues(dataset, field.key, true, displayMode);
+    return analyzeAttributeValues(field.key, entries);
+  }, [dataset, field]);
+  const kind = analysis?.kind;
+  const scope = field?.scope;
+  const palette = palettes[kind];
+  const reversed = palette !== "random" && Boolean(reversals[kind]);
+  const range = ranges[field?.value] ?? fullRange;
+  const random = randomSettings[field?.value] ?? defaultRandomColors;
+  const colors = useMemo(() => {
+    const stops = getContinuousAttributeColorMapColors(palette);
+    return kind === "continuous" && reversed ? stops.toReversed() : stops;
+  }, [kind, palette, reversed]);
+  const model = useMemo(() => {
+    const next = colorizeAttributeAnalysis(
+      analysis,
+      palette,
+      colors,
+      random.seed,
+      random.overrides,
+    );
+    return next?.kind === "categorical" && reversed
+      ? reverseCategoryColors(next)
+      : next;
+  }, [analysis, palette, colors, reversed, random]);
+  useEffect(() => {
+    if (!model) {
+      layer.setAttributeColors(null);
+      return;
+    }
+    const state = attributeColorState(model, scope, colors);
+    if (model.kind === "continuous") {
+      state.domainMin = valueAt(model, range[0]);
+      state.domainMax = valueAt(model, range[1]);
+    }
+    layer.setAttributeColors(state);
+  }, [layer, model, scope, colors, range]);
+  if (!groups.length) return null;
+  const palettesForField =
+    kind === "categorical"
+      ? CATEGORICAL_COLORMAP_GROUPS
+      : CONTINUOUS_COLORMAP_GROUPS;
+  const editable = kind === "categorical" && palette === "random";
+
+  function changeCategoryColor(index, color) {
+    const key = model.categories[index].key;
+    setRandomSettings((current) => ({
+      ...current,
+      [field.value]: {
+        ...random,
+        overrides: { ...random.overrides, [key]: color },
+      },
+    }));
+  }
+
+  return (
+    <section className="attribute-colormap" aria-label="Attribute coloring">
+      {model && (
+        <>
+          {model.kind === "continuous" ? (
+            <ContinuousLegend
+              model={model}
+              colors={colors}
+              range={range}
+              onRangeChange={(value) =>
+                setRanges((current) => ({ ...current, [field.value]: value }))
+              }
+            />
+          ) : (
+            <CategoryLegend
+              model={model}
+              onCategoryColorChange={editable ? changeCategoryColor : undefined}
+            />
+          )}
+          <div className="colormap-settings">
+            <p className="colormap-label" aria-hidden="true">
+              Colormap
+            </p>
+            <Toolbar
+              className="colormap-actions"
+              aria-label="Colormap controls"
+            >
+              <Select
+                value={palette}
+                onValueChange={(value) =>
+                  value &&
+                  setPalettes((current) => ({ ...current, [kind]: value }))
+                }
+              >
+                <ToolbarButton
+                  render={<SelectTrigger />}
+                  className="palette-trigger"
+                  aria-label="Color palette"
+                  title={`Color palette (${formatColorMapName(palette)})`}
+                >
+                  <span
+                    className="palette-sample"
+                    style={{ background: palettePreview(model, colors) }}
+                    aria-hidden="true"
+                  />
+                  <span className="palette-name">
+                    {formatColorMapName(palette)}
+                  </span>
+                  <ChevronDown className="palette-chevron" aria-hidden="true" />
+                </ToolbarButton>
+                <SelectContent
+                  className="colormap-menu"
+                  side="top"
+                  align="start"
+                  sideOffset={6}
+                >
+                  {palettesForField.map((group) => (
+                    <SelectGroup key={group.label}>
+                      <SelectGroupLabel>{group.label}</SelectGroupLabel>
+                      {group.options.map((id) => (
+                        <SelectItem key={id} value={id}>
+                          <span
+                            className="palette-sample"
+                            style={{
+                              background:
+                                getColorMapPreviewBackground(id) ?? undefined,
+                            }}
+                          />
+                          {formatColorMapName(id)}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </SelectContent>
+              </Select>
+              {editable ? (
+                <ToolbarButton
+                  className="palette-action"
+                  title="Randomize category colors"
+                  aria-label="Randomize category colors"
+                  onClick={() =>
+                    setRandomSettings((current) => ({
+                      ...current,
+                      [field.value]: { seed: random.seed + 1, overrides: {} },
+                    }))
+                  }
+                >
+                  <Shuffle aria-hidden="true" />
+                </ToolbarButton>
+              ) : (
+                <Toggle
+                  className="palette-action"
+                  aria-label="Reverse colormap"
+                  title="Reverse colormap"
+                  pressed={reversed}
+                  onPressedChange={(pressed) =>
+                    setReversals((current) => ({ ...current, [kind]: pressed }))
+                  }
+                >
+                  <ArrowLeftRight aria-hidden="true" />
+                </Toggle>
+              )}
+            </Toolbar>
+          </div>
+        </>
+      )}
+      <div className="attribute-colormap-fields">
+        <Button
+          className="clear-colormap"
+          aria-label="Clear colormap"
+          title="Clear colormap"
+          disabled={!field}
+          onClick={() => {
+            fieldTrigger.current?.focus();
+            setField(null);
+          }}
+        >
+          <X aria-hidden="true" />
+        </Button>
+        <Select
+          items={groups}
+          value={field?.value ?? null}
+          onValueChange={(value) =>
+            setField(
+              groups
+                .flatMap((group) => group.items)
+                .find((item) => item.value === value) ?? null,
+            )
+          }
+        >
+          <SelectTrigger
+            ref={fieldTrigger}
+            aria-label="Color by attribute"
+            className="field-selector"
+          >
+            <SelectValue placeholder="Choose an attribute" />
+            <FieldChevron aria-hidden="true" />
+          </SelectTrigger>
+          <SelectContent
+            className="attribute-menu"
+            side={compactMenu ? "top" : "right"}
+            align={compactMenu ? "start" : "end"}
+            sideOffset={8}
+          >
+            {groups.map((group) => {
+              const Icon = group.scope === "object" ? Box : Layers;
+              return (
+                <SelectGroup key={group.scope}>
+                  <SelectGroupLabel>
+                    <Icon aria-hidden="true" />
+                    {group.label}
+                  </SelectGroupLabel>
+                  {group.items.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              );
+            })}
+          </SelectContent>
+        </Select>
+      </div>
+    </section>
+  );
+}

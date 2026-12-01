@@ -586,20 +586,7 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
 }) => {
   await page.setViewportSize({ width: 550, height: 660 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    const tools = new Map();
-    Object.defineProperty(document, "modelContext", {
-      value: {
-        async registerTool(tool) {
-          tools.set(tool.name, tool.execute);
-        },
-        async unregisterTool(name) {
-          tools.delete(name);
-        },
-      },
-    });
-    window.appTools = tools;
-  });
+  await registerAgentTools(page);
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.appTools.size)).toBe(3);
   const credit = page.getByRole("link", { name: "Test basemap" });
@@ -670,4 +657,228 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
   const dismissal = dismissed.structuredContent ?? dismissed;
   expect(dismissal.ok, JSON.stringify(dismissal)).toBe(true);
   await expect(notification).toBeHidden();
+});
+
+async function registerAgentTools(page) {
+  await page.addInitScript(() => {
+    const tools = new Map();
+    Object.defineProperty(document, "modelContext", {
+      value: {
+        async registerTool(tool) {
+          tools.set(tool.name, tool.execute);
+        },
+        async unregisterTool(name) {
+          tools.delete(name);
+        },
+      },
+    });
+    window.appTools = tools;
+  });
+}
+
+test("colors object and semantic surface fields and resets on replacement", async ({
+  page,
+}) => {
+  await registerAgentTools(page);
+  await page.goto("/");
+  const source = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const building = source.CityObjects.building;
+  building.attributes = {
+    pitch: 7,
+    ...Object.fromEntries(
+      Array.from({ length: 40 }, (_, index) => [`test field ${index}`, index]),
+    ),
+  };
+  building.geometry[0].semantics = {
+    surfaces: [
+      { type: "GroundSurface" },
+      { type: "WallSurface", pitch: 0 },
+      { type: "RoofSurface", pitch: 30 },
+      { type: "WallSurface", pitch: 10 },
+    ],
+    values: [[0, 1, 1, null, 3, 2]],
+  };
+  const map = page.getByLabel("MultiRoofs map");
+  await dropModel(map, "attributes.city.json", JSON.stringify(source));
+  const field = page.getByRole("combobox", { name: "Color by attribute" });
+  const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
+  const palette = toolbar.getByRole("combobox", { name: "Color palette" });
+  await expect(field).toHaveText("pitch (object)");
+  await field.press("Enter");
+  const attributeMenu = page.getByRole("listbox");
+  await expect(attributeMenu).toHaveAttribute("data-side", "right");
+  await expect(attributeMenu.getByText("Object attributes")).toBeAttached();
+  await expect(attributeMenu.getByText("Surface attributes")).toBeAttached();
+  await expect(
+    attributeMenu.getByRole("option", { name: "Original colors" }),
+  ).toHaveCount(0);
+  const popup = await attributeMenu.boundingBox();
+  const trigger = await field.boundingBox();
+  expect(popup.x).toBeGreaterThan(trigger.x + trigger.width);
+  expect(popup.height).toBeGreaterThan(page.viewportSize().height * 0.8);
+  await page.getByRole("option", { name: "pitch (surface)" }).click();
+  const legend = page.getByRole("figure", { name: "Value distribution" });
+  await expect(legend).toContainText("1 missing");
+  const widget = page.getByRole("region", { name: "Attribute coloring" });
+  const fieldBox = await field.boundingBox();
+  const toolbarBox = await toolbar.boundingBox();
+  expect(fieldBox.y).toBeGreaterThan(toolbarBox.y);
+  const canvas = await map.boundingBox();
+  const panel = await widget.boundingBox();
+  expect(panel.x - canvas.x).toBeLessThan(30);
+  expect(canvas.y + canvas.height - panel.y - panel.height).toBeLessThan(30);
+  const maxLabel = legend.getByTitle("Mapped maximum");
+  await expect(maxLabel).toHaveText("30");
+  const min = legend.getByRole("slider", { name: "Mapped minimum" });
+  const max = legend.getByRole("slider", { name: "Mapped maximum" });
+  await min.press("ArrowRight");
+  await expect(legend.getByTitle("Mapped minimum")).toHaveText("0.03");
+  const handle = await legend
+    .locator('[data-slot="slider-thumb"][data-index="1"]')
+    .boundingBox();
+  await page.mouse.move(
+    handle.x + handle.width / 2,
+    handle.y + handle.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 55, handle.y + handle.height / 2, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect(maxLabel).not.toHaveText("30");
+  await expect(max).toHaveAttribute("aria-orientation", "horizontal");
+
+  const ramp = legend.locator(".color-ramp");
+  const rampBox = await ramp.boundingBox();
+  expect(rampBox.width).toBeGreaterThan(rampBox.height);
+  const forward = await ramp.evaluate((element) => element.style.background);
+  const preview = palette.locator(".palette-sample");
+  const forwardPreview = await preview.evaluate(
+    (element) => element.style.background,
+  );
+  await expect(palette).toHaveText("Viridis");
+  const reverse = toolbar.getByRole("button", { name: "Reverse colormap" });
+  await reverse.press("Space");
+  await expect(reverse).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() => ramp.evaluate((element) => element.style.background))
+    .not.toBe(forward);
+  await expect
+    .poll(() => preview.evaluate((element) => element.style.background))
+    .not.toBe(forwardPreview);
+  await reverse.press("ArrowLeft");
+  await expect(palette).toBeFocused();
+  await palette.press("ArrowRight");
+  await expect(reverse).toBeFocused();
+  const randomize = toolbar.getByRole("button", {
+    name: "Randomize category colors",
+  });
+  await expect(randomize).toBeHidden();
+  const result = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Color palette", action: "setValue", args: ["Plasma"] }],
+    }),
+  );
+  expect(
+    result.structuredContent?.ok ?? result.ok,
+    JSON.stringify(result),
+  ).toBe(true);
+  await expect(palette).toHaveText("Plasma");
+  await field.click();
+  await page.getByRole("option", { name: "type", exact: true }).click();
+  const categories = page.getByRole("figure", { name: "Category colors" });
+  const wall = categories
+    .getByRole("listitem")
+    .filter({ hasText: "WallSurface" });
+  const ground = categories
+    .getByRole("listitem")
+    .filter({ hasText: "GroundSurface" });
+  await expect(wall.locator(".category-count")).toHaveText("2");
+  await expect(ground.locator(".category-count")).toHaveText("1");
+  await expect(wall.locator(".count-track > span")).toHaveAttribute(
+    "style",
+    "width: 100%;",
+  );
+  await expect(ground.locator(".count-track > span")).toHaveAttribute(
+    "style",
+    "width: 50%;",
+  );
+  await expect(palette).toHaveText("Tableau10");
+  const groundSwatch = ground.locator(".legend-swatch");
+  const wallSwatch = wall.locator(".legend-swatch");
+  const wallColor = await wallSwatch.evaluate(
+    (element) => element.style.backgroundColor,
+  );
+  await reverse.click();
+  await expect(groundSwatch).toHaveCSS("background-color", wallColor);
+  await expect(randomize).toBeHidden();
+
+  await palette.click();
+  await page.getByRole("option", { name: "Random", exact: true }).click();
+  await expect(randomize).toBeVisible();
+  await expect(reverse).toHaveCount(0);
+  await expect(palette).toHaveText("Random");
+  await palette.press("ArrowRight");
+  await expect(randomize).toBeFocused();
+  await randomize.press("ArrowLeft");
+  await expect(palette).toBeFocused();
+  const edit = categories.getByRole("button", {
+    name: "Color for GroundSurface",
+  });
+  await edit.press("Enter");
+  const hex = page.getByRole("textbox", { name: "Hex color" });
+  await hex.fill("#123456");
+  await hex.press("Enter");
+  await expect(groundSwatch).toHaveCSS("background-color", "rgb(18, 52, 86)");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(edit).toBeFocused();
+  const editedPreview = await preview.evaluate(
+    (element) => element.style.background,
+  );
+  await randomize.click();
+  await expect
+    .poll(() => preview.evaluate((element) => element.style.background))
+    .not.toBe(editedPreview);
+  await expect(groundSwatch).not.toHaveCSS(
+    "background-color",
+    "rgb(18, 52, 86)",
+  );
+
+  await field.click();
+  await page.getByRole("option", { name: "pitch (surface)" }).click();
+  await expect(legend.getByTitle("Mapped minimum")).toHaveText("0.03");
+  await expect(randomize).toBeHidden();
+  await expect(reverse).toBeVisible();
+  const clear = widget.getByRole("button", { name: "Clear colormap" });
+  const clearBox = await clear.boundingBox();
+  expect(clearBox.x).toBeLessThan(fieldBox.x);
+  const cleared = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Clear colormap", action: "press" }],
+    }),
+  );
+  expect(
+    cleared.structuredContent?.ok ?? cleared.ok,
+    JSON.stringify(cleared),
+  ).toBe(true);
+  await expect(clear).toBeDisabled();
+  await expect(toolbar).toBeHidden();
+  await expect(legend).toBeHidden();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText("Choose an attribute");
+  await field.press("Enter");
+  await page.getByRole("option", { name: "pitch (object)" }).click();
+  await expect(clear).toBeEnabled();
+  await expect(toolbar).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 660 });
+  await field.press("Enter");
+  await expect(attributeMenu).toHaveAttribute("data-side", "top");
+  await expect(
+    attributeMenu.getByRole("option", { name: "pitch (surface)" }),
+  ).toBeAttached();
+  const compactPopup = await attributeMenu.boundingBox();
+  expect(compactPopup.width).toBeGreaterThan(240);
+  await page.keyboard.press("Escape");
+  await dropModel(map, "plain.city.json", cityJson([4.47, 51.917, 0]));
+  await expect(field).toBeHidden();
 });

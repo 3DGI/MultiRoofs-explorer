@@ -23,6 +23,7 @@ import {
   ToastTitle,
 } from "@ui-sdk/react/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
 
 function hasFiles(event) {
@@ -37,7 +38,7 @@ export default function Explorer() {
   const [toast] = useState(() => createToaster({ duration: Infinity }));
   const [mapViewer, setMapViewer] = useState(null);
   const [dragging, setDragging] = useState(false);
-  const [hasModel, setHasModel] = useState(false);
+  const [model, setModel] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function Explorer() {
         if (request !== importRequest.current || !viewer) return;
         viewer.setData(dataset);
         viewer.fitToData();
-        setHasModel(true);
+        setModel({ dataset, request });
       } catch (error) {
         if (request === importRequest.current) {
           toast.error(`Could not open ${file.name}`, {
@@ -172,7 +173,8 @@ export default function Explorer() {
     } else if (action === "remove") {
       importRequest.current += 1;
       viewer?.setData(null);
-      setHasModel(false);
+      viewer?.cityLayer.setAttributeColors(null);
+      setModel(null);
       setLoading(false);
     }
   }
@@ -194,7 +196,7 @@ export default function Explorer() {
             >
               Open CityJSON…
             </MenuItem>
-            {hasModel && (
+            {model && (
               <>
                 <MenuItem value="fit">Zoom to model</MenuItem>
                 <MenuItem value="remove">Remove model</MenuItem>
@@ -206,6 +208,14 @@ export default function Explorer() {
 
       {mapViewer && <MapNavigation map={mapViewer.map} />}
 
+      {model && (
+        <AttributeColormap
+          key={model.request}
+          dataset={model.dataset}
+          layer={mapViewer.cityLayer}
+        />
+      )}
+
       <input
         ref={fileInput}
         type="file"
@@ -216,7 +226,7 @@ export default function Explorer() {
       />
 
       <div className="map-footer">
-        {!hasModel && (
+        {!model && (
           <div className="file-status">
             <p className="file-message">
               Drop a CityJSON file anywhere in this window.

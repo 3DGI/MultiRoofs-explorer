@@ -38,9 +38,21 @@
   --ui-font-sans: var(--app-font);
 }
 
+.explorer:has(> .landing) {
+  background:
+    radial-gradient(circle, #4a665a29 0.75px, transparent 0.75px) center / 24px
+    24px,
+    radial-gradient(ellipse at 50% 42%, #f8faf6, transparent 72%),
+    linear-gradient(155deg, #e6eee8, #d6e3dd);
+}
+
 .explorer .map-pane {
   position: absolute;
   inset: 0;
+}
+
+.explorer .map-pane[inert] {
+  visibility: hidden;
 }
 
 .app-heading {
@@ -187,6 +199,15 @@
   display: flex;
   align-items: flex-end;
   gap: var(--app-inset);
+  pointer-events: none;
+}
+
+.landing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4rem var(--app-inset);
   pointer-events: none;
 }
 

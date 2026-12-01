@@ -282,36 +282,79 @@ test("rejects a CityJSON document that omits the CRS", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("rejects CityJSON sequences even when renamed", async ({ page }) => {
+test("opens .city.jsonl sequences and applies the MultiRoofs contract", async ({
+  page,
+}) => {
   const { CityObjects, vertices, ...header } = JSON.parse(
     cityJson([4.47, 51.917, 0]),
   );
-  const sequence = [
-    JSON.stringify(header),
-    JSON.stringify({
-      type: "CityJSONFeature",
-      id: "building",
-      CityObjects,
-      vertices,
-    }),
-  ].join("\n");
+  const feature = {
+    type: "CityJSONFeature",
+    id: "part",
+    CityObjects: {
+      part: {
+        type: "BuildingPart",
+        parents: ["building"],
+        geometry: CityObjects.building.geometry,
+      },
+    },
+    vertices,
+  };
+  const secondFeature = {
+    type: "CityJSONFeature",
+    id: "other-building",
+    CityObjects: { "other-building": CityObjects.building },
+    vertices: vertices.map(([x, y, z]) => [x + 100, y, z]),
+  };
+  const parent = {
+    type: "CityJSONFeature",
+    id: "building",
+    CityObjects: { building: { type: "Building", children: ["part"] } },
+    vertices: [],
+  };
+  const sequence = (records) =>
+    records.map((record) => JSON.stringify(record)).join("\r\n");
+  const valid = sequence([header, feature, secondFeature, parent]);
 
   await page.goto("/");
   const landing = page.getByRole("main");
-  for (const [filename, message] of [
-    ["sequence.city.jsonl", "with the .city.json extension"],
-    ["sequence.city.json", "Expected a CityJSON object"],
+  for (const [filename, contents, message] of [
+    ["sequence.city.json", valid, "Expected a CityJSON object"],
+    [
+      "missing-extension.city.jsonl",
+      sequence([{ ...header, extensions: undefined }, feature, parent]),
+      "must declare the multiroofs extension",
+    ],
+    [
+      "wrong-version.city.jsonl",
+      sequence([
+        { ...header, extensions: { multiroofs: { version: "0.3.1" } } },
+        feature,
+        parent,
+      ]),
+      'version as "0.3.0"',
+    ],
+    [
+      "missing-parent.city.jsonl",
+      sequence([header, feature]),
+      'BuildingPart "part" must reference a parent Building',
+    ],
   ]) {
-    await dropFile(landing, filename, sequence);
+    await dropFile(landing, filename, contents);
     const error = page
       .locator('[data-slot="toast"][data-type="error"]')
       .first();
     await expect(error).toContainText(`Could not open ${filename}`);
     await expect(error).toContainText(message);
+    await error.getByRole("button", { name: "Dismiss notification" }).click();
     await expect(
       page.getByRole("button", { name: "Browse files" }),
     ).toBeVisible();
   }
+  await dropModel(landing, "sequence.city.jsonl", `\r\n${valid}\r\n`);
+  await expect(
+    modelNotification(page, "2 roof surfaces found across 2 buildings"),
+  ).toBeVisible();
 });
 
 test("rejects incompatible MultiRoofs replacements and retains the model", async ({
@@ -752,7 +795,7 @@ test("opens the native picker from the keyboard and removes the model", async ({
 
   await expect(page.getByLabel("CityJSON file")).toHaveAttribute(
     "accept",
-    ".city.json",
+    ".city.json,.city.jsonl",
   );
   const trigger = page.getByRole("button", { name: "MultiRoofs" });
   const chooserPromise = page.waitForEvent("filechooser");

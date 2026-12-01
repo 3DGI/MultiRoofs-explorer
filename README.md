@@ -16,7 +16,7 @@ Apply formatting and safe lint fixes with `npm run check:fix`. Address any remai
 ## Run the explorer
 
 Use `npm ci` and `npm run dev`, then open the local URL printed by Next.js.
-Drop a CityJSON or CityJSONSeq file anywhere in the window, or use
+Drop a CityJSON (`.city.json`) or CityJSONSeq (`.city.jsonl`) file anywhere in the window, or use
 **MultiRoofs → Open CityJSON…**. A successful import replaces the current model
 and zooms to its extent. Files are processed in the browser.
 

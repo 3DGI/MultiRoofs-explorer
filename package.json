@@ -21,7 +21,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "three": "0.185.1",
-    "vimoc": "github:3DGI/vimoc#010e0923a48883b11a76040ac5fdd5824a77dda0"
+    "vimoc": "github:3DGI/vimoc#e47c69b70ef8852f2ca76fe6eb07efc571590461"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.5",

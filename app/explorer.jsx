@@ -26,7 +26,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
-import { summarizeRoofSurfaces } from "./roof-function-engine";
+import { RoofAssessment } from "./roof-assessment";
+import { evaluateRoofDataset } from "./roof-function-engine";
+import defaultRoofRules from "./roof-function-engine/rules.json";
 
 const roofStatusId = "roof-surface-status";
 
@@ -97,7 +99,8 @@ export default function Explorer() {
         ]);
         if (request !== importRequest.current) return;
 
-        const { surfaceCount, buildingCount } = summarizeRoofSurfaces(dataset);
+        const roofAssessment = evaluateRoofDataset(dataset);
+        const { surfaceCount, buildingCount } = roofAssessment;
         let viewer = viewerRef.current;
         if (viewer) {
           viewer.setData(dataset);
@@ -106,7 +109,13 @@ export default function Explorer() {
           viewerRef.current = viewer;
         }
         viewer.fitToData();
-        setModel({ dataset, request, viewer });
+        setModel({
+          dataset,
+          request,
+          viewer,
+          roofAssessment,
+          roofRules: defaultRoofRules,
+        });
         if (surfaceCount === 0) {
           toast.warning("No LoD2.2 roof surfaces found.", { id: roofStatusId });
         } else {
@@ -210,6 +219,13 @@ export default function Explorer() {
     }
   }
 
+  function applyRoofRules(roofRules) {
+    const roofAssessment = evaluateRoofDataset(model.dataset, {
+      rules: roofRules,
+    });
+    setModel({ ...model, roofAssessment, roofRules });
+  }
+
   return (
     <main className="explorer">
       <div className="map-pane" ref={mapElement} inert={!model} />
@@ -235,6 +251,17 @@ export default function Explorer() {
             )}
           </MenuContent>
         </Menu>
+        {model && (
+          <RoofAssessment
+            key={model.request}
+            buildings={model.roofAssessment.buildings}
+            appliedRules={model.roofRules}
+            onApplyRules={applyRoofRules}
+            onOpenChange={(open) => {
+              if (open) toast.dismiss(roofStatusId);
+            }}
+          />
+        )}
       </div>
 
       {model && (

@@ -847,5 +847,2582 @@
         }
       ]
     }
-  }
+  },
+  "combinations": [
+    {
+      "id": "C001",
+      "label": "Light green",
+      "functionShares": {
+        "nature-extensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 3,
+      "roofAreaTrapezoid": [2, 2, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Light green 100% (load 3);"
+    },
+    {
+      "id": "C002",
+      "label": "Mid green",
+      "functionShares": {
+        "nature-semi-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 4,
+      "roofAreaTrapezoid": [2, 2, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Mid green 100% (load 4);"
+    },
+    {
+      "id": "C003",
+      "label": "Dark green",
+      "functionShares": {
+        "nature-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 5,
+      "roofAreaTrapezoid": [2, 2, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Dark green 100% (load 5);"
+    },
+    {
+      "id": "C004",
+      "label": "Blue",
+      "functionShares": {
+        "water": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 3,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 1.0,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Blue 100% (load 3);"
+    },
+    {
+      "id": "C005",
+      "label": "Yellow",
+      "functionShares": {
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 2,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.15,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Yellow 100% (load 2);"
+    },
+    {
+      "id": "C006",
+      "label": "Red",
+      "functionShares": {
+        "social": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 6,
+      "roofAreaTrapezoid": [10, 25, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Red 100% (load 6);"
+    },
+    {
+      "id": "C007",
+      "label": "Orange",
+      "functionShares": {
+        "mobility": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Orange 100% (load 7);"
+    },
+    {
+      "id": "C008",
+      "label": "Purple",
+      "functionShares": {
+        "densification": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 1.0,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Purple 100% (load 9);"
+    },
+    {
+      "id": "C009",
+      "label": "Blue + Light green",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 6,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Light green over blue 100% (load 6);"
+    },
+    {
+      "id": "C010",
+      "label": "Blue + Mid green",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Mid green over blue 100% (load 7);"
+    },
+    {
+      "id": "C011",
+      "label": "Blue + Dark green",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Dark green over blue 100% (load 8);"
+    },
+    {
+      "id": "C012",
+      "label": "Light green + Yellow",
+      "functionShares": {
+        "nature-extensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 5,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Light green under yellow 100% (load 5);"
+    },
+    {
+      "id": "C013",
+      "label": "Mid green + Yellow",
+      "functionShares": {
+        "nature-semi-intensive": 0.63,
+        "energy": 0.37
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 4,
+      "roofAreaTrapezoid": [28, 28, 999999, 999999],
+      "minimumSideBySideShare": 0.35,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green 63% (load 4); Yellow 37% (load 2);"
+    },
+    {
+      "id": "C014",
+      "label": "Dark green + Yellow",
+      "functionShares": {
+        "nature-intensive": 0.63,
+        "energy": 0.37
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 5,
+      "roofAreaTrapezoid": [28, 28, 999999, 999999],
+      "minimumSideBySideShare": 0.35,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green 63% (load 5); Yellow 37% (load 2);"
+    },
+    {
+      "id": "C015",
+      "label": "Light green + Red",
+      "functionShares": {
+        "nature-extensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 6,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Light green 55% (load 3); Red 45% (load 6);"
+    },
+    {
+      "id": "C016",
+      "label": "Mid green + Red",
+      "functionShares": {
+        "nature-semi-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 6,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green 55% (load 4); Red 45% (load 6);"
+    },
+    {
+      "id": "C017",
+      "label": "Dark green + Red",
+      "functionShares": {
+        "nature-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 6,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green 55% (load 5); Red 45% (load 6);"
+    },
+    {
+      "id": "C018",
+      "label": "Light green + Orange",
+      "functionShares": {
+        "nature-extensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Light green 55% (load 3); Orange 45% (load 7);"
+    },
+    {
+      "id": "C019",
+      "label": "Mid green + Orange",
+      "functionShares": {
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green 55% (load 4); Orange 45% (load 7);"
+    },
+    {
+      "id": "C020",
+      "label": "Dark green + Orange",
+      "functionShares": {
+        "nature-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green 55% (load 5); Orange 45% (load 7);"
+    },
+    {
+      "id": "C021",
+      "label": "Purple + Light green",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Light green 100% (load 12);"
+    },
+    {
+      "id": "C022",
+      "label": "Purple + Mid green",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 13,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Mid green 100% (load 13);"
+    },
+    {
+      "id": "C023",
+      "label": "Purple + Dark green",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 14,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Dark green 100% (load 14);"
+    },
+    {
+      "id": "C024",
+      "label": "Blue + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 5,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 1.0,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Blue under yellow 100% (load 5);"
+    },
+    {
+      "id": "C025",
+      "label": "Blue + Red",
+      "functionShares": {
+        "water": 1.0,
+        "social": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [10, 25, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Red over blue 100% (load 9);"
+    },
+    {
+      "id": "C026",
+      "label": "Blue + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "mobility": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "Orange over blue 100% (load 10);"
+    },
+    {
+      "id": "C027",
+      "label": "Purple + Blue",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 1.0,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Blue 100% (load 12);"
+    },
+    {
+      "id": "C028",
+      "label": "Red + Yellow",
+      "functionShares": {
+        "social": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [10, 25, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Red under yellow 100% (load 8);"
+    },
+    {
+      "id": "C029",
+      "label": "Orange + Yellow",
+      "functionShares": {
+        "mobility": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Orange under yellow 100% (load 9);"
+    },
+    {
+      "id": "C030",
+      "label": "Purple + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 11,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.15,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Yellow 100% (load 11);"
+    },
+    {
+      "id": "C031",
+      "label": "Red + Orange",
+      "functionShares": {
+        "social": 0.5,
+        "mobility": 0.5
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Red 50% (load 6); Orange 50% (load 7);"
+    },
+    {
+      "id": "C032",
+      "label": "Purple + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "social": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 15,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Red 100% (load 15);"
+    },
+    {
+      "id": "C033",
+      "label": "Purple + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "mobility": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Orange 100% (load 16);"
+    },
+    {
+      "id": "C034",
+      "label": "Blue + Light green + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Light green over blue under yellow 100% (load 8);"
+    },
+    {
+      "id": "C035",
+      "label": "Blue + Mid green + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Mid green over blue under yellow 100% (load 9);"
+    },
+    {
+      "id": "C036",
+      "label": "Blue + Dark green + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [10, 10, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Dark green over blue under yellow 100% (load 10);"
+    },
+    {
+      "id": "C037",
+      "label": "Blue + Light green + Red",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Light green over blue 55% (load 6); Red over blue 45% (load 9);"
+    },
+    {
+      "id": "C038",
+      "label": "Blue + Mid green + Red",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green over blue 55% (load 7); Red over blue 45% (load 9);"
+    },
+    {
+      "id": "C039",
+      "label": "Blue + Dark green + Red",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green over blue 55% (load 8); Red over blue 45% (load 9);"
+    },
+    {
+      "id": "C040",
+      "label": "Blue + Light green + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Light green over blue 55% (load 6); Orange over blue 45% (load 10);"
+    },
+    {
+      "id": "C041",
+      "label": "Blue + Mid green + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green over blue 55% (load 7); Orange over blue 45% (load 10);"
+    },
+    {
+      "id": "C042",
+      "label": "Blue + Dark green + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green over blue 55% (load 8); Orange over blue 45% (load 10);"
+    },
+    {
+      "id": "C043",
+      "label": "Purple + Blue + Light green",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 15,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Light green over blue 100% (load 15);"
+    },
+    {
+      "id": "C044",
+      "label": "Purple + Blue + Mid green",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Mid green over blue 100% (load 16);"
+    },
+    {
+      "id": "C045",
+      "label": "Purple + Blue + Dark green",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Dark green over blue 100% (load 17);"
+    },
+    {
+      "id": "C046",
+      "label": "Light green + Red + Yellow",
+      "functionShares": {
+        "nature-extensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Light green under yellow 55% (load 5); Red under yellow 45% (load 8);"
+    },
+    {
+      "id": "C047",
+      "label": "Mid green + Red + Yellow",
+      "functionShares": {
+        "nature-semi-intensive": 0.55,
+        "social": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green 55% (load 4); Red under yellow 45% (load 8);"
+    },
+    {
+      "id": "C048",
+      "label": "Dark green + Red + Yellow",
+      "functionShares": {
+        "nature-intensive": 0.55,
+        "social": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 8,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green 55% (load 5); Red under yellow 45% (load 8);"
+    },
+    {
+      "id": "C049",
+      "label": "Light green + Orange + Yellow",
+      "functionShares": {
+        "nature-extensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Light green under yellow 55% (load 5); Orange under yellow 45% (load 9);"
+    },
+    {
+      "id": "C050",
+      "label": "Mid green + Orange + Yellow",
+      "functionShares": {
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green 55% (load 4); Orange under yellow 45% (load 9);"
+    },
+    {
+      "id": "C051",
+      "label": "Dark green + Orange + Yellow",
+      "functionShares": {
+        "nature-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green 55% (load 5); Orange under yellow 45% (load 9);"
+    },
+    {
+      "id": "C052",
+      "label": "Purple + Light green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 14,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Light green under yellow 100% (load 14);"
+    },
+    {
+      "id": "C053",
+      "label": "Purple + Mid green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.63,
+        "energy": 0.37
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 13,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.35,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green 63% (load 13); Yellow 37% (load 11);"
+    },
+    {
+      "id": "C054",
+      "label": "Purple + Dark green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.63,
+        "energy": 0.37
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 14,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.35,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green 63% (load 14); Yellow 37% (load 11);"
+    },
+    {
+      "id": "C055",
+      "label": "Light green + Red + Orange",
+      "functionShares": {
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Light green 40% (load 3); Red 30% (load 6); Orange 30% (load 7);"
+    },
+    {
+      "id": "C056",
+      "label": "Mid green + Red + Orange",
+      "functionShares": {
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Mid green 40% (load 4); Red 30% (load 6); Orange 30% (load 7);"
+    },
+    {
+      "id": "C057",
+      "label": "Dark green + Red + Orange",
+      "functionShares": {
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 7,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Dark green 40% (load 5); Red 30% (load 6); Orange 30% (load 7);"
+    },
+    {
+      "id": "C058",
+      "label": "Purple + Light green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 15,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green 55% (load 12); Red 45% (load 15);"
+    },
+    {
+      "id": "C059",
+      "label": "Purple + Mid green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 15,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green 55% (load 13); Red 45% (load 15);"
+    },
+    {
+      "id": "C060",
+      "label": "Purple + Dark green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 15,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green 55% (load 14); Red 45% (load 15);"
+    },
+    {
+      "id": "C061",
+      "label": "Purple + Light green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green 55% (load 12); Orange 45% (load 16);"
+    },
+    {
+      "id": "C062",
+      "label": "Purple + Mid green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green 55% (load 13); Orange 45% (load 16);"
+    },
+    {
+      "id": "C063",
+      "label": "Purple + Dark green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green 55% (load 14); Orange 45% (load 16);"
+    },
+    {
+      "id": "C064",
+      "label": "Blue + Red + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "social": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 11,
+      "roofAreaTrapezoid": [10, 25, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Red over blue under yellow 100% (load 11);"
+    },
+    {
+      "id": "C065",
+      "label": "Blue + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "mobility": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "Orange over blue under yellow 100% (load 12);"
+    },
+    {
+      "id": "C066",
+      "label": "Purple + Blue + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 14,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 1.0,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Blue under yellow 100% (load 14);"
+    },
+    {
+      "id": "C067",
+      "label": "Blue + Red + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "social": 0.5,
+        "mobility": 0.5
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "Red over blue 50% (load 9); Orange over blue 50% (load 10);"
+    },
+    {
+      "id": "C068",
+      "label": "Purple + Blue + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "social": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Red over blue 100% (load 18);"
+    },
+    {
+      "id": "C069",
+      "label": "Purple + Blue + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "mobility": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Orange over blue 100% (load 19);"
+    },
+    {
+      "id": "C070",
+      "label": "Red + Orange + Yellow",
+      "functionShares": {
+        "social": 0.5,
+        "mobility": 0.5,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Red under yellow 50% (load 8); Orange under yellow 50% (load 9);"
+    },
+    {
+      "id": "C071",
+      "label": "Purple + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "social": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Red under yellow 100% (load 17);"
+    },
+    {
+      "id": "C072",
+      "label": "Purple + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "mobility": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Orange under yellow 100% (load 18);"
+    },
+    {
+      "id": "C073",
+      "label": "Purple + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "social": 0.5,
+        "mobility": 0.5
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Red 50% (load 15); Orange 50% (load 16);"
+    },
+    {
+      "id": "C074",
+      "label": "Blue + Light green + Red + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 11,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Light green over blue under yellow 55% (load 8); Red over blue under yellow 45% (load 11);"
+    },
+    {
+      "id": "C075",
+      "label": "Blue + Mid green + Red + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 11,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green over blue under yellow 55% (load 9); Red over blue under yellow 45% (load 11);"
+    },
+    {
+      "id": "C076",
+      "label": "Blue + Dark green + Red + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 11,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green over blue under yellow 55% (load 10); Red over blue under yellow 45% (load 11);"
+    },
+    {
+      "id": "C077",
+      "label": "Blue + Light green + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Light green over blue under yellow 55% (load 8); Orange over blue under yellow 45% (load 12);"
+    },
+    {
+      "id": "C078",
+      "label": "Blue + Mid green + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Mid green over blue under yellow 55% (load 9); Orange over blue under yellow 45% (load 12);"
+    },
+    {
+      "id": "C079",
+      "label": "Blue + Dark green + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Dark green over blue under yellow 55% (load 10); Orange over blue under yellow 45% (load 12);"
+    },
+    {
+      "id": "C080",
+      "label": "Purple + Blue + Light green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Light green over blue under yellow 100% (load 17);"
+    },
+    {
+      "id": "C081",
+      "label": "Purple + Blue + Mid green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Mid green over blue under yellow 100% (load 18);"
+    },
+    {
+      "id": "C082",
+      "label": "Purple + Blue + Dark green + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Dark green over blue under yellow 100% (load 19);"
+    },
+    {
+      "id": "C083",
+      "label": "Blue + Light green + Red + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Light green over blue 40% (load 6); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+    },
+    {
+      "id": "C084",
+      "label": "Blue + Mid green + Red + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Mid green over blue 40% (load 7); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+    },
+    {
+      "id": "C085",
+      "label": "Blue + Dark green + Red + Orange",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 10,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "Dark green over blue 40% (load 8); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+    },
+    {
+      "id": "C086",
+      "label": "Purple + Blue + Light green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green over blue 55% (load 15); Red over blue 45% (load 18);"
+    },
+    {
+      "id": "C087",
+      "label": "Purple + Blue + Mid green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green over blue 55% (load 16); Red over blue 45% (load 18);"
+    },
+    {
+      "id": "C088",
+      "label": "Purple + Blue + Dark green + Red",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green over blue 55% (load 17); Red over blue 45% (load 18);"
+    },
+    {
+      "id": "C089",
+      "label": "Purple + Blue + Light green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green over blue 55% (load 15); Orange over blue 45% (load 19);"
+    },
+    {
+      "id": "C090",
+      "label": "Purple + Blue + Mid green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green over blue 55% (load 16); Orange over blue 45% (load 19);"
+    },
+    {
+      "id": "C091",
+      "label": "Purple + Blue + Dark green + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green over blue 55% (load 17); Orange over blue 45% (load 19);"
+    },
+    {
+      "id": "C092",
+      "label": "Light green + Red + Orange + Yellow",
+      "functionShares": {
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Light green under yellow 40% (load 5); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+    },
+    {
+      "id": "C093",
+      "label": "Mid green + Red + Orange + Yellow",
+      "functionShares": {
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 0.6
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Mid green 40% (load 4); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+    },
+    {
+      "id": "C094",
+      "label": "Dark green + Red + Orange + Yellow",
+      "functionShares": {
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 0.6
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 9,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Dark green 40% (load 5); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+    },
+    {
+      "id": "C095",
+      "label": "Purple + Light green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green under yellow 55% (load 14); Red under yellow 45% (load 17);"
+    },
+    {
+      "id": "C096",
+      "label": "Purple + Mid green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green 55% (load 13); Red under yellow 45% (load 17);"
+    },
+    {
+      "id": "C097",
+      "label": "Purple + Dark green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 17,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green 55% (load 14); Red under yellow 45% (load 17);"
+    },
+    {
+      "id": "C098",
+      "label": "Purple + Light green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green under yellow 55% (load 14); Orange under yellow 45% (load 18);"
+    },
+    {
+      "id": "C099",
+      "label": "Purple + Mid green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green 55% (load 13); Orange under yellow 45% (load 18);"
+    },
+    {
+      "id": "C100",
+      "label": "Purple + Dark green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 0.45
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green 55% (load 14); Orange under yellow 45% (load 18);"
+    },
+    {
+      "id": "C101",
+      "label": "Purple + Light green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Light green 40% (load 12); Red 30% (load 15); Orange 30% (load 16);"
+    },
+    {
+      "id": "C102",
+      "label": "Purple + Mid green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Mid green 40% (load 13); Red 30% (load 15); Orange 30% (load 16);"
+    },
+    {
+      "id": "C103",
+      "label": "Purple + Dark green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 16,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Dark green 40% (load 14); Red 30% (load 15); Orange 30% (load 16);"
+    },
+    {
+      "id": "C104",
+      "label": "Blue + Red + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "social": 0.5,
+        "mobility": 0.5,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "Red over blue under yellow 50% (load 11); Orange over blue under yellow 50% (load 12);"
+    },
+    {
+      "id": "C105",
+      "label": "Purple + Blue + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "social": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 20,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Red over blue under yellow 100% (load 20);"
+    },
+    {
+      "id": "C106",
+      "label": "Purple + Blue + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "mobility": 1.0,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [35, 50, 999999, 999999],
+      "minimumSideBySideShare": 0.1,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 1,
+      "layout": "On a purple storey: Orange over blue under yellow 100% (load 21);"
+    },
+    {
+      "id": "C107",
+      "label": "Purple + Blue + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "social": 0.5,
+        "mobility": 0.5
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Red over blue 50% (load 18); Orange over blue 50% (load 19);"
+    },
+    {
+      "id": "C108",
+      "label": "Purple + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "social": 0.5,
+        "mobility": 0.5,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Red under yellow 50% (load 17); Orange under yellow 50% (load 18);"
+    },
+    {
+      "id": "C109",
+      "label": "Blue + Light green + Red + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Light green over blue under yellow 40% (load 8); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+    },
+    {
+      "id": "C110",
+      "label": "Blue + Mid green + Red + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Mid green over blue under yellow 40% (load 9); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+    },
+    {
+      "id": "C111",
+      "label": "Blue + Dark green + Red + Orange + Yellow",
+      "functionShares": {
+        "water": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 12,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": false,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "Dark green over blue under yellow 40% (load 10); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+    },
+    {
+      "id": "C112",
+      "label": "Purple + Blue + Light green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 20,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green over blue under yellow 55% (load 17); Red over blue under yellow 45% (load 20);"
+    },
+    {
+      "id": "C113",
+      "label": "Purple + Blue + Mid green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 20,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green over blue under yellow 55% (load 18); Red over blue under yellow 45% (load 20);"
+    },
+    {
+      "id": "C114",
+      "label": "Purple + Blue + Dark green + Red + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "social": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 20,
+      "roofAreaTrapezoid": [22, 56, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green over blue under yellow 55% (load 19); Red over blue under yellow 45% (load 20);"
+    },
+    {
+      "id": "C115",
+      "label": "Purple + Blue + Light green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Light green over blue under yellow 55% (load 17); Orange over blue under yellow 45% (load 21);"
+    },
+    {
+      "id": "C116",
+      "label": "Purple + Blue + Mid green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Mid green over blue under yellow 55% (load 18); Orange over blue under yellow 45% (load 21);"
+    },
+    {
+      "id": "C117",
+      "label": "Purple + Blue + Dark green + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.55,
+        "mobility": 0.45,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [78, 112, 999999, 999999],
+      "minimumSideBySideShare": 0.30000000000000004,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Dark green over blue under yellow 55% (load 19); Orange over blue under yellow 45% (load 21);"
+    },
+    {
+      "id": "C118",
+      "label": "Purple + Blue + Light green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Light green over blue 40% (load 15); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+    },
+    {
+      "id": "C119",
+      "label": "Purple + Blue + Mid green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Mid green over blue 40% (load 16); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+    },
+    {
+      "id": "C120",
+      "label": "Purple + Blue + Dark green + Red + Orange",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 19,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": false,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Dark green over blue 40% (load 17); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+    },
+    {
+      "id": "C121",
+      "label": "Purple + Light green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Light green under yellow 40% (load 14); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+    },
+    {
+      "id": "C122",
+      "label": "Purple + Mid green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 0.6
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Mid green 40% (load 13); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+    },
+    {
+      "id": "C123",
+      "label": "Purple + Dark green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 0.6
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 18,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": false,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Dark green 40% (load 14); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+    },
+    {
+      "id": "C124",
+      "label": "Purple + Blue + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "social": 0.5,
+        "mobility": 0.5,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [70, 100, 999999, 999999],
+      "minimumSideBySideShare": 0.2,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 2,
+      "layout": "On a purple storey: Red over blue under yellow 50% (load 20); Orange over blue under yellow 50% (load 21);"
+    },
+    {
+      "id": "C125",
+      "label": "Purple + Blue + Light green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-extensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Light green over blue under yellow 40% (load 17); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+    },
+    {
+      "id": "C126",
+      "label": "Purple + Blue + Mid green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-semi-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Mid green over blue under yellow 40% (load 18); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+    },
+    {
+      "id": "C127",
+      "label": "Purple + Blue + Dark green + Red + Orange + Yellow",
+      "functionShares": {
+        "densification": 1.0,
+        "water": 1.0,
+        "nature-intensive": 0.4,
+        "social": 0.3,
+        "mobility": 0.3,
+        "energy": 1.0
+      },
+      "incompatiblePairCount": 0,
+      "allowed": true,
+      "loadBearingNeeded": 21,
+      "roofAreaTrapezoid": [117, 167, 999999, 999999],
+      "minimumSideBySideShare": 0.4,
+      "unusedShare": 0.0,
+      "densificationUnderAll": true,
+      "waterStacked": true,
+      "energyStacked": true,
+      "sideBySidePartCount": 3,
+      "layout": "On a purple storey: Dark green over blue under yellow 40% (load 19); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+    }
+  ]
 }

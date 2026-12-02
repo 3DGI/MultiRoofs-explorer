@@ -52,8 +52,8 @@ const parameterLabels = [
 ];
 
 const warningDetails = {
-  "missing-load-limit":
-    "The building load check needs a building load-bearing limit.",
+  "missing-load-bearing-capacity":
+    "The building’s load-bearing capacity is unknown.",
   "unresolved-aggregation":
     "Whole-roof suitability needs an aggregation method.",
 };
@@ -257,7 +257,7 @@ function WarningList({ warnings }) {
   );
 }
 
-function BuildingSummary({ building, surfaces, load }) {
+function BuildingSummary({ building, surfaces, loadBearingCapacity }) {
   const summary = summarizeBuildingRoof(building.id, surfaces);
   return (
     <section>
@@ -298,11 +298,14 @@ function BuildingSummary({ building, surfaces, load }) {
         </>
       )}
       <p>
-        Building load check · {displayStatus[load.status]}
-        {load.limit !== null &&
-          ` · Limit ${load.limit} points · ${load.exceedances.length} exceedances`}
+        Building load-bearing capacity ·{" "}
+        {displayStatus[loadBearingCapacity.status]}
+        {loadBearingCapacity.availableCapacity !== null &&
+          ` · Available ${loadBearingCapacity.availableCapacity} points · ${loadBearingCapacity.exceedances.length} exceedances`}
       </p>
-      <WarningList warnings={[...summary.warnings, ...load.warnings]} />
+      <WarningList
+        warnings={[...summary.warnings, ...loadBearingCapacity.warnings]}
+      />
     </section>
   );
 }
@@ -319,7 +322,7 @@ function RuleEvidence({ requirement }) {
   );
 }
 
-function SurfaceScores({ roof, loadChecks }) {
+function SurfaceScores({ roof, loadBearingCapacityChecks }) {
   return (
     <>
       <table>
@@ -327,7 +330,7 @@ function SurfaceScores({ roof, loadChecks }) {
           <tr>
             <th scope="col">Function</th>
             <th scope="col">Suitability</th>
-            <th scope="col">Structural load</th>
+            <th scope="col">Required load-bearing capacity</th>
           </tr>
         </thead>
         <tbody>
@@ -340,7 +343,7 @@ function SurfaceScores({ roof, loadChecks }) {
               requirements,
               preferences,
             } = roof.functions[key];
-            const load = loadChecks[key];
+            const capacityCheck = loadBearingCapacityChecks[key];
             return (
               <tr key={key}>
                 <th scope="row">{functionLabel(key)}</th>
@@ -367,8 +370,8 @@ function SurfaceScores({ roof, loadChecks }) {
                     ))}
                 </td>
                 <td>
-                  {load.demand} points
-                  <small>{displayStatus[load.status]}</small>
+                  {capacityCheck.requiredCapacity} points
+                  <small>{displayStatus[capacityCheck.status]}</small>
                 </td>
               </tr>
             );
@@ -380,7 +383,9 @@ function SurfaceScores({ roof, loadChecks }) {
   );
 }
 
-function BuildingAssessment({ assessment: { building, surfaces, load } }) {
+function BuildingAssessment({
+  assessment: { building, surfaces, loadBearingCapacity },
+}) {
   const [selected, setSelected] = useState(null);
   const items = surfaces.map((roof) => ({
     value: roofSurfaceKey(roof),
@@ -391,7 +396,11 @@ function BuildingAssessment({ assessment: { building, surfaces, load } }) {
   const roof = surfaces[selectedIndex];
   return (
     <>
-      <BuildingSummary building={building} surfaces={surfaces} load={load} />
+      <BuildingSummary
+        building={building}
+        surfaces={surfaces}
+        loadBearingCapacity={loadBearingCapacity}
+      />
       {roof && (
         <section>
           <h2>Surface suitability</h2>
@@ -401,7 +410,10 @@ function BuildingAssessment({ assessment: { building, surfaces, load } }) {
             value={items[selectedIndex].value}
             onValueChange={setSelected}
           />
-          <SurfaceScores roof={roof} loadChecks={load.checks} />
+          <SurfaceScores
+            roof={roof}
+            loadBearingCapacityChecks={loadBearingCapacity.checks}
+          />
         </section>
       )}
     </>

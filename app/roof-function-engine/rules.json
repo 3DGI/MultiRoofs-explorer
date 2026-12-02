@@ -857,7 +857,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 3,
+      "requiredLoadBearingCapacity": 3,
       "roofAreaTrapezoid": [2, 2, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -865,7 +865,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Light green 100% (load 3);"
+      "layout": "Light green 100% (requires 3 load-bearing capacity points);"
     },
     {
       "id": "C002",
@@ -875,7 +875,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 4,
+      "requiredLoadBearingCapacity": 4,
       "roofAreaTrapezoid": [2, 2, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -883,7 +883,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Mid green 100% (load 4);"
+      "layout": "Mid green 100% (requires 4 load-bearing capacity points);"
     },
     {
       "id": "C003",
@@ -893,7 +893,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 5,
+      "requiredLoadBearingCapacity": 5,
       "roofAreaTrapezoid": [2, 2, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -901,7 +901,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Dark green 100% (load 5);"
+      "layout": "Dark green 100% (requires 5 load-bearing capacity points);"
     },
     {
       "id": "C004",
@@ -911,7 +911,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 3,
+      "requiredLoadBearingCapacity": 3,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 1.0,
       "unusedShare": 0.0,
@@ -919,7 +919,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Blue 100% (load 3);"
+      "layout": "Blue 100% (requires 3 load-bearing capacity points);"
     },
     {
       "id": "C005",
@@ -929,7 +929,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 2,
+      "requiredLoadBearingCapacity": 2,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.15,
       "unusedShare": 0.0,
@@ -937,7 +937,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Yellow 100% (load 2);"
+      "layout": "Yellow 100% (requires 2 load-bearing capacity points);"
     },
     {
       "id": "C006",
@@ -947,7 +947,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 6,
+      "requiredLoadBearingCapacity": 6,
       "roofAreaTrapezoid": [10, 25, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -955,7 +955,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Red 100% (load 6);"
+      "layout": "Red 100% (requires 6 load-bearing capacity points);"
     },
     {
       "id": "C007",
@@ -965,7 +965,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -973,7 +973,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Orange 100% (load 7);"
+      "layout": "Orange 100% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C008",
@@ -983,7 +983,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 1.0,
       "unusedShare": 0.0,
@@ -991,7 +991,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Purple 100% (load 9);"
+      "layout": "Purple 100% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C009",
@@ -1002,7 +1002,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 6,
+      "requiredLoadBearingCapacity": 6,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1010,7 +1010,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Light green over blue 100% (load 6);"
+      "layout": "Light green over blue 100% (requires 6 load-bearing capacity points);"
     },
     {
       "id": "C010",
@@ -1021,7 +1021,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1029,7 +1029,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Mid green over blue 100% (load 7);"
+      "layout": "Mid green over blue 100% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C011",
@@ -1040,7 +1040,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1048,7 +1048,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Dark green over blue 100% (load 8);"
+      "layout": "Dark green over blue 100% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C012",
@@ -1059,7 +1059,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 5,
+      "requiredLoadBearingCapacity": 5,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1067,7 +1067,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Light green under yellow 100% (load 5);"
+      "layout": "Light green under yellow 100% (requires 5 load-bearing capacity points);"
     },
     {
       "id": "C013",
@@ -1078,7 +1078,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 4,
+      "requiredLoadBearingCapacity": 4,
       "roofAreaTrapezoid": [28, 28, 999999, 999999],
       "minimumSideBySideShare": 0.35,
       "unusedShare": 0.0,
@@ -1086,7 +1086,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Mid green 63% (load 4); Yellow 37% (load 2);"
+      "layout": "Mid green 63% (requires 4 load-bearing capacity points); Yellow 37% (requires 2 load-bearing capacity points);"
     },
     {
       "id": "C014",
@@ -1097,7 +1097,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 5,
+      "requiredLoadBearingCapacity": 5,
       "roofAreaTrapezoid": [28, 28, 999999, 999999],
       "minimumSideBySideShare": 0.35,
       "unusedShare": 0.0,
@@ -1105,7 +1105,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Dark green 63% (load 5); Yellow 37% (load 2);"
+      "layout": "Dark green 63% (requires 5 load-bearing capacity points); Yellow 37% (requires 2 load-bearing capacity points);"
     },
     {
       "id": "C015",
@@ -1116,7 +1116,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 6,
+      "requiredLoadBearingCapacity": 6,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1124,7 +1124,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Light green 55% (load 3); Red 45% (load 6);"
+      "layout": "Light green 55% (requires 3 load-bearing capacity points); Red 45% (requires 6 load-bearing capacity points);"
     },
     {
       "id": "C016",
@@ -1135,7 +1135,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 6,
+      "requiredLoadBearingCapacity": 6,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1143,7 +1143,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Mid green 55% (load 4); Red 45% (load 6);"
+      "layout": "Mid green 55% (requires 4 load-bearing capacity points); Red 45% (requires 6 load-bearing capacity points);"
     },
     {
       "id": "C017",
@@ -1154,7 +1154,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 6,
+      "requiredLoadBearingCapacity": 6,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1162,7 +1162,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Dark green 55% (load 5); Red 45% (load 6);"
+      "layout": "Dark green 55% (requires 5 load-bearing capacity points); Red 45% (requires 6 load-bearing capacity points);"
     },
     {
       "id": "C018",
@@ -1173,7 +1173,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1181,7 +1181,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Light green 55% (load 3); Orange 45% (load 7);"
+      "layout": "Light green 55% (requires 3 load-bearing capacity points); Orange 45% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C019",
@@ -1192,7 +1192,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1200,7 +1200,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Mid green 55% (load 4); Orange 45% (load 7);"
+      "layout": "Mid green 55% (requires 4 load-bearing capacity points); Orange 45% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C020",
@@ -1211,7 +1211,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1219,7 +1219,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Dark green 55% (load 5); Orange 45% (load 7);"
+      "layout": "Dark green 55% (requires 5 load-bearing capacity points); Orange 45% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C021",
@@ -1230,7 +1230,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1238,7 +1238,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Light green 100% (load 12);"
+      "layout": "On a purple storey: Light green 100% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C022",
@@ -1249,7 +1249,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 13,
+      "requiredLoadBearingCapacity": 13,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1257,7 +1257,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Mid green 100% (load 13);"
+      "layout": "On a purple storey: Mid green 100% (requires 13 load-bearing capacity points);"
     },
     {
       "id": "C023",
@@ -1268,7 +1268,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 14,
+      "requiredLoadBearingCapacity": 14,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1276,7 +1276,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Dark green 100% (load 14);"
+      "layout": "On a purple storey: Dark green 100% (requires 14 load-bearing capacity points);"
     },
     {
       "id": "C024",
@@ -1287,7 +1287,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 5,
+      "requiredLoadBearingCapacity": 5,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 1.0,
       "unusedShare": 0.0,
@@ -1295,7 +1295,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Blue under yellow 100% (load 5);"
+      "layout": "Blue under yellow 100% (requires 5 load-bearing capacity points);"
     },
     {
       "id": "C025",
@@ -1306,7 +1306,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [10, 25, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1314,7 +1314,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Red over blue 100% (load 9);"
+      "layout": "Red over blue 100% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C026",
@@ -1325,7 +1325,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1333,7 +1333,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "Orange over blue 100% (load 10);"
+      "layout": "Orange over blue 100% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C027",
@@ -1344,7 +1344,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 1.0,
       "unusedShare": 0.0,
@@ -1352,7 +1352,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Blue 100% (load 12);"
+      "layout": "On a purple storey: Blue 100% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C028",
@@ -1363,7 +1363,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [10, 25, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1371,7 +1371,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Red under yellow 100% (load 8);"
+      "layout": "Red under yellow 100% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C029",
@@ -1382,7 +1382,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1390,7 +1390,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Orange under yellow 100% (load 9);"
+      "layout": "Orange under yellow 100% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C030",
@@ -1401,7 +1401,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 11,
+      "requiredLoadBearingCapacity": 11,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.15,
       "unusedShare": 0.0,
@@ -1409,7 +1409,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Yellow 100% (load 11);"
+      "layout": "On a purple storey: Yellow 100% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C031",
@@ -1420,7 +1420,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1428,7 +1428,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Red 50% (load 6); Orange 50% (load 7);"
+      "layout": "Red 50% (requires 6 load-bearing capacity points); Orange 50% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C032",
@@ -1439,7 +1439,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 15,
+      "requiredLoadBearingCapacity": 15,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1447,7 +1447,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Red 100% (load 15);"
+      "layout": "On a purple storey: Red 100% (requires 15 load-bearing capacity points);"
     },
     {
       "id": "C033",
@@ -1458,7 +1458,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -1466,7 +1466,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Orange 100% (load 16);"
+      "layout": "On a purple storey: Orange 100% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C034",
@@ -1478,7 +1478,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1486,7 +1486,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Light green over blue under yellow 100% (load 8);"
+      "layout": "Light green over blue under yellow 100% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C035",
@@ -1498,7 +1498,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1506,7 +1506,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Mid green over blue under yellow 100% (load 9);"
+      "layout": "Mid green over blue under yellow 100% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C036",
@@ -1518,7 +1518,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [10, 10, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1526,7 +1526,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Dark green over blue under yellow 100% (load 10);"
+      "layout": "Dark green over blue under yellow 100% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C037",
@@ -1538,7 +1538,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1546,7 +1546,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Light green over blue 55% (load 6); Red over blue 45% (load 9);"
+      "layout": "Light green over blue 55% (requires 6 load-bearing capacity points); Red over blue 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C038",
@@ -1558,7 +1558,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1566,7 +1566,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Mid green over blue 55% (load 7); Red over blue 45% (load 9);"
+      "layout": "Mid green over blue 55% (requires 7 load-bearing capacity points); Red over blue 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C039",
@@ -1578,7 +1578,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1586,7 +1586,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Dark green over blue 55% (load 8); Red over blue 45% (load 9);"
+      "layout": "Dark green over blue 55% (requires 8 load-bearing capacity points); Red over blue 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C040",
@@ -1598,7 +1598,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1606,7 +1606,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Light green over blue 55% (load 6); Orange over blue 45% (load 10);"
+      "layout": "Light green over blue 55% (requires 6 load-bearing capacity points); Orange over blue 45% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C041",
@@ -1618,7 +1618,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1626,7 +1626,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Mid green over blue 55% (load 7); Orange over blue 45% (load 10);"
+      "layout": "Mid green over blue 55% (requires 7 load-bearing capacity points); Orange over blue 45% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C042",
@@ -1638,7 +1638,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1646,7 +1646,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Dark green over blue 55% (load 8); Orange over blue 45% (load 10);"
+      "layout": "Dark green over blue 55% (requires 8 load-bearing capacity points); Orange over blue 45% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C043",
@@ -1658,7 +1658,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 15,
+      "requiredLoadBearingCapacity": 15,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1666,7 +1666,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Light green over blue 100% (load 15);"
+      "layout": "On a purple storey: Light green over blue 100% (requires 15 load-bearing capacity points);"
     },
     {
       "id": "C044",
@@ -1678,7 +1678,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1686,7 +1686,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Mid green over blue 100% (load 16);"
+      "layout": "On a purple storey: Mid green over blue 100% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C045",
@@ -1698,7 +1698,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1706,7 +1706,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Dark green over blue 100% (load 17);"
+      "layout": "On a purple storey: Dark green over blue 100% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C046",
@@ -1718,7 +1718,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1726,7 +1726,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Light green under yellow 55% (load 5); Red under yellow 45% (load 8);"
+      "layout": "Light green under yellow 55% (requires 5 load-bearing capacity points); Red under yellow 45% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C047",
@@ -1738,7 +1738,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1746,7 +1746,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Mid green 55% (load 4); Red under yellow 45% (load 8);"
+      "layout": "Mid green 55% (requires 4 load-bearing capacity points); Red under yellow 45% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C048",
@@ -1758,7 +1758,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 8,
+      "requiredLoadBearingCapacity": 8,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1766,7 +1766,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Dark green 55% (load 5); Red under yellow 45% (load 8);"
+      "layout": "Dark green 55% (requires 5 load-bearing capacity points); Red under yellow 45% (requires 8 load-bearing capacity points);"
     },
     {
       "id": "C049",
@@ -1778,7 +1778,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1786,7 +1786,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Light green under yellow 55% (load 5); Orange under yellow 45% (load 9);"
+      "layout": "Light green under yellow 55% (requires 5 load-bearing capacity points); Orange under yellow 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C050",
@@ -1798,7 +1798,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1806,7 +1806,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Mid green 55% (load 4); Orange under yellow 45% (load 9);"
+      "layout": "Mid green 55% (requires 4 load-bearing capacity points); Orange under yellow 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C051",
@@ -1818,7 +1818,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1826,7 +1826,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Dark green 55% (load 5); Orange under yellow 45% (load 9);"
+      "layout": "Dark green 55% (requires 5 load-bearing capacity points); Orange under yellow 45% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C052",
@@ -1838,7 +1838,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 14,
+      "requiredLoadBearingCapacity": 14,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -1846,7 +1846,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Light green under yellow 100% (load 14);"
+      "layout": "On a purple storey: Light green under yellow 100% (requires 14 load-bearing capacity points);"
     },
     {
       "id": "C053",
@@ -1858,7 +1858,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 13,
+      "requiredLoadBearingCapacity": 13,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.35,
       "unusedShare": 0.0,
@@ -1866,7 +1866,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green 63% (load 13); Yellow 37% (load 11);"
+      "layout": "On a purple storey: Mid green 63% (requires 13 load-bearing capacity points); Yellow 37% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C054",
@@ -1878,7 +1878,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 14,
+      "requiredLoadBearingCapacity": 14,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.35,
       "unusedShare": 0.0,
@@ -1886,7 +1886,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green 63% (load 14); Yellow 37% (load 11);"
+      "layout": "On a purple storey: Dark green 63% (requires 14 load-bearing capacity points); Yellow 37% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C055",
@@ -1898,7 +1898,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -1906,7 +1906,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Light green 40% (load 3); Red 30% (load 6); Orange 30% (load 7);"
+      "layout": "Light green 40% (requires 3 load-bearing capacity points); Red 30% (requires 6 load-bearing capacity points); Orange 30% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C056",
@@ -1918,7 +1918,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -1926,7 +1926,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Mid green 40% (load 4); Red 30% (load 6); Orange 30% (load 7);"
+      "layout": "Mid green 40% (requires 4 load-bearing capacity points); Red 30% (requires 6 load-bearing capacity points); Orange 30% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C057",
@@ -1938,7 +1938,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 7,
+      "requiredLoadBearingCapacity": 7,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -1946,7 +1946,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Dark green 40% (load 5); Red 30% (load 6); Orange 30% (load 7);"
+      "layout": "Dark green 40% (requires 5 load-bearing capacity points); Red 30% (requires 6 load-bearing capacity points); Orange 30% (requires 7 load-bearing capacity points);"
     },
     {
       "id": "C058",
@@ -1958,7 +1958,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 15,
+      "requiredLoadBearingCapacity": 15,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1966,7 +1966,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green 55% (load 12); Red 45% (load 15);"
+      "layout": "On a purple storey: Light green 55% (requires 12 load-bearing capacity points); Red 45% (requires 15 load-bearing capacity points);"
     },
     {
       "id": "C059",
@@ -1978,7 +1978,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 15,
+      "requiredLoadBearingCapacity": 15,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -1986,7 +1986,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green 55% (load 13); Red 45% (load 15);"
+      "layout": "On a purple storey: Mid green 55% (requires 13 load-bearing capacity points); Red 45% (requires 15 load-bearing capacity points);"
     },
     {
       "id": "C060",
@@ -1998,7 +1998,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 15,
+      "requiredLoadBearingCapacity": 15,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2006,7 +2006,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green 55% (load 14); Red 45% (load 15);"
+      "layout": "On a purple storey: Dark green 55% (requires 14 load-bearing capacity points); Red 45% (requires 15 load-bearing capacity points);"
     },
     {
       "id": "C061",
@@ -2018,7 +2018,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2026,7 +2026,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green 55% (load 12); Orange 45% (load 16);"
+      "layout": "On a purple storey: Light green 55% (requires 12 load-bearing capacity points); Orange 45% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C062",
@@ -2038,7 +2038,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2046,7 +2046,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green 55% (load 13); Orange 45% (load 16);"
+      "layout": "On a purple storey: Mid green 55% (requires 13 load-bearing capacity points); Orange 45% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C063",
@@ -2058,7 +2058,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2066,7 +2066,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green 55% (load 14); Orange 45% (load 16);"
+      "layout": "On a purple storey: Dark green 55% (requires 14 load-bearing capacity points); Orange 45% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C064",
@@ -2078,7 +2078,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 11,
+      "requiredLoadBearingCapacity": 11,
       "roofAreaTrapezoid": [10, 25, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2086,7 +2086,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Red over blue under yellow 100% (load 11);"
+      "layout": "Red over blue under yellow 100% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C065",
@@ -2098,7 +2098,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2106,7 +2106,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "Orange over blue under yellow 100% (load 12);"
+      "layout": "Orange over blue under yellow 100% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C066",
@@ -2118,7 +2118,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 14,
+      "requiredLoadBearingCapacity": 14,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 1.0,
       "unusedShare": 0.0,
@@ -2126,7 +2126,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Blue under yellow 100% (load 14);"
+      "layout": "On a purple storey: Blue under yellow 100% (requires 14 load-bearing capacity points);"
     },
     {
       "id": "C067",
@@ -2138,7 +2138,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2146,7 +2146,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "Red over blue 50% (load 9); Orange over blue 50% (load 10);"
+      "layout": "Red over blue 50% (requires 9 load-bearing capacity points); Orange over blue 50% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C068",
@@ -2158,7 +2158,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2166,7 +2166,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Red over blue 100% (load 18);"
+      "layout": "On a purple storey: Red over blue 100% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C069",
@@ -2178,7 +2178,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2186,7 +2186,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Orange over blue 100% (load 19);"
+      "layout": "On a purple storey: Orange over blue 100% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C070",
@@ -2198,7 +2198,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2206,7 +2206,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Red under yellow 50% (load 8); Orange under yellow 50% (load 9);"
+      "layout": "Red under yellow 50% (requires 8 load-bearing capacity points); Orange under yellow 50% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C071",
@@ -2218,7 +2218,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2226,7 +2226,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Red under yellow 100% (load 17);"
+      "layout": "On a purple storey: Red under yellow 100% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C072",
@@ -2238,7 +2238,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2246,7 +2246,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Orange under yellow 100% (load 18);"
+      "layout": "On a purple storey: Orange under yellow 100% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C073",
@@ -2258,7 +2258,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2266,7 +2266,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Red 50% (load 15); Orange 50% (load 16);"
+      "layout": "On a purple storey: Red 50% (requires 15 load-bearing capacity points); Orange 50% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C074",
@@ -2279,7 +2279,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 11,
+      "requiredLoadBearingCapacity": 11,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2287,7 +2287,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Light green over blue under yellow 55% (load 8); Red over blue under yellow 45% (load 11);"
+      "layout": "Light green over blue under yellow 55% (requires 8 load-bearing capacity points); Red over blue under yellow 45% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C075",
@@ -2300,7 +2300,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 11,
+      "requiredLoadBearingCapacity": 11,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2308,7 +2308,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Mid green over blue under yellow 55% (load 9); Red over blue under yellow 45% (load 11);"
+      "layout": "Mid green over blue under yellow 55% (requires 9 load-bearing capacity points); Red over blue under yellow 45% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C076",
@@ -2321,7 +2321,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 11,
+      "requiredLoadBearingCapacity": 11,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2329,7 +2329,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Dark green over blue under yellow 55% (load 10); Red over blue under yellow 45% (load 11);"
+      "layout": "Dark green over blue under yellow 55% (requires 10 load-bearing capacity points); Red over blue under yellow 45% (requires 11 load-bearing capacity points);"
     },
     {
       "id": "C077",
@@ -2342,7 +2342,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2350,7 +2350,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Light green over blue under yellow 55% (load 8); Orange over blue under yellow 45% (load 12);"
+      "layout": "Light green over blue under yellow 55% (requires 8 load-bearing capacity points); Orange over blue under yellow 45% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C078",
@@ -2363,7 +2363,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2371,7 +2371,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Mid green over blue under yellow 55% (load 9); Orange over blue under yellow 45% (load 12);"
+      "layout": "Mid green over blue under yellow 55% (requires 9 load-bearing capacity points); Orange over blue under yellow 45% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C079",
@@ -2384,7 +2384,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2392,7 +2392,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Dark green over blue under yellow 55% (load 10); Orange over blue under yellow 45% (load 12);"
+      "layout": "Dark green over blue under yellow 55% (requires 10 load-bearing capacity points); Orange over blue under yellow 45% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C080",
@@ -2405,7 +2405,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2413,7 +2413,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Light green over blue under yellow 100% (load 17);"
+      "layout": "On a purple storey: Light green over blue under yellow 100% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C081",
@@ -2426,7 +2426,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2434,7 +2434,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Mid green over blue under yellow 100% (load 18);"
+      "layout": "On a purple storey: Mid green over blue under yellow 100% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C082",
@@ -2447,7 +2447,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2455,7 +2455,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Dark green over blue under yellow 100% (load 19);"
+      "layout": "On a purple storey: Dark green over blue under yellow 100% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C083",
@@ -2468,7 +2468,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2476,7 +2476,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Light green over blue 40% (load 6); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+      "layout": "Light green over blue 40% (requires 6 load-bearing capacity points); Red over blue 30% (requires 9 load-bearing capacity points); Orange over blue 30% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C084",
@@ -2489,7 +2489,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2497,7 +2497,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Mid green over blue 40% (load 7); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+      "layout": "Mid green over blue 40% (requires 7 load-bearing capacity points); Red over blue 30% (requires 9 load-bearing capacity points); Orange over blue 30% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C085",
@@ -2510,7 +2510,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 10,
+      "requiredLoadBearingCapacity": 10,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2518,7 +2518,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "Dark green over blue 40% (load 8); Red over blue 30% (load 9); Orange over blue 30% (load 10);"
+      "layout": "Dark green over blue 40% (requires 8 load-bearing capacity points); Red over blue 30% (requires 9 load-bearing capacity points); Orange over blue 30% (requires 10 load-bearing capacity points);"
     },
     {
       "id": "C086",
@@ -2531,7 +2531,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2539,7 +2539,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green over blue 55% (load 15); Red over blue 45% (load 18);"
+      "layout": "On a purple storey: Light green over blue 55% (requires 15 load-bearing capacity points); Red over blue 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C087",
@@ -2552,7 +2552,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2560,7 +2560,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green over blue 55% (load 16); Red over blue 45% (load 18);"
+      "layout": "On a purple storey: Mid green over blue 55% (requires 16 load-bearing capacity points); Red over blue 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C088",
@@ -2573,7 +2573,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2581,7 +2581,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green over blue 55% (load 17); Red over blue 45% (load 18);"
+      "layout": "On a purple storey: Dark green over blue 55% (requires 17 load-bearing capacity points); Red over blue 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C089",
@@ -2594,7 +2594,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2602,7 +2602,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green over blue 55% (load 15); Orange over blue 45% (load 19);"
+      "layout": "On a purple storey: Light green over blue 55% (requires 15 load-bearing capacity points); Orange over blue 45% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C090",
@@ -2615,7 +2615,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2623,7 +2623,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green over blue 55% (load 16); Orange over blue 45% (load 19);"
+      "layout": "On a purple storey: Mid green over blue 55% (requires 16 load-bearing capacity points); Orange over blue 45% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C091",
@@ -2636,7 +2636,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2644,7 +2644,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green over blue 55% (load 17); Orange over blue 45% (load 19);"
+      "layout": "On a purple storey: Dark green over blue 55% (requires 17 load-bearing capacity points); Orange over blue 45% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C092",
@@ -2657,7 +2657,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2665,7 +2665,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Light green under yellow 40% (load 5); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+      "layout": "Light green under yellow 40% (requires 5 load-bearing capacity points); Red under yellow 30% (requires 8 load-bearing capacity points); Orange under yellow 30% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C093",
@@ -2678,7 +2678,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2686,7 +2686,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Mid green 40% (load 4); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+      "layout": "Mid green 40% (requires 4 load-bearing capacity points); Red under yellow 30% (requires 8 load-bearing capacity points); Orange under yellow 30% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C094",
@@ -2699,7 +2699,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 9,
+      "requiredLoadBearingCapacity": 9,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2707,7 +2707,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Dark green 40% (load 5); Red under yellow 30% (load 8); Orange under yellow 30% (load 9);"
+      "layout": "Dark green 40% (requires 5 load-bearing capacity points); Red under yellow 30% (requires 8 load-bearing capacity points); Orange under yellow 30% (requires 9 load-bearing capacity points);"
     },
     {
       "id": "C095",
@@ -2720,7 +2720,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2728,7 +2728,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green under yellow 55% (load 14); Red under yellow 45% (load 17);"
+      "layout": "On a purple storey: Light green under yellow 55% (requires 14 load-bearing capacity points); Red under yellow 45% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C096",
@@ -2741,7 +2741,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2749,7 +2749,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green 55% (load 13); Red under yellow 45% (load 17);"
+      "layout": "On a purple storey: Mid green 55% (requires 13 load-bearing capacity points); Red under yellow 45% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C097",
@@ -2762,7 +2762,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 17,
+      "requiredLoadBearingCapacity": 17,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2770,7 +2770,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green 55% (load 14); Red under yellow 45% (load 17);"
+      "layout": "On a purple storey: Dark green 55% (requires 14 load-bearing capacity points); Red under yellow 45% (requires 17 load-bearing capacity points);"
     },
     {
       "id": "C098",
@@ -2783,7 +2783,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2791,7 +2791,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green under yellow 55% (load 14); Orange under yellow 45% (load 18);"
+      "layout": "On a purple storey: Light green under yellow 55% (requires 14 load-bearing capacity points); Orange under yellow 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C099",
@@ -2804,7 +2804,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2812,7 +2812,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green 55% (load 13); Orange under yellow 45% (load 18);"
+      "layout": "On a purple storey: Mid green 55% (requires 13 load-bearing capacity points); Orange under yellow 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C100",
@@ -2825,7 +2825,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -2833,7 +2833,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green 55% (load 14); Orange under yellow 45% (load 18);"
+      "layout": "On a purple storey: Dark green 55% (requires 14 load-bearing capacity points); Orange under yellow 45% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C101",
@@ -2846,7 +2846,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2854,7 +2854,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Light green 40% (load 12); Red 30% (load 15); Orange 30% (load 16);"
+      "layout": "On a purple storey: Light green 40% (requires 12 load-bearing capacity points); Red 30% (requires 15 load-bearing capacity points); Orange 30% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C102",
@@ -2867,7 +2867,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2875,7 +2875,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Mid green 40% (load 13); Red 30% (load 15); Orange 30% (load 16);"
+      "layout": "On a purple storey: Mid green 40% (requires 13 load-bearing capacity points); Red 30% (requires 15 load-bearing capacity points); Orange 30% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C103",
@@ -2888,7 +2888,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 16,
+      "requiredLoadBearingCapacity": 16,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -2896,7 +2896,7 @@
       "waterStacked": false,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Dark green 40% (load 14); Red 30% (load 15); Orange 30% (load 16);"
+      "layout": "On a purple storey: Dark green 40% (requires 14 load-bearing capacity points); Red 30% (requires 15 load-bearing capacity points); Orange 30% (requires 16 load-bearing capacity points);"
     },
     {
       "id": "C104",
@@ -2909,7 +2909,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2917,7 +2917,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "Red over blue under yellow 50% (load 11); Orange over blue under yellow 50% (load 12);"
+      "layout": "Red over blue under yellow 50% (requires 11 load-bearing capacity points); Orange over blue under yellow 50% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C105",
@@ -2930,7 +2930,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 20,
+      "requiredLoadBearingCapacity": 20,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2938,7 +2938,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Red over blue under yellow 100% (load 20);"
+      "layout": "On a purple storey: Red over blue under yellow 100% (requires 20 load-bearing capacity points);"
     },
     {
       "id": "C106",
@@ -2951,7 +2951,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [35, 50, 999999, 999999],
       "minimumSideBySideShare": 0.1,
       "unusedShare": 0.0,
@@ -2959,7 +2959,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 1,
-      "layout": "On a purple storey: Orange over blue under yellow 100% (load 21);"
+      "layout": "On a purple storey: Orange over blue under yellow 100% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C107",
@@ -2972,7 +2972,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -2980,7 +2980,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Red over blue 50% (load 18); Orange over blue 50% (load 19);"
+      "layout": "On a purple storey: Red over blue 50% (requires 18 load-bearing capacity points); Orange over blue 50% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C108",
@@ -2993,7 +2993,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -3001,7 +3001,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Red under yellow 50% (load 17); Orange under yellow 50% (load 18);"
+      "layout": "On a purple storey: Red under yellow 50% (requires 17 load-bearing capacity points); Orange under yellow 50% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C109",
@@ -3015,7 +3015,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3023,7 +3023,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Light green over blue under yellow 40% (load 8); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+      "layout": "Light green over blue under yellow 40% (requires 8 load-bearing capacity points); Red over blue under yellow 30% (requires 11 load-bearing capacity points); Orange over blue under yellow 30% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C110",
@@ -3037,7 +3037,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3045,7 +3045,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Mid green over blue under yellow 40% (load 9); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+      "layout": "Mid green over blue under yellow 40% (requires 9 load-bearing capacity points); Red over blue under yellow 30% (requires 11 load-bearing capacity points); Orange over blue under yellow 30% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C111",
@@ -3059,7 +3059,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 12,
+      "requiredLoadBearingCapacity": 12,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3067,7 +3067,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "Dark green over blue under yellow 40% (load 10); Red over blue under yellow 30% (load 11); Orange over blue under yellow 30% (load 12);"
+      "layout": "Dark green over blue under yellow 40% (requires 10 load-bearing capacity points); Red over blue under yellow 30% (requires 11 load-bearing capacity points); Orange over blue under yellow 30% (requires 12 load-bearing capacity points);"
     },
     {
       "id": "C112",
@@ -3081,7 +3081,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 20,
+      "requiredLoadBearingCapacity": 20,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3089,7 +3089,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green over blue under yellow 55% (load 17); Red over blue under yellow 45% (load 20);"
+      "layout": "On a purple storey: Light green over blue under yellow 55% (requires 17 load-bearing capacity points); Red over blue under yellow 45% (requires 20 load-bearing capacity points);"
     },
     {
       "id": "C113",
@@ -3103,7 +3103,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 20,
+      "requiredLoadBearingCapacity": 20,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3111,7 +3111,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green over blue under yellow 55% (load 18); Red over blue under yellow 45% (load 20);"
+      "layout": "On a purple storey: Mid green over blue under yellow 55% (requires 18 load-bearing capacity points); Red over blue under yellow 45% (requires 20 load-bearing capacity points);"
     },
     {
       "id": "C114",
@@ -3125,7 +3125,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 20,
+      "requiredLoadBearingCapacity": 20,
       "roofAreaTrapezoid": [22, 56, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3133,7 +3133,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green over blue under yellow 55% (load 19); Red over blue under yellow 45% (load 20);"
+      "layout": "On a purple storey: Dark green over blue under yellow 55% (requires 19 load-bearing capacity points); Red over blue under yellow 45% (requires 20 load-bearing capacity points);"
     },
     {
       "id": "C115",
@@ -3147,7 +3147,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3155,7 +3155,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Light green over blue under yellow 55% (load 17); Orange over blue under yellow 45% (load 21);"
+      "layout": "On a purple storey: Light green over blue under yellow 55% (requires 17 load-bearing capacity points); Orange over blue under yellow 45% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C116",
@@ -3169,7 +3169,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3177,7 +3177,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Mid green over blue under yellow 55% (load 18); Orange over blue under yellow 45% (load 21);"
+      "layout": "On a purple storey: Mid green over blue under yellow 55% (requires 18 load-bearing capacity points); Orange over blue under yellow 45% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C117",
@@ -3191,7 +3191,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [78, 112, 999999, 999999],
       "minimumSideBySideShare": 0.30000000000000004,
       "unusedShare": 0.0,
@@ -3199,7 +3199,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Dark green over blue under yellow 55% (load 19); Orange over blue under yellow 45% (load 21);"
+      "layout": "On a purple storey: Dark green over blue under yellow 55% (requires 19 load-bearing capacity points); Orange over blue under yellow 45% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C118",
@@ -3213,7 +3213,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3221,7 +3221,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Light green over blue 40% (load 15); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+      "layout": "On a purple storey: Light green over blue 40% (requires 15 load-bearing capacity points); Red over blue 30% (requires 18 load-bearing capacity points); Orange over blue 30% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C119",
@@ -3235,7 +3235,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3243,7 +3243,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Mid green over blue 40% (load 16); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+      "layout": "On a purple storey: Mid green over blue 40% (requires 16 load-bearing capacity points); Red over blue 30% (requires 18 load-bearing capacity points); Orange over blue 30% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C120",
@@ -3257,7 +3257,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 19,
+      "requiredLoadBearingCapacity": 19,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3265,7 +3265,7 @@
       "waterStacked": true,
       "energyStacked": false,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Dark green over blue 40% (load 17); Red over blue 30% (load 18); Orange over blue 30% (load 19);"
+      "layout": "On a purple storey: Dark green over blue 40% (requires 17 load-bearing capacity points); Red over blue 30% (requires 18 load-bearing capacity points); Orange over blue 30% (requires 19 load-bearing capacity points);"
     },
     {
       "id": "C121",
@@ -3279,7 +3279,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3287,7 +3287,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Light green under yellow 40% (load 14); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+      "layout": "On a purple storey: Light green under yellow 40% (requires 14 load-bearing capacity points); Red under yellow 30% (requires 17 load-bearing capacity points); Orange under yellow 30% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C122",
@@ -3301,7 +3301,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3309,7 +3309,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Mid green 40% (load 13); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+      "layout": "On a purple storey: Mid green 40% (requires 13 load-bearing capacity points); Red under yellow 30% (requires 17 load-bearing capacity points); Orange under yellow 30% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C123",
@@ -3323,7 +3323,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 18,
+      "requiredLoadBearingCapacity": 18,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3331,7 +3331,7 @@
       "waterStacked": false,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Dark green 40% (load 14); Red under yellow 30% (load 17); Orange under yellow 30% (load 18);"
+      "layout": "On a purple storey: Dark green 40% (requires 14 load-bearing capacity points); Red under yellow 30% (requires 17 load-bearing capacity points); Orange under yellow 30% (requires 18 load-bearing capacity points);"
     },
     {
       "id": "C124",
@@ -3345,7 +3345,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [70, 100, 999999, 999999],
       "minimumSideBySideShare": 0.2,
       "unusedShare": 0.0,
@@ -3353,7 +3353,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 2,
-      "layout": "On a purple storey: Red over blue under yellow 50% (load 20); Orange over blue under yellow 50% (load 21);"
+      "layout": "On a purple storey: Red over blue under yellow 50% (requires 20 load-bearing capacity points); Orange over blue under yellow 50% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C125",
@@ -3368,7 +3368,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3376,7 +3376,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Light green over blue under yellow 40% (load 17); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+      "layout": "On a purple storey: Light green over blue under yellow 40% (requires 17 load-bearing capacity points); Red over blue under yellow 30% (requires 20 load-bearing capacity points); Orange over blue under yellow 30% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C126",
@@ -3391,7 +3391,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3399,7 +3399,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Mid green over blue under yellow 40% (load 18); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+      "layout": "On a purple storey: Mid green over blue under yellow 40% (requires 18 load-bearing capacity points); Red over blue under yellow 30% (requires 20 load-bearing capacity points); Orange over blue under yellow 30% (requires 21 load-bearing capacity points);"
     },
     {
       "id": "C127",
@@ -3414,7 +3414,7 @@
       },
       "incompatiblePairCount": 0,
       "allowed": true,
-      "loadBearingNeeded": 21,
+      "requiredLoadBearingCapacity": 21,
       "roofAreaTrapezoid": [117, 167, 999999, 999999],
       "minimumSideBySideShare": 0.4,
       "unusedShare": 0.0,
@@ -3422,7 +3422,7 @@
       "waterStacked": true,
       "energyStacked": true,
       "sideBySidePartCount": 3,
-      "layout": "On a purple storey: Dark green over blue under yellow 40% (load 19); Red over blue under yellow 30% (load 20); Orange over blue under yellow 30% (load 21);"
+      "layout": "On a purple storey: Dark green over blue under yellow 40% (requires 19 load-bearing capacity points); Red over blue under yellow 30% (requires 20 load-bearing capacity points); Orange over blue under yellow 30% (requires 21 load-bearing capacity points);"
     }
   ]
 }

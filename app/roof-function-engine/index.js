@@ -7,6 +7,7 @@ export {
   combinationFunctionKeys,
 } from "./combinations.js";
 export { evaluateRoofFunctions };
+export { fuzzyMembership } from "./scoring.js";
 
 export function roofSurfaceKey({ owner, geometryIndex, surfaceIndex }) {
   return JSON.stringify([owner.id, geometryIndex, surfaceIndex]);
@@ -102,8 +103,11 @@ export function evaluateRoofDataset(dataset, { rules } = {}) {
   const { surfaces, warnings } = evaluateRoofFunctions(roofs, rules);
   const scoresBySurface = new Map();
   for (const roof of surfaces) {
-    for (const building of parentsByOwner.get(roof.owner))
-      roofsByBuilding.get(building).push(roof);
+    for (const building of parentsByOwner.get(roof.owner)) {
+      roofsByBuilding
+        .get(building)
+        .push(building === roof.building ? roof : { ...roof, building });
+    }
     scoresBySurface.set(
       roofSurfaceKey(roof),
       roof.surface.attributes["+rooftop-function"],
@@ -135,11 +139,7 @@ export function evaluateRoofDataset(dataset, { rules } = {}) {
     ([building, buildingSurfaces]) => ({
       building,
       surfaces: buildingSurfaces,
-      load: checkBuildingLoad(
-        building.id,
-        buildingSurfaces,
-        building.attributes?.["+building-load-bearing-capacity"],
-      ),
+      load: checkBuildingLoad(building, rules),
     }),
   );
   return {

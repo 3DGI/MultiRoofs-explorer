@@ -1,158 +1,103 @@
-import { defaultRoofRules, roofFunctionKeys, validateRules } from "./rules.js";
-
-const gradientAttribute = "mr_roof-gradient";
-const nonnegativeAttributes = new Set([
-  gradientAttribute,
-  "mr_roof-surface-area",
-  "mr_roof-sun-hours",
-]);
-const unboundedUppers = { "m²": 999999, h: 99, "kWh/m²": 9999 };
+import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
 function roundScore(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-function numericObservation(attributes, attribute) {
-  const value = attributes[attribute];
-  if (!Number.isFinite(value)) return null;
-  if (value < 0 && nonnegativeAttributes.has(attribute)) return null;
-  return value;
-}
+export function fuzzyMembership(
+  functionKey,
+  criterion,
+  value,
+  rules = defaultRoofRules,
+) {
+  const rule = rules.criteria[criterion];
+  if (!rule.appliesTo.includes(functionKey) || !Number.isFinite(value))
+    return null;
 
-function trapezoidScore(value, [lower, upper, marginBelow, marginAbove], unit) {
-  if (value < lower) {
-    return marginBelow === 0
-      ? 0
-      : roundScore(Math.max(0, 1 - (lower - value) / marginBelow));
-  }
-  if (value > upper && upper !== unboundedUppers[unit]) {
-    return marginAbove === 0
-      ? 0
-      : roundScore(Math.max(0, 1 - (value - upper) / marginAbove));
-  }
-  return 1;
-}
-
-function parametersForRoof(rule, roofType) {
-  if (roofType !== null) return rule[roofType];
-  return rule.flat.every((value, index) => value === rule.sloped[index])
-    ? rule.flat
-    : null;
-}
-
-function scoreRequirement(rule, attributes, roofType, warn) {
-  const { attribute } = rule;
-  const value = numericObservation(attributes, attribute);
-  const parameters = parametersForRoof(rule, roofType);
-  const disputedDefault = value === null && rule.missingDefault === "disputed";
-  if (value === null) {
-    warn(
-      attribute,
-      attribute,
-      disputedDefault ? "disputed-default" : "missing-observation",
-    );
-  }
-  if (parameters === null && attribute !== gradientAttribute) {
-    warn(attribute, gradientAttribute, "unknown-roof-type");
-  }
-  return {
-    attribute,
-    unit: rule.unit,
-    value,
-    parameters: parameters?.slice() ?? null,
-    score:
-      value === null || parameters === null
-        ? null
-        : trapezoidScore(value, parameters, rule.unit),
-    disputedDefault,
-  };
-}
-
-function scoreStatus(score, incomplete, missing, threshold) {
-  if (score === 0) return "Excluded";
-  if (incomplete) return "incomplete";
-  if (missing) return "Unverified";
-  return score >= threshold ? "Feasible" : "Weak";
-}
-
-function scoreFunction(definition, attributes, roofType, threshold, warn) {
-  if (!definition) {
-    return {
-      score: null,
-      status: "Unscored",
-      certainty: null,
-      certaintyLevel: null,
-      borderline: false,
-      requirements: [],
-    };
-  }
-  const requirements = definition.surfaceRequirements.map((rule) =>
-    scoreRequirement(rule, attributes, roofType, warn),
+  const [left, lower, upper, right] = rule.trapezoids[functionKey];
+  if (value >= lower && value <= upper) return 1;
+  if (value <= left || value >= right) return 0;
+  return roundScore(
+    value < lower
+      ? (value - left) / (lower - left)
+      : (right - value) / (right - upper),
   );
-  const knownScores = requirements
+}
+
+function scoreFunction(key, roof, rules, warnings) {
+  const requirements = [];
+  for (const [criterion, rule] of Object.entries(rules.criteria)) {
+    if (rule.source.scope !== "RoofSurface" || !rule.appliesTo.includes(key))
+      continue;
+    const { attribute } = rule.source;
+    const observed = roof.surface.attributes[attribute];
+    const value = Number.isFinite(observed) ? observed : null;
+    const score = fuzzyMembership(key, criterion, value, rules);
+    if (value === null) {
+      warnings.push({
+        buildingId: roof.building?.id ?? null,
+        ownerId: roof.owner.id,
+        geometryIndex: roof.geometryIndex,
+        surfaceIndex: roof.surfaceIndex,
+        functionKey: key,
+        rule: criterion,
+        missingInput: attribute,
+        reason: "missing-observation",
+      });
+    }
+    requirements.push({
+      attribute,
+      unit: rule.unit,
+      value,
+      trapezoid: rule.trapezoids[key],
+      score,
+    });
+  }
+
+  const known = requirements
     .map(({ score }) => score)
     .filter((score) => score !== null);
-  const minimum = knownScores.length ? Math.min(...knownScores) : null;
-  const incomplete = requirements.some(
-    ({ disputedDefault }) => disputedDefault,
-  );
-  const missing = knownScores.length < requirements.length;
-  const status = scoreStatus(minimum, incomplete, missing, threshold);
-  const certainty = roundScore(knownScores.length / requirements.length);
+  const lowest = known.length ? Math.min(...known) : null;
+  // TODO: Average applicable preference modifiers when preference rules are available.
+  const preference = 1;
+  const score = lowest === null ? null : roundScore(lowest * preference);
+  const certainty = roundScore(known.length / requirements.length);
+  let status = "Unscored";
+  if (score === 0) status = "Excluded";
+  else if (score !== null) {
+    status =
+      known.length < requirements.length
+        ? "Unverified"
+        : score >= rules.feasibilityThreshold
+          ? "Feasible"
+          : "Weak";
+  }
   return {
-    score: status === "incomplete" ? null : minimum,
+    score,
     status,
     certainty,
     certaintyLevel:
       certainty >= 0.7 ? "High" : certainty >= 0.3 ? "Medium" : "Low",
-    borderline: status !== "incomplete" && minimum > 0 && minimum < 1,
+    borderline: lowest > 0 && lowest < 1,
     requirements,
   };
 }
 
-export function evaluateRoofFunctions(roofSurfaces, config = defaultRoofRules) {
-  validateRules(config);
+export function evaluateRoofFunctions(roofSurfaces, rules = defaultRoofRules) {
   const warnings = [];
   const surfaces = Array.from(roofSurfaces, (roof) => {
-    const { surface, owner, building, geometryIndex, surfaceIndex } = roof;
-    const { attributes } = surface;
-    const gradient = numericObservation(attributes, gradientAttribute);
-    const roofType =
-      gradient === null
-        ? null
-        : gradient <= config.flatRoofMaxGradient
-          ? "flat"
-          : "sloped";
     const surfaceWarnings = [];
     const functions = {};
     const scores = {};
-    for (const functionKey of roofFunctionKeys) {
-      const result = scoreFunction(
-        config.functions[functionKey],
-        attributes,
-        roofType,
-        config.feasibilityThreshold,
-        (rule, missingInput, reason) => {
-          surfaceWarnings.push({
-            buildingId: building?.id ?? null,
-            ownerId: owner.id,
-            geometryIndex,
-            surfaceIndex,
-            functionKey,
-            rule,
-            missingInput,
-            reason,
-          });
-        },
-      );
-      functions[functionKey] = result;
-      scores[functionKey] = result.score;
+    for (const key of roofFunctionKeys) {
+      functions[key] = scoreFunction(key, roof, rules, surfaceWarnings);
+      scores[key] = functions[key].score;
     }
-    for (const copy of roof.surfaceCopies ?? [surface]) {
+    for (const copy of roof.surfaceCopies) {
       copy.attributes["+rooftop-function"] = scores;
     }
     warnings.push(...surfaceWarnings);
-    return { ...roof, roofType, functions, warnings: surfaceWarnings };
+    return { ...roof, functions, warnings: surfaceWarnings };
   });
   return { surfaces, warnings };
 }

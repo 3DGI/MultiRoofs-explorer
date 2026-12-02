@@ -1,14 +1,23 @@
 {
-  "colourToFunction": {
-    "light green": "nature-extensive",
-    "mid green": "nature-semi-intensive",
-    "dark green": "nature-intensive",
-    "blue": "water",
-    "yellow": "energy",
-    "red": "social",
-    "orange": "mobility",
-    "purple": "densification",
-    "grey": "utilities"
+  "functionMetadata": {
+    "nature-extensive": {
+      "colour": "light green",
+      "label": "Nature · extensive"
+    },
+    "nature-semi-intensive": {
+      "colour": "mid green",
+      "label": "Nature · semi-intensive"
+    },
+    "nature-intensive": {
+      "colour": "dark green",
+      "label": "Nature · intensive"
+    },
+    "water": { "colour": "blue", "label": "Water" },
+    "energy": { "colour": "yellow", "label": "Energy" },
+    "social": { "colour": "red", "label": "Social" },
+    "mobility": { "colour": "orange", "label": "Mobility" },
+    "densification": { "colour": "purple", "label": "Densification" },
+    "utilities": { "colour": "grey", "label": "Utilities" }
   },
   "trapezoidPointOrder": [
     "lowerLimitMinusMarginBelow",
@@ -16,6 +25,7 @@
     "upperLimit",
     "upperLimitPlusMarginAbove"
   ],
+  "feasibilityThreshold": 0.5,
   "criteria": {
     "Roof area": {
       "unit": "m²",

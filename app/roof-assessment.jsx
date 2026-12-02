@@ -24,12 +24,7 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { useState } from "react";
-import {
-  checkRoofCombination,
-  combinationFunctionKeys,
-  roofSurfaceKey,
-  summarizeBuildingRoof,
-} from "./roof-function-engine";
+import { roofSurfaceKey, summarizeBuildingRoof } from "./roof-function-engine";
 import {
   isTrapezoid,
   roofFunctionKeys,
@@ -41,32 +36,19 @@ const functionLabel = (key) => functionMetadata[key].label;
 const percent = new Intl.NumberFormat("en", { style: "percent" });
 const displayStatus = {
   incomplete: "Incomplete",
-  "not-applicable": "Not applicable",
   within: "Within limit",
   exceeds: "Exceeds limit",
-  excluded: "Excluded",
-  feasible: "Feasible",
-  weak: "Weak",
 };
-
-const combinationOptions = combinationFunctionKeys.map((key) => ({
-  value: key,
-  label: functionLabel(key),
-}));
 
 const functionOptions = roofFunctionKeys.map((key) => ({
   value: key,
   label: functionLabel(key),
 }));
-const roofTypeOptions = [
-  { value: "flat", label: "Flat" },
-  { value: "sloped", label: "Sloped" },
-];
 const parameterLabels = [
+  "Lower cutoff",
   "Lower bound",
   "Upper bound",
-  "Margin below",
-  "Margin above",
+  "Upper cutoff",
 ];
 
 const warningDetails = {
@@ -74,18 +56,9 @@ const warningDetails = {
     "The building load check needs a building load-bearing limit.",
   "unresolved-aggregation":
     "Whole-roof suitability needs an aggregation method.",
-  "unresolved-area-limits":
-    "The combined area check needs approved area limits.",
 };
 
-function AssessmentSelect({
-  label,
-  items,
-  value,
-  onValueChange,
-  multiple,
-  required,
-}) {
+function AssessmentSelect({ label, items, value, onValueChange, required }) {
   return (
     <Select
       items={items}
@@ -94,14 +67,10 @@ function AssessmentSelect({
         if (required && next === null) details.cancel();
         else onValueChange(next, details);
       }}
-      multiple={multiple}
       required={required}
     >
       <SelectTrigger aria-label={label} className="assessment-select">
-        <SelectValue
-          maxLabels={2}
-          placeholder={multiple ? "Choose at least two functions" : undefined}
-        />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent className="assessment-options">
         {items.map(({ value, label }) => (
@@ -115,12 +84,11 @@ function AssessmentSelect({
   );
 }
 
-function TrapezoidParameters({ rule, roofType, onChange }) {
-  const criterion = rule.label ?? rule.attribute;
+function TrapezoidParameters({ criterion, unit, points, onChange }) {
   return (
     <fieldset className="assessment-criterion">
       <legend>
-        {criterion} ({rule.unit})
+        {criterion} ({unit})
       </legend>
       <div className="assessment-parameters">
         {parameterLabels.map((label, index) => (
@@ -130,7 +98,7 @@ function TrapezoidParameters({ rule, roofType, onChange }) {
               {label}
             </FieldLabel>
             <NumberInput
-              value={rule[roofType][index]}
+              value={points[index]}
               step={0.01}
               format={{ useGrouping: false, maximumFractionDigits: 2 }}
               onValueChange={(value) => onChange(index, value)}
@@ -147,29 +115,26 @@ function TrapezoidParameters({ rule, roofType, onChange }) {
 }
 
 function TrapezoidEditor({ appliedRules, onApply }) {
-  const [selectedFunction, setSelectedFunction] = useState(
-    () =>
-      roofFunctionKeys.find((key) => appliedRules.functions[key]) ??
-      roofFunctionKeys[0],
-  );
-  const [roofType, setRoofType] = useState("flat");
+  const [selectedFunction, setSelectedFunction] = useState(roofFunctionKeys[0]);
   const [draft, setDraft] = useState(appliedRules);
   const [feedback, setFeedback] = useState(null);
-  const definition = draft.functions[selectedFunction];
+  const surfaceCriteria = Object.entries(draft.criteria).filter(
+    ([, rule]) => rule.source.scope === "RoofSurface",
+  );
 
-  function updateParameter(ruleIndex, parameterIndex, value) {
+  function updateParameter(criterion, parameterIndex, value) {
     setDraft((current) => {
-      const currentDefinition = current.functions[selectedFunction];
-      const surfaceRequirements = currentDefinition.surfaceRequirements.slice();
-      const rule = surfaceRequirements[ruleIndex];
-      const parameters = rule[roofType].slice();
-      parameters[parameterIndex] = value;
-      surfaceRequirements[ruleIndex] = { ...rule, [roofType]: parameters };
+      const rule = current.criteria[criterion];
+      const points = rule.trapezoids[selectedFunction].slice();
+      points[parameterIndex] = value;
       return {
         ...current,
-        functions: {
-          ...current.functions,
-          [selectedFunction]: { ...currentDefinition, surfaceRequirements },
+        criteria: {
+          ...current.criteria,
+          [criterion]: {
+            ...rule,
+            trapezoids: { ...rule.trapezoids, [selectedFunction]: points },
+          },
         },
       };
     });
@@ -178,19 +143,13 @@ function TrapezoidEditor({ appliedRules, onApply }) {
 
   function applyParameters(event) {
     event.preventDefault();
-    for (const [key, { surfaceRequirements }] of Object.entries(
-      draft.functions,
-    )) {
-      for (const rule of surfaceRequirements) {
-        const invalid = roofTypeOptions.find(
-          ({ value }) => !isTrapezoid(rule[value]),
-        );
-        if (invalid) {
+    for (const [criterion, rule] of surfaceCriteria) {
+      for (const key of rule.appliesTo) {
+        if (!isTrapezoid(rule.trapezoids[key])) {
           setSelectedFunction(key);
-          setRoofType(invalid.value);
           setFeedback({
             error: true,
-            text: `${functionLabel(key)} · ${invalid.label} · ${rule.label ?? rule.attribute}. Enter four numbers, with the lower bound at or below the upper bound and both margins zero or greater.`,
+            text: `${functionLabel(key)} · ${criterion}. Enter four numbers in ascending order, allowing equal values.`,
           });
           return;
         }
@@ -204,8 +163,8 @@ function TrapezoidEditor({ appliedRules, onApply }) {
     <section className="assessment-rules">
       <h2>Trapezoid parameters</h2>
       <p>
-        Each criterion scores 100% within its bounds and falls to zero across
-        its margins.
+        Each criterion scores 100% within its bounds and tapers toward zero at
+        its outer cutoffs.
       </p>
       <form onSubmit={applyParameters}>
         <div className="assessment-rule-selectors">
@@ -218,34 +177,20 @@ function TrapezoidEditor({ appliedRules, onApply }) {
               required
             />
           </Field>
-          {definition && (
-            <Field>
-              <FieldLabel>Roof type for parameters</FieldLabel>
-              <AssessmentSelect
-                items={roofTypeOptions}
-                value={roofType}
-                onValueChange={setRoofType}
-                required
-              />
-            </Field>
-          )}
         </div>
-        {definition ? (
-          definition.surfaceRequirements.map((rule, index) => (
+        {surfaceCriteria
+          .filter(([, rule]) => rule.appliesTo.includes(selectedFunction))
+          .map(([criterion, rule]) => (
             <TrapezoidParameters
-              key={rule.attribute}
-              rule={rule}
-              roofType={roofType}
+              key={criterion}
+              criterion={criterion}
+              unit={rule.unit}
+              points={rule.trapezoids[selectedFunction]}
               onChange={(parameterIndex, value) =>
-                updateParameter(index, parameterIndex, value)
+                updateParameter(criterion, parameterIndex, value)
               }
             />
-          ))
-        ) : (
-          <p>
-            Scoring rules for {functionLabel(selectedFunction)} are pending.
-          </p>
-        )}
+          ))}
         <div className="assessment-rule-actions">
           <Button type="submit" disabled={draft === appliedRules}>
             Apply parameters
@@ -287,7 +232,6 @@ function WarningList({ warnings }) {
           geometryIndex,
           surfaceIndex,
           functionKey,
-          combination,
           rule,
           missingInput,
           reason,
@@ -296,19 +240,13 @@ function WarningList({ warnings }) {
           ownerId === undefined
             ? `Building ${buildingId}`
             : `Building ${buildingId} · ${surfaceLabel(ownerId, geometryIndex, surfaceIndex)}`;
-        const subject =
-          combination?.map(functionLabel).join(" + ") ??
-          (functionKey && functionLabel(functionKey));
+        const subject = functionKey && functionLabel(functionKey);
         const detail =
           warningDetails[reason] ?? `The ${rule} rule needs ${missingInput}.`;
         return (
           <li key={JSON.stringify(warning)}>
             <strong>{subject ? `${location} · ${subject}` : location}</strong>
-            <span>
-              {detail}
-              {reason === "disputed-default" &&
-                " The workbook default is unresolved."}
-            </span>
+            <span>{detail}</span>
           </li>
         );
       })}
@@ -367,13 +305,13 @@ function BuildingSummary({ building, surfaces, load }) {
 }
 
 function RuleEvidence({ requirement }) {
-  const { attribute, unit, value, parameters, score } = requirement;
+  const { attribute, unit, value, trapezoid, score } = requirement;
+  const [lowerCutoff, lowerBound, upperBound, upperCutoff] = trapezoid;
   return (
     <small>
       <code>{attribute}</code> {value === null ? "missing" : `${value} ${unit}`}
       {score !== null && ` → ${percent.format(score)}`}
-      {parameters &&
-        ` · Range ${parameters[0]}–${parameters[1]} ${unit} · Margins ${parameters[2]} below / ${parameters[3]} above`}
+      {` · Range ${lowerBound}–${upperBound} ${unit} · Cutoffs ${lowerCutoff}–${upperCutoff}`}
     </small>
   );
 }
@@ -381,7 +319,6 @@ function RuleEvidence({ requirement }) {
 function SurfaceScores({ roof, loadChecks }) {
   return (
     <>
-      <p>Roof type · {roof.roofType ?? "Unknown"}</p>
       <table>
         <thead>
           <tr>
@@ -426,74 +363,6 @@ function SurfaceScores({ roof, loadChecks }) {
   );
 }
 
-function CombinationCheck({ roof, buildingId, loadLimit }) {
-  const [selected, setSelected] = useState([]);
-  const result =
-    selected.length >= 2 &&
-    checkRoofCombination(roof, selected, { buildingId, loadLimit });
-  return (
-    <section>
-      <h2>Check a combination</h2>
-      <AssessmentSelect
-        label="Functions for combination"
-        items={combinationOptions}
-        value={selected}
-        onValueChange={setSelected}
-        multiple
-      />
-      {result && (
-        <div className="combination-result" aria-live="polite">
-          <p>
-            <strong>{displayStatus[result.status]}</strong>
-          </p>
-          {result.pairs.allowed ? (
-            <p>Pair rules allow this combination.</p>
-          ) : (
-            <ul>
-              {result.pairs.checks
-                .filter(({ rule }) => rule === "no")
-                .map(({ functions }) => (
-                  <li key={functions.join("+")}>
-                    {functions.map(functionLabel).join(" and ")} cannot share a
-                    roof.
-                  </li>
-                ))}
-            </ul>
-          )}
-          {result.layout && (
-            <>
-              <p>
-                Minimum side-by-side share ·{" "}
-                {result.layout.minimumSideSharePercent}%
-              </p>
-              {result.layout.shares && (
-                <ul>
-                  {Object.entries(result.layout.shares).map(([key, share]) => (
-                    <li key={key}>
-                      {functionLabel(key)} · {share}% coverage
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
-          <p>
-            Peak structural load ·{" "}
-            {result.load.demand !== null && `${result.load.demand} points · `}
-            {displayStatus[result.load.status]}
-          </p>
-          <p>
-            Combined area check · {displayStatus[result.area.status]}
-            {result.area.observedArea !== null &&
-              ` · ${result.area.observedArea} m² observed`}
-          </p>
-          <WarningList warnings={result.warnings} />
-        </div>
-      )}
-    </section>
-  );
-}
-
 function BuildingAssessment({ assessment: { building, surfaces, load } }) {
   const [selected, setSelected] = useState(null);
   const items = surfaces.map((roof) => ({
@@ -507,27 +376,16 @@ function BuildingAssessment({ assessment: { building, surfaces, load } }) {
     <>
       <BuildingSummary building={building} surfaces={surfaces} load={load} />
       {roof && (
-        <>
-          <section>
-            <h2>Surface suitability</h2>
-            <AssessmentSelect
-              label="Roof surface"
-              items={items}
-              value={items[selectedIndex].value}
-              onValueChange={setSelected}
-            />
-            <SurfaceScores
-              roof={roof}
-              loadChecks={load.checks[selectedIndex]}
-            />
-          </section>
-          <CombinationCheck
-            key={items[selectedIndex].value}
-            roof={roof}
-            buildingId={building.id}
-            loadLimit={load.limit}
+        <section>
+          <h2>Surface suitability</h2>
+          <AssessmentSelect
+            label="Roof surface"
+            items={items}
+            value={items[selectedIndex].value}
+            onValueChange={setSelected}
           />
-        </>
+          <SurfaceScores roof={roof} loadChecks={load.checks} />
+        </section>
       )}
     </>
   );

@@ -1,15 +1,15 @@
 import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
-export function normalizeLoadLimit(limit) {
+function normalizeLoadLimit(limit) {
   return Number.isFinite(limit) && limit >= 0 ? limit : null;
 }
 
-export function compareLoad(demand, limit) {
+function compareLoad(demand, limit) {
   if (limit === null) return "incomplete";
   return demand > limit ? "exceeds" : "within";
 }
 
-export function missingLoadLimit(buildingId) {
+function missingLoadLimit(buildingId) {
   return {
     buildingId,
     rule: "building-load",
@@ -18,40 +18,26 @@ export function missingLoadLimit(buildingId) {
   };
 }
 
-export function checkBuildingLoad(buildingId, surfaces, suppliedLimit) {
-  const limit = normalizeLoadLimit(suppliedLimit);
-  const exceedances = [];
-  const checks = surfaces.map(
-    ({ owner, geometryIndex, surfaceIndex, functions }) =>
-      Object.fromEntries(
-        roofFunctionKeys.map((functionKey) => {
-          const { loadPoints: demand } =
-            defaultRoofRules.functionMetadata[functionKey];
-          const status = compareLoad(demand, limit);
-          const { score, status: suitabilityStatus } = functions[functionKey];
-          const check = { demand, status, score, suitabilityStatus };
-          if (status === "exceeds") {
-            exceedances.push({
-              buildingId,
-              ownerId: owner.id,
-              geometryIndex,
-              surfaceIndex,
-              functionKey,
-              ...check,
-            });
-          }
-          return [functionKey, check];
-        }),
-      ),
+export function checkBuildingLoad(building, rules = defaultRoofRules) {
+  const rule = rules.criteria["Load-bearing capacity"];
+  const limit = normalizeLoadLimit(
+    building.attributes?.[rule.source.attribute],
   );
-  const anyExceeds = limit === null ? null : exceedances.length > 0;
+  const checks = {};
+  const exceedances = [];
+  for (const key of rule.appliesTo) {
+    const demand = rule.trapezoids[key][1];
+    const status = compareLoad(demand, limit);
+    checks[key] = { demand, status };
+    if (status === "exceeds") exceedances.push(key);
+  }
   return {
     limit,
-    status: limit === null ? "incomplete" : anyExceeds ? "exceeds" : "within",
-    anyExceeds,
+    status:
+      limit === null ? "incomplete" : exceedances.length ? "exceeds" : "within",
     checks,
     exceedances,
-    warnings: limit === null ? [missingLoadLimit(buildingId)] : [],
+    warnings: limit === null ? [missingLoadLimit(building.id)] : [],
   };
 }
 
@@ -60,7 +46,6 @@ const emptyStatusCounts = {
   Weak: 0,
   Excluded: 0,
   Unverified: 0,
-  incomplete: 0,
   Unscored: 0,
 };
 

@@ -312,8 +312,7 @@
   overflow-wrap: anywhere;
 }
 
-.assessment-body section,
-.combination-result {
+.assessment-body section {
   display: grid;
   gap: 0.625rem;
 }

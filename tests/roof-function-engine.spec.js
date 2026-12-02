@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  checkBuildingLoad,
+  checkBuildingLoadBearingCapacity,
   collectRoofSurfaces,
   computeCapacity,
   computeCertainty,
@@ -481,19 +481,19 @@ test("computes rounded rule coverage and labels it at the workbook thresholds", 
 test("scores the roof area ramp and respects the criterion's applicable functions", () => {
   expect(
     [47.1, 35, 999999, 1000000].map((area) =>
-      fuzzyMembership("mobility", "Roof area", area),
+      fuzzyMembership("mobility", "roof-area", area),
     ),
   ).toEqual([0.81, 0, 1, 0]);
   expect(fuzzyMembership("utilities", "Roof area", 47.1)).toBeNull();
 });
 
 test("applies an edited criterion to only its selected function", () => {
-  const slope = defaultRules.criteria["Roof slope"];
+  const slope = defaultRules.criteria["roof-slope"];
   const rules = {
     ...defaultRules,
     criteria: {
       ...defaultRules.criteria,
-      "Roof slope": {
+      "roof-slope": {
         ...slope,
         trapezoids: { ...slope.trapezoids, utilities: [0, 2, 60, 65] },
       },
@@ -541,7 +541,9 @@ test("keeps provisional scores, absent evidence and known failures distinct", ()
       .filter(
         ({ functionKey, rule }) =>
           functionKey === "energy" &&
-          Object.hasOwn(defaultRules.criteria, rule),
+          Object.values(defaultRules.criteria).some(
+            ({ label }) => label === rule,
+          ),
       )
       .map(({ surfaceIndex, missingInput, reason }) => [
         surfaceIndex,
@@ -561,30 +563,39 @@ test("keeps provisional scores, absent evidence and known failures distinct", ()
   );
 });
 
-test("checks each capacity against the building load limit", () => {
+test("checks each capacity against the building’s available load-bearing capacity", () => {
   const check = (limit) =>
-    checkBuildingLoad({
+    checkBuildingLoadBearingCapacity({
       ...building,
       attributes: { "+building-load-bearing-capacity": limit },
     });
 
   const missing = check(undefined);
-  expect(missing).toMatchObject({ limit: null, status: "incomplete" });
+  expect(missing).toMatchObject({
+    availableCapacity: null,
+    status: "incomplete",
+  });
   expect(missing.warnings).toEqual([
     expect.objectContaining({
       buildingId: building.id,
-      rule: "building-load",
-      reason: "missing-load-limit",
+      rule: "building-load-bearing-capacity",
+      reason: "missing-load-bearing-capacity",
     }),
   ]);
-  expect(check(0)).toMatchObject({ limit: 0, status: "exceeds" });
+  expect(check(0)).toMatchObject({ availableCapacity: 0, status: "exceeds" });
   expect(check(0).exceedances).toHaveLength(9);
-  expect(check(3).checks.water).toEqual({ demand: 3, status: "within" });
-  expect(check(6).checks.mobility).toEqual({ demand: 7, status: "exceeds" });
+  expect(check(3).checks.water).toEqual({
+    requiredCapacity: 3,
+    status: "within",
+  });
+  expect(check(6).checks.mobility).toEqual({
+    requiredCapacity: 7,
+    status: "exceeds",
+  });
   expect(check(11)).toMatchObject({ status: "within", exceedances: [] });
 });
 
-test("checks parts against the parent limit and writes each parsed copy idempotently", () => {
+test("checks parts against the parent’s load-bearing capacity and writes each parsed copy idempotently", () => {
   const parent = {
     ...building,
     attributes: { "+building-load-bearing-capacity": 6 },
@@ -611,17 +622,23 @@ test("checks parts against the parent limit and writes each parsed copy idempote
   const result = evaluateRoofDataset(dataset);
   expect(result).toMatchObject({ surfaceCount: 2, buildingCount: 1 });
   const [assessment] = result.buildings;
-  expect(assessment.load).toMatchObject({ limit: 6, status: "exceeds" });
+  expect(assessment.loadBearingCapacity).toMatchObject({
+    availableCapacity: 6,
+    status: "exceeds",
+  });
   expect(assessment.surfaces.map(({ owner }) => owner.id)).toEqual([
     "east",
     "west",
   ]);
-  expect(assessment.load.exceedances).toEqual(["mobility", "densification"]);
-  expect(assessment.load.checks.mobility).toEqual({
-    demand: 7,
+  expect(assessment.loadBearingCapacity.exceedances).toEqual([
+    "mobility",
+    "densification",
+  ]);
+  expect(assessment.loadBearingCapacity.checks.mobility).toEqual({
+    requiredCapacity: 7,
     status: "exceeds",
   });
-  expect(assessment.load.checks.social.status).toBe("within");
+  expect(assessment.loadBearingCapacity.checks.social.status).toBe("within");
   for (const copy of [first, repeated, otherParsedCopy]) {
     expect(copy.attributes["+rooftop-function"]).toMatchObject({
       utilities: 1,
@@ -676,5 +693,76 @@ test("counts surface statuses without aggregating suitability and distinguishes 
     surfaceCount: 0,
     suitability: null,
     warnings: [],
+  });
+});
+
+test("scores workbook R1 stacked and side-by-side options on the same roof", () => {
+  const attributes = {
+    ...observedRoof,
+    "mr_roof-surface-area": 47.1,
+    "mr_roof-height": 9.3,
+    "mr_roof-compactness": 3,
+  };
+  const assess = (limit) =>
+    evaluateFixtures([attributes], defaultRules, {
+      ...building,
+      attributes: {
+        "+building-load-bearing-capacity": limit,
+        "+building-type": "terraced",
+        "+building-monument": false,
+      },
+    }).surfaces[0];
+  const result = assess(6);
+  expect(Object.keys(result.combinations)).toHaveLength(
+    defaultRules.combinations.length,
+  );
+  expect(result.combinations.C009).toMatchObject({
+    areaScore: 1,
+    score: 0.96,
+    status: "Feasible",
+    borderline: true,
+    certainty: Math.min(
+      result.functions.water.certainty,
+      result.functions["nature-extensive"].certainty,
+    ),
+  });
+  expect(result.combinations.C015).toMatchObject({
+    areaScore: 0.74,
+    score: 0.74,
+    status: "Feasible",
+    borderline: true,
+  });
+  expect(assess(5).combinations.C009).toMatchObject({
+    score: 0.96,
+    status: "Excluded",
+    borderline: true,
+  });
+  expect(assess(null).combinations.C009.status).toBe("Unverified");
+});
+
+test("handles missing combination evidence and gives exclusions precedence", () => {
+  const option = defaultRules.combinations.find(({ id }) => id === "C009");
+  const assess = (observations, allowed) =>
+    evaluateFixtures([observations], {
+      ...defaultRules,
+      combinations: [{ ...option, allowed }],
+    }).surfaces[0].combinations.C009;
+  expect(assess({}, true)).toMatchObject({
+    score: null,
+    areaScore: null,
+    status: "Unscored",
+  });
+  expect(assess({ "mr_roof-gradient": 0.4 }, true)).toMatchObject({
+    score: 0.96,
+    areaScore: null,
+    status: "Unverified",
+  });
+  expect(assess({ "mr_roof-surface-area": 1 }, true)).toMatchObject({
+    score: 0,
+    status: "Excluded",
+  });
+  expect(assess(observedRoof, false)).toMatchObject({
+    score: 0.96,
+    status: "Excluded",
   });
 });

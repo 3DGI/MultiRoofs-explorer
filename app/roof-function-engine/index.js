@@ -4,7 +4,7 @@
  * and load-bearing capacity checks by building. Also exports the scoring and
  * building assessment helpers.
  */
-import { checkBuildingLoad } from "./building.js";
+import { checkBuildingLoadBearingCapacity } from "./building.js";
 import { evaluateRoofFunctions } from "./scoring.js";
 
 /**
@@ -25,7 +25,10 @@ import { evaluateRoofFunctions } from "./scoring.js";
  * loader when they are absent from the parsed features.
  */
 
-export { checkBuildingLoad, summarizeBuildingRoof } from "./building.js";
+export {
+  checkBuildingLoadBearingCapacity,
+  summarizeBuildingRoof,
+} from "./building.js";
 export {
   computeCapacity,
   computeCertainty,
@@ -150,8 +153,8 @@ export function roofObjectsById(dataset) {
  * Rules for surface scoring and building load-bearing capacity checks.
  * @returns {{surfaces: object[], buildings: object[], warnings: object[],
  * surfaceCount: number, buildingCount: number}} Scored surfaces, one
- * `{ building, surfaces, load }` entry per indexed Building, and combined
- * warnings. `load` is the result of the load-bearing capacity check.
+ * `{ building, surfaces, loadBearingCapacity }` entry per indexed Building, and combined
+ * warnings. `loadBearingCapacity` is the result of the load-bearing capacity check.
  * `surfaceCount` counts unique roofs, and
  * `buildingCount` counts only buildings associated with at least one roof.
  */
@@ -210,13 +213,17 @@ export function evaluateRoofDataset(dataset, { rules } = {}) {
     ([building, buildingSurfaces]) => ({
       building,
       surfaces: buildingSurfaces,
-      load: checkBuildingLoad(building, rules),
+      loadBearingCapacity: checkBuildingLoadBearingCapacity(building, rules),
     }),
   );
   return {
     surfaces,
     buildings,
-    warnings: warnings.concat(buildings.flatMap(({ load }) => load.warnings)),
+    warnings: warnings.concat(
+      buildings.flatMap(
+        ({ loadBearingCapacity }) => loadBearingCapacity.warnings,
+      ),
+    ),
     surfaceCount: surfaces.length,
     buildingCount: buildings.filter(({ surfaces }) => surfaces.length).length,
   };

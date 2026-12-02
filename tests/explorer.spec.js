@@ -1048,9 +1048,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
     .filter({ has: page.getByRole("rowheader", { name: "Utilities" }) });
   await expect(utilitiesSummary).toContainText("1 Feasible · 1 Unscored");
   await expect(
-    dialog.getByText(
-      "The building load check needs a building load-bearing limit.",
-    ),
+    dialog.getByText("The building’s load-bearing capacity is unknown."),
   ).toBeVisible();
   const utilitySlopeWarning = dialog
     .getByRole("listitem")

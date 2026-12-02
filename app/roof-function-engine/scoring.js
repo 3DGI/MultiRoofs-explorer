@@ -1,5 +1,5 @@
 /**
- * Evaluates each roof surface for each roof function independently.
+ * Evaluates individual roof functions and their combinations on each surface.
  *
  * - Criterion — a property being assessed, such as roof slope. The rule in
  *   `rules.criteria` defines its source attribute, unit, and trapezoids.
@@ -30,6 +30,7 @@
  * `docs/20261202 - MultiRoofs workbook v9.xlsx` defines the numerical rules in
  * `1 Settings` and shows the scoring pipeline in `2 Capacity`, block F.
  */
+import { getBuildingLoadBearingCapacity } from "./building.js";
 import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
 function roundToTwoDecimals(value) {
@@ -53,13 +54,13 @@ function roundToTwoDecimals(value) {
  * 0 or 1.
  *
  * @param {string} functionKey Roof function key, such as `water`.
- * @param {string} criterion Existing key in `rules.criteria`, such as `Roof slope`.
+ * @param {string} criterion Criterion ID, such as `roof-slope`, or its legacy label.
  * @param {number | null | undefined} observation Observed value in the criterion's unit.
  * @param {typeof defaultRoofRules} [rules] Criteria and trapezoid definitions.
  * @returns {number | null} Requirement score in [0, 1], or null if the criterion
  * does not apply or the observation is missing or non-finite.
  * @example
- * fuzzyMembership("water", "Roof slope", 0.4); // 0.96 (workbook v9, '2 Capacity'!D94)
+ * fuzzyMembership("water", "roof-slope", 0.4); // 0.96 (workbook v9, '2 Capacity'!D94)
  */
 export function fuzzyMembership(
   functionKey,
@@ -67,7 +68,11 @@ export function fuzzyMembership(
   observation,
   rules = defaultRoofRules,
 ) {
-  const rule = rules.criteria[criterion];
+  const rule =
+    rules.criteria[criterion] ??
+    Object.values(rules.criteria).find(
+      (candidate) => candidate.label === criterion,
+    );
   if (!rule.appliesTo.includes(functionKey) || !Number.isFinite(observation))
     return null;
 
@@ -178,8 +183,8 @@ export function computeCertaintyLabel(certainty) {
 }
 
 // Score one applicable Building observation for one roof function. Numerical
-// rules reuse the rounded trapezoid. Categorical rules use valueMap to translate
-// CityJSON values into workbook categories. A known category with no score
+// rules reuse the rounded trapezoid. Categorical rules accept workbook values
+// and their CityJSON aliases. A known category with no score
 // override for the function earns 1. Missing or unsupported values return null.
 function scorePreference(rule, functionKey, value) {
   if (rule.trapezoids) {
@@ -190,13 +195,11 @@ function scorePreference(rule, functionKey, value) {
   if (typeof value !== "string" && typeof value !== "boolean") return null;
 
   const key = String(value).trim();
-  const category =
-    rule.valueMap && Object.hasOwn(rule.valueMap, key)
-      ? rule.valueMap[key]
-      : key;
-  return Object.hasOwn(rule.scores, category)
-    ? (rule.scores[category][functionKey] ?? 1)
-    : null;
+  const category = rule.categories.find(
+    ({ workbookValue, sourceValues }) =>
+      workbookValue === key || sourceValues?.includes(key),
+  );
+  return category ? (category.scores[functionKey] ?? 1) : null;
 }
 
 // Each applicable preference contributes one evidence entry from the Building.
@@ -213,9 +216,10 @@ function evaluatePreferences(
   const preferences = [];
   let scoreSum = 0;
   let knownCount = 0;
-  for (const [name, rule] of Object.entries(rules.preferences ?? {})) {
+  for (const rule of Object.values(rules.preferences ?? {})) {
     if (!rule.appliesTo.includes(functionKey)) continue;
 
+    const name = rule.label;
     const { attribute, issue } = rule.source;
     const value = attribute ? (attributes?.[attribute] ?? null) : null;
     const score = scorePreference(rule, functionKey, value);
@@ -248,7 +252,7 @@ function evaluatePreferences(
 
 /**
  * Evaluates RoofSurface requirements and Building preferences. Building-level
- * load is evaluated separately.
+ * load-bearing capacity is evaluated separately.
  */
 function evaluateRoofFunction(functionKey, roof, rules, warnings) {
   const location = {
@@ -277,7 +281,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
     if (observation === null) {
       warnings.push({
         ...location,
-        rule: criterion,
+        rule: rule.label,
         missingInput: attribute,
         reason: "missing-observation",
       });
@@ -330,6 +334,73 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
 }
 
 /**
+ * Assesses each catalogue layout on one roof surface after its individual
+ * functions have been scored (workbook v9, "3 Fit and scenario", block D).
+ * The area trapezoid describes how many m² the entire layout needs, with its
+ * shares already accounted for. The lowest known score among that area test
+ * and the participating functions sets the combination's capacity.
+ *
+ * The building's load-bearing capacity is a separate check in workbook points.
+ * For example, C009 stacks two layers requiring 3 points each. A building
+ * with 5 points cannot support the 6-point layout, even if it scores 0.96.
+ * A known exclusion takes precedence over missing inputs. Otherwise a positive
+ * score stays provisional when area, load-bearing capacity or a member
+ * requirement is unknown. With no scorable inputs the option is Unscored.
+ *
+ * Results are keyed by option ID. Certainty is the lowest member certainty.
+ * A borderline member or an area score strictly between 0 and 1 flags the
+ * option as borderline, even when the load-bearing capacity check excludes it.
+ */
+function evaluateCombinations(roof, functions, rules) {
+  const area =
+    roof.surface.attributes[rules.criteria["roof-area"]?.source.attribute];
+  const availableLoadBearingCapacity = getBuildingLoadBearingCapacity(
+    roof.building,
+    rules,
+  );
+  const combinations = {};
+  for (const option of rules.combinations ?? []) {
+    const members = Object.keys(option.functionShares).map(
+      (key) => functions[key],
+    );
+    const areaScore = Number.isFinite(area)
+      ? trapezoidMembership(option.roofAreaTrapezoid, area)
+      : null;
+    const score = lowestKnownRequirementScore([
+      areaScore,
+      ...members.map((member) => member.score),
+    ]);
+    const exceedsLoadBearingCapacity =
+      availableLoadBearingCapacity !== null &&
+      option.requiredLoadBearingCapacity > availableLoadBearingCapacity;
+    const missing =
+      areaScore === null ||
+      availableLoadBearingCapacity === null ||
+      members.some(
+        (member) =>
+          member.status === "Unverified" || member.status === "Unscored",
+      );
+    const certainty = Math.min(...members.map((member) => member.certainty));
+    combinations[option.id] = {
+      areaScore,
+      score,
+      status:
+        !option.allowed ||
+        exceedsLoadBearingCapacity ||
+        members.some((member) => member.status === "Excluded")
+          ? "Excluded"
+          : computeStatus(score, missing, rules.feasibilityThreshold),
+      certainty,
+      certaintyLevel: computeCertaintyLabel(certainty),
+      borderline:
+        (areaScore > 0 && areaScore < 1) ||
+        members.some((member) => member.borderline),
+    };
+  }
+  return combinations;
+}
+
+/**
  * Evaluates all supported functions for each collected roof surface. Each
  * result includes capacity (`score`), status, certainty, certainty label
  * (`certaintyLevel`), borderline flag, and the `requirements` array. Each
@@ -337,6 +408,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
  * (`score`), along with the source attribute, unit, and trapezoid.
  * Building-level `preferences` record their observations and scores, whose
  * mean is the `preferenceFactor`.
+ * The surface result also includes `combinations`, keyed by catalogue ID.
  * Writes a function-keyed capacity map to `+rooftop-function` on every parsed
  * copy of the surface and returns warnings both per surface and in aggregate.
  * @param {Iterable<object>} roofSurfaces Roof records from `collectRoofSurfaces`.
@@ -362,7 +434,12 @@ export function evaluateRoofFunctions(roofSurfaces, rules = defaultRoofRules) {
       copy.attributes["+rooftop-function"] = capacities;
     }
     warnings.push(...surfaceWarnings);
-    return { ...roof, functions, warnings: surfaceWarnings };
+    return {
+      ...roof,
+      functions,
+      combinations: evaluateCombinations(roof, functions, rules),
+      warnings: surfaceWarnings,
+    };
   });
   return { surfaces, warnings };
 }

@@ -5,7 +5,9 @@
  */
 import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
-function normalizeLoadBearingCapacity(value) {
+export function getBuildingLoadBearingCapacity(building, rules) {
+  const attribute = rules.criteria["load-bearing-capacity"]?.source.attribute;
+  const value = building?.attributes?.[attribute];
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
@@ -17,9 +19,9 @@ function compareLoadBearingCapacity(requiredCapacity, availableCapacity) {
 function missingLoadBearingCapacity(buildingId) {
   return {
     buildingId,
-    rule: "building-load",
-    missingInput: "building load-bearing limit",
-    reason: "missing-load-limit",
+    rule: "building-load-bearing-capacity",
+    missingInput: "building load-bearing capacity",
+    reason: "missing-load-bearing-capacity",
   };
 }
 
@@ -34,24 +36,25 @@ function missingLoadBearingCapacity(buildingId) {
  * `exceeds` when it is higher than the available capacity. Zero is a valid
  * available capacity. If the building attribute has no finite, non-negative
  * number, all checks are `incomplete` and the result includes a
- * `missing-load-limit` warning.
+ * `missing-load-bearing-capacity` warning.
  *
  * @param {{id: string, attributes?: Record<string, unknown>}} building Building
  * whose attributes supply the available capacity.
  * @param {typeof defaultRoofRules} [rules] Rules containing the
  * `Load-bearing capacity` criterion.
- * @returns {{limit: number | null, status: "incomplete" | "exceeds" | "within",
- * checks: Record<string, {demand: number, status: "incomplete" | "exceeds" | "within"}>,
+ * @returns {{availableCapacity: number | null, status: "incomplete" | "exceeds" | "within",
+ * checks: Record<string, {requiredCapacity: number, status: "incomplete" | "exceeds" | "within"}>,
  * exceedances: string[], warnings: object[]}} The building's available capacity
- * (`limit`), each function's required capacity (`checks[key].demand`) and
+ * (`availableCapacity`), each function's required capacity (`checks[key].requiredCapacity`) and
  * status, the overall status, and the functions whose requirements exceed the
  * available capacity.
  */
-export function checkBuildingLoad(building, rules = defaultRoofRules) {
-  const rule = rules.criteria["Load-bearing capacity"];
-  const availableCapacity = normalizeLoadBearingCapacity(
-    building.attributes?.[rule.source.attribute],
-  );
+export function checkBuildingLoadBearingCapacity(
+  building,
+  rules = defaultRoofRules,
+) {
+  const rule = rules.criteria["load-bearing-capacity"];
+  const availableCapacity = getBuildingLoadBearingCapacity(building, rules);
   const checks = {};
   const exceedances = [];
   for (const key of rule.appliesTo) {
@@ -60,11 +63,11 @@ export function checkBuildingLoad(building, rules = defaultRoofRules) {
       requiredCapacity,
       availableCapacity,
     );
-    checks[key] = { demand: requiredCapacity, status };
+    checks[key] = { requiredCapacity, status };
     if (status === "exceeds") exceedances.push(key);
   }
   return {
-    limit: availableCapacity,
+    availableCapacity,
     status:
       availableCapacity === null
         ? "incomplete"

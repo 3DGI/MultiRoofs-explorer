@@ -516,7 +516,7 @@
   border-radius: inherit;
 }
 
-.colormap-settings + .attribute-colormap-fields {
+.attribute-colormap-fields:not(:first-child) {
   border-block-start: 1px solid var(--app-border);
   border-start-start-radius: 0;
   border-start-end-radius: 0;

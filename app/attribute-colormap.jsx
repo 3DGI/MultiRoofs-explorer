@@ -446,6 +446,7 @@ function ContinuousLegend({
   range,
   layer,
   band,
+  showMissingValues,
   onBandChange,
   onRangeChange,
 }) {
@@ -508,7 +509,7 @@ function ContinuousLegend({
           </span>
         </div>
       </div>
-      {model.missingCount > 0 && (
+      {showMissingValues && model.missingCount > 0 && (
         <figcaption className="missing-values">
           <ColorSwatch color={missingAttributeColor} />
           {model.missingCount} missing
@@ -561,10 +562,10 @@ function CategoryColor({ category, onColorChange }) {
   );
 }
 
-function CategoryLegend({ model, onCategoryColorChange }) {
+function CategoryLegend({ model, showMissingValues, onCategoryColorChange }) {
   const maxCount = model.categories.reduce(
     (max, category) => Math.max(max, category.count),
-    model.missingCount,
+    showMissingValues ? model.missingCount : 0,
   );
   return (
     <figure className="category-legend" aria-label="Category colors">
@@ -584,7 +585,7 @@ function CategoryLegend({ model, onCategoryColorChange }) {
             <CategoryCount count={category.count} maxCount={maxCount} />
           </li>
         ))}
-        {model.missingCount > 0 && (
+        {showMissingValues && model.missingCount > 0 && (
           <li>
             <ColorSwatch color={missingAttributeColor} />
             <span className="category-label">Missing</span>
@@ -757,14 +758,14 @@ export function AttributeColormap({ dataset, layer }) {
   }, [dataset, field]);
   const kind = analysis?.kind;
   const scope = field?.scope;
-  const paletteKey = field?.rooftopFunction ? `${kind}/${field.value}` : kind;
+  const rooftopFunction = field?.rooftopFunction;
   const palette =
-    palettes[paletteKey] ??
-    field?.defaultPalette ??
+    (rooftopFunction ? field.defaultPalette : palettes[kind]) ??
     (kind === "categorical"
       ? DEFAULT_CATEGORICAL_COLOR_MAP_ID
       : DEFAULT_ATTRIBUTE_COLOR_MAP_ID);
-  const reversed = palette !== "random" && Boolean(reversals[paletteKey]);
+  const reversed =
+    !rooftopFunction && palette !== "random" && Boolean(reversals[kind]);
   const range = ranges[field?.value] ?? fullRange;
   const band = bands[field?.value] ?? null;
   const random = randomSettings[field?.value] ?? defaultRandomColors;
@@ -820,121 +821,119 @@ export function AttributeColormap({ dataset, layer }) {
 
   return (
     <section className="attribute-colormap" aria-label="Attribute coloring">
-      {model && (
-        <>
-          {model.kind === "continuous" ? (
-            <ContinuousLegend
-              key={field.value}
-              model={model}
-              colors={colors}
-              layer={layer}
-              range={range}
-              band={band}
-              onBandChange={(value) =>
-                setBands((current) => ({ ...current, [field.value]: value }))
+      {model &&
+        (model.kind === "continuous" ? (
+          <ContinuousLegend
+            key={field.value}
+            model={model}
+            colors={colors}
+            layer={layer}
+            range={range}
+            band={band}
+            showMissingValues={!rooftopFunction}
+            onBandChange={(value) =>
+              setBands((current) => ({ ...current, [field.value]: value }))
+            }
+            onRangeChange={(value) =>
+              setRanges((current) => ({ ...current, [field.value]: value }))
+            }
+          />
+        ) : (
+          <CategoryLegend
+            model={model}
+            showMissingValues={!rooftopFunction}
+            onCategoryColorChange={editable ? changeCategoryColor : undefined}
+          />
+        ))}
+      {model && !rooftopFunction && (
+        <div className="colormap-settings">
+          <p className="colormap-label" aria-hidden="true">
+            Colormap
+          </p>
+          <Toolbar className="colormap-actions" aria-label="Colormap controls">
+            <Select
+              value={palette}
+              onValueChange={(value) =>
+                value &&
+                setPalettes((current) => ({
+                  ...current,
+                  [kind]: value,
+                }))
               }
-              onRangeChange={(value) =>
-                setRanges((current) => ({ ...current, [field.value]: value }))
-              }
-            />
-          ) : (
-            <CategoryLegend
-              model={model}
-              onCategoryColorChange={editable ? changeCategoryColor : undefined}
-            />
-          )}
-          <div className="colormap-settings">
-            <p className="colormap-label" aria-hidden="true">
-              Colormap
-            </p>
-            <Toolbar
-              className="colormap-actions"
-              aria-label="Colormap controls"
             >
-              <Select
-                value={palette}
-                onValueChange={(value) =>
-                  value &&
-                  setPalettes((current) => ({
+              <ToolbarButton
+                render={<SelectTrigger />}
+                className="palette-trigger"
+                aria-label="Color palette"
+                title={`Color palette (${formatColorMapName(palette)})`}
+              >
+                <span
+                  className="palette-sample"
+                  style={{ background: palettePreview(model, colors) }}
+                  aria-hidden="true"
+                />
+                <span className="palette-name">
+                  {formatColorMapName(palette)}
+                </span>
+                <ChevronDown className="palette-chevron" aria-hidden="true" />
+              </ToolbarButton>
+              <SelectContent
+                className="colormap-menu"
+                side="top"
+                align="start"
+                sideOffset={6}
+              >
+                {palettesForField.map((group) => (
+                  <SelectGroup key={group.label}>
+                    <SelectGroupLabel>{group.label}</SelectGroupLabel>
+                    {group.options.map((id) => (
+                      <SelectItem key={id} value={id}>
+                        <span
+                          className="palette-sample"
+                          style={{
+                            background:
+                              getColorMapPreviewBackground(id) ?? undefined,
+                          }}
+                        />
+                        {formatColorMapName(id)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+            {editable ? (
+              <ToolbarButton
+                className="palette-action"
+                title="Randomize category colors"
+                aria-label="Randomize category colors"
+                onClick={() =>
+                  setRandomSettings((current) => ({
                     ...current,
-                    [paletteKey]: value,
+                    [field.value]: { seed: random.seed + 1, overrides: {} },
                   }))
                 }
               >
-                <ToolbarButton
-                  render={<SelectTrigger />}
-                  className="palette-trigger"
-                  aria-label="Color palette"
-                  title={`Color palette (${formatColorMapName(palette)})`}
-                >
-                  <span
-                    className="palette-sample"
-                    style={{ background: palettePreview(model, colors) }}
-                    aria-hidden="true"
-                  />
-                  <span className="palette-name">
-                    {formatColorMapName(palette)}
-                  </span>
-                  <ChevronDown className="palette-chevron" aria-hidden="true" />
-                </ToolbarButton>
-                <SelectContent
-                  className="colormap-menu"
-                  side="top"
-                  align="start"
-                  sideOffset={6}
-                >
-                  {palettesForField.map((group) => (
-                    <SelectGroup key={group.label}>
-                      <SelectGroupLabel>{group.label}</SelectGroupLabel>
-                      {group.options.map((id) => (
-                        <SelectItem key={id} value={id}>
-                          <span
-                            className="palette-sample"
-                            style={{
-                              background:
-                                getColorMapPreviewBackground(id) ?? undefined,
-                            }}
-                          />
-                          {formatColorMapName(id)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  ))}
-                </SelectContent>
-              </Select>
-              {editable ? (
-                <ToolbarButton
-                  className="palette-action"
-                  title="Randomize category colors"
-                  aria-label="Randomize category colors"
-                  onClick={() =>
-                    setRandomSettings((current) => ({
-                      ...current,
-                      [field.value]: { seed: random.seed + 1, overrides: {} },
-                    }))
-                  }
-                >
-                  <Shuffle aria-hidden="true" />
-                </ToolbarButton>
-              ) : (
-                <Toggle
-                  className="palette-action"
-                  aria-label="Reverse colormap"
-                  title="Reverse colormap"
-                  pressed={reversed}
-                  onPressedChange={(pressed) =>
-                    setReversals((current) => ({
-                      ...current,
-                      [paletteKey]: pressed,
-                    }))
-                  }
-                >
-                  <ArrowLeftRight aria-hidden="true" />
-                </Toggle>
-              )}
-            </Toolbar>
-          </div>
-        </>
+                <Shuffle aria-hidden="true" />
+              </ToolbarButton>
+            ) : (
+              <Toggle
+                className="palette-action"
+                aria-label="Reverse colormap"
+                title="Reverse colormap"
+                pressed={reversed}
+                onPressedChange={(pressed) =>
+                  setReversals((current) => ({
+                    ...current,
+                    [kind]: pressed,
+                  }))
+                }
+              >
+                <ArrowLeftRight aria-hidden="true" />
+              </Toggle>
+            )}
+          </Toolbar>
+        </div>
       )}
       <div className="attribute-colormap-fields">
         <Button

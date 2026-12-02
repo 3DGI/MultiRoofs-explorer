@@ -1140,10 +1140,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
-test("uses the configured palette for each rooftop function", async ({
-  page,
-}) => {
-  await registerAgentTools(page);
+test("uses fixed palettes for rooftop functions", async ({ page }) => {
   await page.goto("/");
   const source = JSON.parse(cityJson([4.47, 51.917, 0]));
   const { building } = source.CityObjects;
@@ -1156,36 +1153,31 @@ test("uses the configured palette for each rooftop function", async ({
 
   const field = page.getByRole("button", { name: "Color by attribute" });
   const tree = page.getByRole("tree", { name: "Coloring options" });
-  const palette = page.getByRole("combobox", { name: "Color palette" });
-  const preview = palette.locator(".palette-sample");
+  const ramp = page
+    .getByRole("figure", { name: "Value distribution" })
+    .locator(".color-ramp");
+  const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
   async function selectFunction(name) {
     await field.press("Enter");
     await tree.getByRole("treeitem", { name, exact: true }).click();
   }
 
   const functions = [
-    ["Nature · extensive", "Greens", "rgb(130, 199, 53)"],
-    ["Nature · semi-intensive", "Greens", "rgb(34, 148, 71)"],
-    ["Nature · intensive", "Greens", "rgb(0, 86, 51)"],
-    ["Energy", "YlOrBr", "rgb(254, 196, 79)"],
-    ["Social", "Reds", "rgb(206, 24, 82)"],
-    ["Mobility", "Oranges", "rgb(244, 124, 19)"],
-    ["Densification", "Purples", "rgb(139, 48, 232)"],
-    ["Utilities", "Greys", "rgb(133, 137, 143)"],
-    ["Water", "Blues", "rgb(0, 123, 215)"],
+    ["Nature · extensive", "rgb(247, 252, 245)", "rgb(130, 199, 53)"],
+    ["Nature · semi-intensive", "rgb(247, 252, 245)", "rgb(34, 148, 71)"],
+    ["Nature · intensive", "rgb(247, 252, 245)", "rgb(0, 86, 51)"],
+    ["Energy", "rgb(255, 255, 229)", "rgb(254, 196, 79)"],
+    ["Social", "rgb(255, 245, 240)", "rgb(206, 24, 82)"],
+    ["Mobility", "rgb(255, 245, 235)", "rgb(244, 124, 19)"],
+    ["Densification", "rgb(252, 251, 253)", "rgb(139, 48, 232)"],
+    ["Utilities", "rgb(255, 255, 255)", "rgb(133, 137, 143)"],
+    ["Water", "rgb(247, 251, 255)", "rgb(0, 123, 215)"],
   ];
-  const backgrounds = new Set();
-  for (const [name, expected] of functions) {
+  for (const [name, rampColor] of functions) {
     await selectFunction(name);
-    await expect(palette).toHaveText(expected);
-    await expect(preview).toHaveCSS("background-image", /linear-gradient/);
-    backgrounds.add(
-      await preview.evaluate(
-        (element) => getComputedStyle(element).backgroundImage,
-      ),
-    );
+    await expect(ramp).toHaveCSS("background-color", rampColor);
+    await expect(toolbar).toHaveCount(0);
   }
-  expect(backgrounds.size).toBe(7);
 
   await field.press("Enter");
   await expect(tree.locator(".legend-swatch")).toHaveCount(9);
@@ -1204,21 +1196,6 @@ test("uses the configured palette for each rooftop function", async ({
       .locator(".legend-swatch"),
   ).toHaveCSS("background-color", "rgb(254, 196, 79)");
   await search.press("Escape");
-
-  const result = await page.evaluate(() =>
-    window.appTools.get("act")({
-      steps: [{ ref: "Color palette", action: "setValue", args: ["YlOrBr"] }],
-    }),
-  );
-  expect(
-    result.structuredContent?.ok ?? result.ok,
-    JSON.stringify(result),
-  ).toBe(true);
-  await expect(palette).toHaveText("YlOrBr");
-  await selectFunction("Utilities");
-  await expect(palette).toHaveText("Greys");
-  await selectFunction("Water");
-  await expect(palette).toHaveText("YlOrBr");
 });
 
 test("colors object and semantic surface fields and resets on replacement", async ({
@@ -1305,6 +1282,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await tree.getByRole("treeitem", { name: "Utilities" }).click();
   await expect(field).toHaveText("Utilities");
   await expect(legend.getByTitle("0.6–0.6 (1)")).toBeAttached();
+  await expect(legend.locator(".missing-values")).toHaveCount(0);
   await expect
     .poll(async () => (await renderedRoof()).equals(defaultRoof))
     .toBe(false);

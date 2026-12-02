@@ -28,7 +28,7 @@ import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
 import { RoofAssessment } from "./roof-assessment";
 import { evaluateRoofDataset } from "./roof-function-engine";
-import defaultRoofRules from "./roof-function-engine/rules.json";
+import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const roofStatusId = "roof-surface-status";
 

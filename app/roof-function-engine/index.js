@@ -49,11 +49,6 @@ function collectOwnerSurfaces(owner, building) {
     owner,
     building,
     surfaceIndex: roof.surface.surfaceIndex,
-    evidence: {
-      gradient: roof.surface.attributes["roof-gradient"] ?? null,
-      azimuth: roof.surface.attributes["roof-azimuth"] ?? null,
-      elevation: roof.surface.attributes["+roof-elevation"] ?? null,
-    },
   }));
 }
 
@@ -88,10 +83,7 @@ export function roofObjectsById(dataset) {
   return objectsById;
 }
 
-export function evaluateRoofDataset(
-  dataset,
-  { rules, loadLimitsByBuilding } = {},
-) {
+export function evaluateRoofDataset(dataset, { rules } = {}) {
   const objectsById = roofObjectsById(dataset);
   const roofs = [];
   const parentsByOwner = new Map();
@@ -146,7 +138,7 @@ export function evaluateRoofDataset(
       load: checkBuildingLoad(
         building.id,
         buildingSurfaces,
-        loadLimitsByBuilding?.get(building.id),
+        building.attributes?.["+building-load-bearing-capacity"],
       ),
     }),
   );

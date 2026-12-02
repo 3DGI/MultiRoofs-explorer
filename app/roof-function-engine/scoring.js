@@ -1,11 +1,10 @@
-import { roofFunctionKeys, validateRules } from "./rules.js";
-import defaultRules from "./rules.json" with { type: "json" };
+import { defaultRoofRules, roofFunctionKeys, validateRules } from "./rules.js";
 
-const gradientAttribute = "roof-gradient";
+const gradientAttribute = "mr_roof-gradient";
 const nonnegativeAttributes = new Set([
   gradientAttribute,
-  "mr_roof_area",
-  "+roof-sun-hours",
+  "mr_roof-surface-area",
+  "mr_roof-sun-hours",
 ]);
 const unboundedUppers = { "m²": 999999, h: 99, "kWh/m²": 9999 };
 
@@ -111,7 +110,7 @@ function scoreFunction(definition, attributes, roofType, threshold, warn) {
   };
 }
 
-export function evaluateRoofFunctions(roofSurfaces, config = defaultRules) {
+export function evaluateRoofFunctions(roofSurfaces, config = defaultRoofRules) {
   validateRules(config);
   const warnings = [];
   const surfaces = Array.from(roofSurfaces, (roof) => {

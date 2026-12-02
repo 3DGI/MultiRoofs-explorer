@@ -21,7 +21,7 @@
       "unit": "m²",
       "source": {
         "scope": "RoofSurface",
-        "proposedAttribute": "roof-surface-area"
+        "attribute": "mr_roof-surface-area"
       },
       "appliesTo": [
         "nature-extensive",
@@ -49,16 +49,7 @@
       "unit": "m",
       "source": {
         "scope": "RoofSurface",
-        "operation": "subtract",
-        "minuend": {
-          "scope": "RoofSurface",
-          "attribute": "roof-elevation",
-          "representsPercentile": 70
-        },
-        "subtrahend": {
-          "scope": "Building",
-          "attribute": "ground-elevation"
-        }
+        "attribute": "mr_roof-height"
       },
       "appliesTo": [
         "nature-extensive",
@@ -84,7 +75,7 @@
       "unit": "–",
       "source": {
         "scope": "RoofSurface",
-        "attribute": "roof-compactness"
+        "attribute": "mr_roof-compactness"
       },
       "appliesTo": [
         "nature-extensive",
@@ -113,7 +104,7 @@
       "unit": "degrees",
       "source": {
         "scope": "RoofSurface",
-        "attribute": "roof-gradient"
+        "attribute": "mr_roof-gradient"
       },
       "appliesTo": [
         "nature-extensive",
@@ -142,7 +133,7 @@
       "unit": "hours",
       "source": {
         "scope": "RoofSurface",
-        "attribute": "roof-sun-hours"
+        "attribute": "mr_roof-sun-hours"
       },
       "appliesTo": ["energy", "mobility", "densification"],
       "trapezoids": {
@@ -161,7 +152,7 @@
       "unit": "kWh/m²",
       "source": {
         "scope": "RoofSurface",
-        "attribute": "roof-irradiance"
+        "attribute": "mr_roof-irradiance"
       },
       "appliesTo": ["energy"],
       "trapezoids": {
@@ -180,8 +171,7 @@
       "unit": "score 0+",
       "source": {
         "scope": "Building",
-        "inputs": ["building-year-construction", "building-type"],
-        "derivation": null
+        "attribute": "+building-load-bearing-capacity"
       },
       "appliesTo": [
         "nature-extensive",

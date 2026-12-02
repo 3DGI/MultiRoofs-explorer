@@ -1,5 +1,4 @@
-import { roofFunctionKeys } from "./rules.js";
-import rules from "./rules.json" with { type: "json" };
+import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
 export function normalizeLoadLimit(limit) {
   return Number.isFinite(limit) && limit >= 0 ? limit : null;
@@ -26,7 +25,8 @@ export function checkBuildingLoad(buildingId, surfaces, suppliedLimit) {
     ({ owner, geometryIndex, surfaceIndex, functions }) =>
       Object.fromEntries(
         roofFunctionKeys.map((functionKey) => {
-          const { loadPoints: demand } = rules.functionMetadata[functionKey];
+          const { loadPoints: demand } =
+            defaultRoofRules.functionMetadata[functionKey];
           const status = compareLoad(demand, limit);
           const { score, status: suitabilityStatus } = functions[functionKey];
           const check = { demand, status, score, suitabilityStatus };

@@ -30,8 +30,11 @@ import {
   roofSurfaceKey,
   summarizeBuildingRoof,
 } from "./roof-function-engine";
-import { isTrapezoid, roofFunctionKeys } from "./roof-function-engine/rules";
-import rules from "./roof-function-engine/rules.json";
+import {
+  isTrapezoid,
+  roofFunctionKeys,
+  defaultRoofRules as rules,
+} from "./roof-function-engine/rules";
 
 const { functionMetadata } = rules;
 const functionLabel = (key) => functionMetadata[key].label;

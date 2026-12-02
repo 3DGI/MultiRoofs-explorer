@@ -10,6 +10,7 @@ import {
   ColorPickerSlider,
   ColorPickerSliderThumb,
 } from "@ui-sdk/react/color-picker";
+import { Input } from "@ui-sdk/react/input";
 import {
   Popover,
   PopoverClose,
@@ -20,14 +21,10 @@ import {
 import {
   Select,
   SelectContent,
-  SelectEmpty,
   SelectGroup,
   SelectGroupLabel,
-  SelectInput,
   SelectItem,
-  SelectList,
   SelectTrigger,
-  SelectValue,
 } from "@ui-sdk/react/select";
 import {
   Slider,
@@ -38,6 +35,14 @@ import {
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import {
+  createTreeController,
+  Tree,
+  TreeGroup,
+  TreeItem,
+  TreeItemIndicator,
+  TreeItemLabel,
+} from "@ui-sdk/react/tree";
+import {
   ArrowLeftRight,
   Box,
   ChevronDown,
@@ -45,6 +50,7 @@ import {
   ChevronUp,
   Layers,
   Shuffle,
+  Warehouse,
   X,
 } from "lucide-react";
 import {
@@ -72,6 +78,7 @@ import {
   getContinuousAttributeColorMapColors,
 } from "vimoc/colors";
 import { defaultModelColors, missingAttributeColor } from "./model-colors";
+import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const formatBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 5,
@@ -90,9 +97,17 @@ function formatValue(value) {
 }
 
 const displayMode = { kind: "best" };
+const rooftopFunctionAttribute = "+rooftop-function";
+const rooftopFunctionGroup = "rooftop-function";
 const scopeLabels = {
+  [rooftopFunctionGroup]: "Rooftop functions",
   object: "Object attributes",
   surface: "Surface attributes",
+};
+const groupIcons = {
+  [rooftopFunctionGroup]: Warehouse,
+  object: Box,
+  surface: Layers,
 };
 
 const rangeSteps = 1000;
@@ -115,22 +130,78 @@ function isCompactMenuOnServer() {
   return false;
 }
 
+function rooftopFunctionEntries(dataset) {
+  return collectSurfaceAttributeValues(
+    dataset,
+    rooftopFunctionAttribute,
+    displayMode,
+  );
+}
+
+function isFunctionMap(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 function fieldGroups(dataset) {
   const keys = collectAttributeFields(dataset, displayMode);
-  return Object.entries(keys)
-    .filter(([, names]) => names.length)
-    .map(([scope, names]) => ({
-      type: "group",
-      label: scopeLabels[scope],
-      items: names.map((key) => ({
-        key,
-        scope,
-        value: `${scope}/${key}`,
-        label: keys[scope === "object" ? "surface" : "object"].includes(key)
-          ? `${key} (${scope})`
-          : key,
-      })),
+  const functionKeys = new Set();
+  if (keys.surface.includes(rooftopFunctionAttribute)) {
+    for (const [, scores] of rooftopFunctionEntries(dataset)) {
+      if (!isFunctionMap(scores)) continue;
+      for (const key of Object.keys(scores)) functionKeys.add(key);
+    }
+  }
+  const { functionMetadata } = defaultRoofRules;
+  const functionFields = Array.from(functionKeys, (key) => ({
+    key,
+    scope: "surface",
+    value: `${rooftopFunctionGroup}/${key}`,
+    label: Object.hasOwn(functionMetadata, key)
+      ? functionMetadata[key].label
+      : key,
+    rooftopFunction: true,
+  }));
+  if (functionFields.length) {
+    keys.surface = keys.surface.filter(
+      (key) => key !== rooftopFunctionAttribute,
+    );
+  }
+  const fieldsByScope = Object.entries(keys).map(([scope, names]) => [
+    scope,
+    names.map((key) => ({
+      key,
+      scope,
+      value: `${scope}/${key}`,
+      label: keys[scope === "object" ? "surface" : "object"].includes(key)
+        ? `${key} (${scope})`
+        : key,
+    })),
+  ]);
+  return [[rooftopFunctionGroup, functionFields], ...fieldsByScope]
+    .filter(([, fields]) => fields.length)
+    .map(([value, children]) => ({
+      value,
+      label: scopeLabels[value],
+      children,
     }));
+}
+
+function* fieldEntries(dataset, field) {
+  const { scope, key, rooftopFunction } = field;
+  if (rooftopFunction) {
+    for (const [surfaceKey, scores] of rooftopFunctionEntries(dataset)) {
+      yield [
+        surfaceKey,
+        isFunctionMap(scores) && Object.hasOwn(scores, key)
+          ? scores[key]
+          : null,
+      ];
+    }
+  } else if (scope === "surface") {
+    yield* collectSurfaceAttributeValues(dataset, key, displayMode);
+  } else {
+    yield* collectAttributeValues(dataset, key, true, displayMode);
+  }
 }
 
 function reverseCategoryColors(model) {
@@ -529,16 +600,142 @@ function CategoryCount({ count, maxCount }) {
   );
 }
 
-export function AttributeColormap({ dataset, layer }) {
-  const groups = useMemo(() => fieldGroups(dataset), [dataset]);
-  const [field, setField] = useState(null);
-  const fieldTrigger = useRef(null);
+function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
   const compactMenu = useSyncExternalStore(
     subscribeToCompactMenu,
     isCompactMenu,
     isCompactMenuOnServer,
   );
   const FieldChevron = compactMenu ? ChevronUp : ChevronRight;
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState([rooftopFunctionGroup]);
+  const [query, setQuery] = useState("");
+  const searchInput = useRef(null);
+  const [tree] = useState(createTreeController);
+  const fields = useMemo(
+    () => groups.flatMap((group) => group.children),
+    [groups],
+  );
+  const searchTerm = query.trim().toLowerCase();
+  const results = searchTerm
+    ? fields.filter(
+        ({ key, label }) =>
+          label.toLowerCase().includes(searchTerm) ||
+          key.toLowerCase().includes(searchTerm),
+      )
+    : null;
+
+  function changeOpen(nextOpen) {
+    setOpen(nextOpen);
+    if (!nextOpen) setQuery("");
+  }
+
+  function chooseField(value) {
+    const nextField = fields.find((item) => item.value === value);
+    if (!nextField) return;
+    onFieldChange(nextField);
+    changeOpen(false);
+  }
+
+  function searchKeyDown(event) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Enter" && results?.length) {
+      event.preventDefault();
+      chooseField(results[0].value);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      tree.focus(
+        (event.key === "ArrowDown" ? results?.[0] : results?.at(-1))?.value,
+      );
+    }
+  }
+
+  return (
+    <Popover open={open} onOpenChange={changeOpen}>
+      <PopoverTrigger
+        ref={trigger}
+        aria-label="Color by attribute"
+        className="field-selector"
+      >
+        <span
+          className="field-selection"
+          data-placeholder={field ? undefined : ""}
+        >
+          {field?.label ?? "Choose a rooftop function"}
+        </span>
+        <FieldChevron aria-hidden="true" />
+      </PopoverTrigger>
+      <PopoverContent
+        className="attribute-menu"
+        side={compactMenu ? "top" : "right"}
+        align={compactMenu ? "start" : "end"}
+        sideOffset={8}
+        initialFocus={() => searchInput.current}
+      >
+        {results?.length === 0 ? (
+          <output className="attribute-search-empty">
+            No matching attributes.
+          </output>
+        ) : (
+          <Tree
+            aria-label="Coloring options"
+            controller={tree}
+            items={results ?? groups}
+            mode="single"
+            activation="manual"
+            value={field?.value ?? null}
+            onValueChange={chooseField}
+            onAction={(value) => {
+              if (value === field?.value) changeOpen(false);
+            }}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            expandOnPress
+          >
+            {results
+              ? results.map((item) => (
+                  <TreeItem key={item.value} value={item.value}>
+                    <TreeItemLabel>{item.label}</TreeItemLabel>
+                  </TreeItem>
+                ))
+              : groups.map((group) => {
+                  const Icon = groupIcons[group.value];
+                  return (
+                    <TreeItem key={group.value} value={group.value}>
+                      <TreeItemLabel>
+                        <Icon aria-hidden="true" />
+                        {group.label}
+                        <TreeItemIndicator />
+                      </TreeItemLabel>
+                      <TreeGroup>
+                        {group.children.map((item) => (
+                          <TreeItem key={item.value} value={item.value}>
+                            <TreeItemLabel>{item.label}</TreeItemLabel>
+                          </TreeItem>
+                        ))}
+                      </TreeGroup>
+                    </TreeItem>
+                  );
+                })}
+          </Tree>
+        )}
+        <Input
+          ref={searchInput}
+          aria-label="Search attributes"
+          placeholder="Search attributes…"
+          value={query}
+          onValueChange={setQuery}
+          onKeyDown={searchKeyDown}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+export function AttributeColormap({ dataset, layer }) {
+  const groups = useMemo(() => fieldGroups(dataset), [dataset]);
+  const [field, setField] = useState(null);
+  const fieldTrigger = useRef(null);
   const [palettes, setPalettes] = useState({
     categorical: DEFAULT_CATEGORICAL_COLOR_MAP_ID,
     continuous: DEFAULT_ATTRIBUTE_COLOR_MAP_ID,
@@ -549,11 +746,7 @@ export function AttributeColormap({ dataset, layer }) {
   const [randomSettings, setRandomSettings] = useState({});
   const analysis = useMemo(() => {
     if (!field) return null;
-    const entries =
-      field.scope === "surface"
-        ? collectSurfaceAttributeValues(dataset, field.key, displayMode)
-        : collectAttributeValues(dataset, field.key, true, displayMode);
-    return analyzeAttributeValues(field.key, entries);
+    return analyzeAttributeValues(field.key, fieldEntries(dataset, field));
   }, [dataset, field]);
   const kind = analysis?.kind;
   const scope = field?.scope;
@@ -737,64 +930,12 @@ export function AttributeColormap({ dataset, layer }) {
         >
           <X aria-hidden="true" />
         </Button>
-        <Select
-          items={groups}
-          filter="contains"
-          value={field?.value ?? null}
-          onValueChange={(value) =>
-            setField(
-              groups
-                .flatMap((group) => group.items)
-                .find((item) => item.value === value) ?? null,
-            )
-          }
-        >
-          <SelectTrigger
-            ref={fieldTrigger}
-            aria-label="Color by attribute"
-            className="field-selector"
-          >
-            <SelectValue placeholder="Choose an attribute" />
-            <FieldChevron aria-hidden="true" />
-          </SelectTrigger>
-          <SelectContent
-            className="attribute-menu"
-            side={compactMenu ? "top" : "right"}
-            align={compactMenu ? "start" : "end"}
-            sideOffset={8}
-          >
-            <SelectList>
-              {({ items }) =>
-                items.map((group) => {
-                  const Icon =
-                    group.label === scopeLabels.object ? Box : Layers;
-                  return (
-                    <SelectGroup key={group.label}>
-                      <SelectGroupLabel>
-                        <Icon aria-hidden="true" />
-                        {group.label}
-                      </SelectGroupLabel>
-                      {group.items.map((item) => (
-                        <SelectItem
-                          key={item.value}
-                          value={item.value}
-                          label={item.label}
-                        >
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  );
-                })
-              }
-            </SelectList>
-            <SelectEmpty>No matching attributes.</SelectEmpty>
-            <SelectInput
-              aria-label="Search attributes"
-              placeholder="Search attributes…"
-            />
-          </SelectContent>
-        </Select>
+        <AttributeFieldPicker
+          groups={groups}
+          field={field}
+          onFieldChange={setField}
+          trigger={fieldTrigger}
+        />
       </div>
     </section>
   );

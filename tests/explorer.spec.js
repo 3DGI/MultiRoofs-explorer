@@ -1014,6 +1014,11 @@ test("explains single-capacity assessments after import", async ({ page }) => {
 
   const trigger = page.getByRole("button", { name: "Roof assessment" });
   const dialog = page.getByRole("dialog", { name: "Roof assessment" });
+  await act("Color by attribute", "press");
+  await act("Coloring options", "setValue", ["Utilities"]);
+  const capacityLegend = page.locator(".continuous-legend");
+  await expect(capacityLegend.getByTitle("1–1 (1)")).toBeAttached();
+  await trigger.focus();
   await act("Roof assessment", "press");
   await expect(dialog).toBeVisible();
   await expect(
@@ -1118,6 +1123,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(utilities).toContainText("Weak · 20%");
   await expect(utilities).toContainText("Cutoffs 0–64");
   await expect(utilitiesSummary).toContainText("1 Weak · 1 Unscored");
+  await expect(capacityLegend.getByTitle("0.2–0.2 (1)")).toBeAttached();
 
   await act("Roof slope Upper bound", "setValue", [1]);
   await act("Apply parameters", "press");
@@ -1128,6 +1134,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
 
   await act("Restore defaults", "press");
   await expect(utilities).toContainText("Feasible · 100%");
+  await expect(capacityLegend.getByTitle("1–1 (1)")).toBeAttached();
   await act("Roof assessment", "press", ["Close"]);
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -1150,7 +1157,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     surfaces: [
       { type: "GroundSurface" },
       { type: "WallSurface", pitch: 0 },
-      { type: "RoofSurface", pitch: 30 },
+      { type: "RoofSurface", pitch: 30, "mr_roof-gradient": 62 },
       { type: "WallSurface", pitch: 10, wallHeight: 35 },
     ],
     values: [[0, 1, 1, null, 3, 2]],
@@ -1165,10 +1172,10 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     .getByRole("listitem", { name: oneRoofStatus })
     .getByRole("button", { name: "Dismiss notification" })
     .click();
-  const field = page.getByRole("combobox", { name: "Color by attribute" });
+  const field = page.getByRole("button", { name: "Color by attribute" });
   const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
   const palette = toolbar.getByRole("combobox", { name: "Color palette" });
-  await expect(field).toHaveText("Choose an attribute");
+  await expect(field).toHaveText("Choose a rooftop function");
   await expect(toolbar).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Map attribution" }),
@@ -1184,23 +1191,55 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const defaultRoof = await renderedRoof();
   await field.press("Enter");
   const attributeMenu = page.locator(".attribute-menu");
-  const search = page.getByRole("combobox", { name: "Search attributes" });
+  const search = page.getByRole("textbox", { name: "Search attributes" });
+  const tree = attributeMenu.getByRole("tree", { name: "Coloring options" });
+  const objectAttributes = tree.getByRole("treeitem", {
+    name: "Object attributes",
+  });
+  const surfaceAttributes = tree.getByRole("treeitem", {
+    name: "Surface attributes",
+  });
+  const functions = tree.getByRole("treeitem", { name: "Rooftop functions" });
+  const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(attributeMenu).toHaveAttribute("data-side", "right");
   await expect(search).toBeFocused();
-  await expect(attributeMenu.getByText("Object attributes")).toBeAttached();
-  await expect(attributeMenu.getByText("Surface attributes")).toBeAttached();
+  await expect(objectAttributes).toHaveAttribute("aria-expanded", "false");
+  await expect(surfaceAttributes).toHaveAttribute("aria-expanded", "false");
+  await expect(functions).toHaveAttribute("aria-expanded", "true");
+  await expect(functions.getByRole("treeitem")).toHaveCount(9);
   await expect(
-    attributeMenu.getByRole("option", { name: "Original colors" }),
+    tree.getByRole("treeitem", { name: "pitch (surface)" }),
+  ).toBeHidden();
+  await expect(
+    tree.getByRole("treeitem", { name: "Original colors" }),
   ).toHaveCount(0);
   const popup = await attributeMenu.boundingBox();
   const trigger = await field.boundingBox();
   expect(popup.x).toBeGreaterThan(trigger.x + trigger.width);
-  expect(popup.height).toBeGreaterThan(page.viewportSize().height * 0.8);
   const searchBox = await search.boundingBox();
   expect(searchBox.y).toBeGreaterThan(popup.y + popup.height / 2);
+  await expect(
+    tree.getByRole("treeitem", { name: "Energy", exact: true }),
+  ).toBeVisible();
+  await tree.getByRole("treeitem", { name: "Utilities" }).click();
+  await expect(field).toHaveText("Utilities");
+  await expect(legend.getByTitle("0.6–0.6 (1)")).toBeAttached();
+  await expect
+    .poll(async () => (await renderedRoof()).equals(defaultRoof))
+    .toBe(false);
+
+  await field.press("Enter");
+  await objectAttributes.press("ArrowRight");
+  await expect(objectAttributes).toHaveAttribute("aria-expanded", "true");
+  await expect
+    .poll(async () => (await attributeMenu.boundingBox()).height)
+    .toBeGreaterThan(page.viewportSize().height * 0.8);
+  await objectAttributes.press("ArrowLeft");
+  await expect(objectAttributes).toHaveAttribute("aria-expanded", "false");
+  await search.focus();
   await page.keyboard.type("FIELD 19");
   await expect(search).toHaveValue("FIELD 19");
-  await expect(attributeMenu.getByRole("option")).toHaveText(["test field 19"]);
+  await expect(tree.getByRole("treeitem")).toHaveText(["test field 19"]);
   await expect(attributeMenu.getByText("Surface attributes")).toBeHidden();
   await page.keyboard.type("zz");
   await expect(
@@ -1212,13 +1251,10 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
   await page.keyboard.type("pitch (surface)");
-  await expect(attributeMenu.getByRole("option")).toHaveText([
-    "pitch (surface)",
-  ]);
+  await expect(tree.getByRole("treeitem")).toHaveText(["pitch (surface)"]);
   await page.keyboard.press("Enter");
   await expect(field).toBeFocused();
   await expect(field).toHaveText("pitch (surface)");
-  const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(legend).toContainText("1 missing");
   const missingSwatch = legend.locator(".missing-values .legend-swatch");
   await expect(missingSwatch).toHaveCSS(
@@ -1395,7 +1431,8 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(palette).toHaveText("YlGn");
 
   await field.click();
-  await page.getByRole("option", { name: "type", exact: true }).click();
+  await surfaceAttributes.click();
+  await tree.getByRole("treeitem", { name: "type", exact: true }).click();
   const categories = page.getByRole("figure", { name: "Category colors" });
   const wall = categories
     .getByRole("listitem")
@@ -1455,7 +1492,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   );
 
   await field.click();
-  await page.getByRole("option", { name: "pitch (surface)" }).click();
+  await tree.getByRole("treeitem", { name: "pitch (surface)" }).click();
   await expect(legend.getByTitle("Mapped minimum")).toHaveText("0.03");
   await expect(bandLabels).toHaveText("15 – 22.5");
   await legend.getByRole("button", { name: "Clear color band" }).press("Enter");
@@ -1478,18 +1515,19 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(toolbar).toBeHidden();
   await expect(legend).toBeHidden();
   await expect(field).toBeFocused();
-  await expect(field).toHaveText("Choose an attribute");
+  await expect(field).toHaveText("Choose a rooftop function");
   await expect
     .poll(async () => (await renderedRoof()).equals(defaultRoof))
     .toBe(true);
   await field.press("Enter");
-  await page.getByRole("option", { name: "wallHeight", exact: true }).click();
+  await tree.getByRole("treeitem", { name: "wallHeight", exact: true }).click();
   await expect(legend).toContainText("missing");
   await expect
     .poll(async () => (await renderedRoof()).equals(defaultRoof))
     .toBe(false);
   await field.press("Enter");
-  await page.getByRole("option", { name: "pitch (object)" }).click();
+  await objectAttributes.click();
+  await tree.getByRole("treeitem", { name: "pitch (object)" }).click();
   await expect(maxLabel).toHaveText("1234.5");
   await expect(
     legend.getByTitle("1234.5–1234.5 (1)", { exact: true }),
@@ -1501,7 +1539,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(attributeMenu).toHaveAttribute("data-side", "top");
   await expect(search).toBeFocused();
   await expect(
-    attributeMenu.getByRole("option", { name: "pitch (surface)" }),
+    tree.getByRole("treeitem", { name: "pitch (surface)" }),
   ).toBeAttached();
   const compactPopup = await attributeMenu.boundingBox();
   expect(compactPopup.width).toBeGreaterThan(240);
@@ -1510,7 +1548,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await paletteMenu.getByRole("option", { name: "Blues", exact: true }).click();
   await expect(palette).toHaveText("Blues");
   await dropModel(map, "replacement.city.json", JSON.stringify(source));
-  await expect(field).toHaveText("Choose an attribute");
+  await expect(field).toHaveText("Choose a rooftop function");
   await expect(toolbar).toBeHidden();
   await dropModel(
     map,

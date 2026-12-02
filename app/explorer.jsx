@@ -220,10 +220,11 @@ export default function Explorer() {
   }
 
   function applyRoofRules(roofRules) {
-    const roofAssessment = evaluateRoofDataset(model.dataset, {
+    const dataset = { ...model.dataset };
+    const roofAssessment = evaluateRoofDataset(dataset, {
       rules: roofRules,
     });
-    setModel({ ...model, roofAssessment, roofRules });
+    setModel({ ...model, dataset, roofAssessment, roofRules });
   }
 
   return (

@@ -1140,6 +1140,68 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
+test("uses the configured palette for each rooftop function", async ({
+  page,
+}) => {
+  await registerAgentTools(page);
+  await page.goto("/");
+  const source = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const { building } = source.CityObjects;
+  building.geometry[0].semantics.surfaces[0]["mr_roof-gradient"] = 20;
+  await dropModel(
+    page.getByRole("main"),
+    "palettes.city.json",
+    JSON.stringify(source),
+  );
+
+  const field = page.getByRole("button", { name: "Color by attribute" });
+  const tree = page.getByRole("tree", { name: "Coloring options" });
+  const palette = page.getByRole("combobox", { name: "Color palette" });
+  const preview = palette.locator(".palette-sample");
+  async function selectFunction(name) {
+    await field.press("Enter");
+    await tree.getByRole("treeitem", { name, exact: true }).click();
+  }
+
+  const backgrounds = new Set();
+  for (const [name, expected] of [
+    ["Nature · extensive", "Greens"],
+    ["Nature · semi-intensive", "Greens"],
+    ["Nature · intensive", "Greens"],
+    ["Energy", "Yellows"],
+    ["Social", "Reds"],
+    ["Mobility", "Oranges"],
+    ["Densification", "Purples"],
+    ["Utilities", "Greys"],
+    ["Water", "Blues"],
+  ]) {
+    await selectFunction(name);
+    await expect(palette).toHaveText(expected);
+    await expect(preview).toHaveCSS("background-image", /linear-gradient/);
+    backgrounds.add(
+      await preview.evaluate(
+        (element) => getComputedStyle(element).backgroundImage,
+      ),
+    );
+  }
+  expect(backgrounds.size).toBe(7);
+
+  const result = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Color palette", action: "setValue", args: ["Yellows"] }],
+    }),
+  );
+  expect(
+    result.structuredContent?.ok ?? result.ok,
+    JSON.stringify(result),
+  ).toBe(true);
+  await expect(palette).toHaveText("Yellows");
+  await selectFunction("Utilities");
+  await expect(palette).toHaveText("Greys");
+  await selectFunction("Water");
+  await expect(palette).toHaveText("Yellows");
+});
+
 test("colors object and semantic surface fields and resets on replacement", async ({
   page,
 }) => {

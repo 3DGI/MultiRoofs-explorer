@@ -78,6 +78,11 @@ import {
   getContinuousAttributeColorMapColors,
 } from "vimoc/colors";
 import { defaultModelColors, missingAttributeColor } from "./model-colors";
+import {
+  rooftopColorMapByColour,
+  rooftopColorMapColors,
+  rooftopColorMapGroup,
+} from "./roof-function-colormaps";
 import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const formatBound = new Intl.NumberFormat("en", {
@@ -152,15 +157,19 @@ function fieldGroups(dataset) {
     }
   }
   const { functionMetadata } = defaultRoofRules;
-  const functionFields = Array.from(functionKeys, (key) => ({
-    key,
-    scope: "surface",
-    value: `${rooftopFunctionGroup}/${key}`,
-    label: Object.hasOwn(functionMetadata, key)
-      ? functionMetadata[key].label
-      : key,
-    rooftopFunction: true,
-  }));
+  const functionFields = Array.from(functionKeys, (key) => {
+    const metadata = Object.hasOwn(functionMetadata, key)
+      ? functionMetadata[key]
+      : undefined;
+    return {
+      key,
+      scope: "surface",
+      value: `${rooftopFunctionGroup}/${key}`,
+      label: metadata?.label ?? key,
+      rooftopFunction: true,
+      defaultPalette: rooftopColorMapByColour.get(metadata?.colour),
+    };
+  });
   if (functionFields.length) {
     keys.surface = keys.surface.filter(
       (key) => key !== rooftopFunctionAttribute,
@@ -234,6 +243,13 @@ function rampBackground(colors, range) {
     return `${color} ${(100 * position) / rangeSteps}%`;
   });
   return `linear-gradient(var(--ramp-direction), ${stops.join(", ")})`;
+}
+
+function paletteOptionPreview(id) {
+  const colors = rooftopColorMapColors.get(id);
+  return colors
+    ? rampBackground(colors, fullRange)
+    : (getColorMapPreviewBackground(id) ?? undefined);
 }
 
 function palettePreview(model, colors) {
@@ -736,10 +752,7 @@ export function AttributeColormap({ dataset, layer }) {
   const groups = useMemo(() => fieldGroups(dataset), [dataset]);
   const [field, setField] = useState(null);
   const fieldTrigger = useRef(null);
-  const [palettes, setPalettes] = useState({
-    categorical: DEFAULT_CATEGORICAL_COLOR_MAP_ID,
-    continuous: DEFAULT_ATTRIBUTE_COLOR_MAP_ID,
-  });
+  const [palettes, setPalettes] = useState({});
   const [reversals, setReversals] = useState({});
   const [ranges, setRanges] = useState({});
   const [bands, setBands] = useState({});
@@ -750,13 +763,21 @@ export function AttributeColormap({ dataset, layer }) {
   }, [dataset, field]);
   const kind = analysis?.kind;
   const scope = field?.scope;
-  const palette = palettes[kind];
-  const reversed = palette !== "random" && Boolean(reversals[kind]);
+  const paletteKey = field?.rooftopFunction ? `${kind}/${field.value}` : kind;
+  const palette =
+    palettes[paletteKey] ??
+    field?.defaultPalette ??
+    (kind === "categorical"
+      ? DEFAULT_CATEGORICAL_COLOR_MAP_ID
+      : DEFAULT_ATTRIBUTE_COLOR_MAP_ID);
+  const reversed = palette !== "random" && Boolean(reversals[paletteKey]);
   const range = ranges[field?.value] ?? fullRange;
   const band = bands[field?.value] ?? null;
   const random = randomSettings[field?.value] ?? defaultRandomColors;
   const colors = useMemo(() => {
-    const stops = getContinuousAttributeColorMapColors(palette);
+    const stops =
+      rooftopColorMapColors.get(palette) ??
+      getContinuousAttributeColorMapColors(palette);
     return kind === "continuous" && reversed ? stops.toReversed() : stops;
   }, [kind, palette, reversed]);
   const model = useMemo(() => {
@@ -842,7 +863,10 @@ export function AttributeColormap({ dataset, layer }) {
                 value={palette}
                 onValueChange={(value) =>
                   value &&
-                  setPalettes((current) => ({ ...current, [kind]: value }))
+                  setPalettes((current) => ({
+                    ...current,
+                    [paletteKey]: value,
+                  }))
                 }
               >
                 <ToolbarButton
@@ -867,17 +891,14 @@ export function AttributeColormap({ dataset, layer }) {
                   align="start"
                   sideOffset={6}
                 >
-                  {palettesForField.map((group) => (
+                  {[...palettesForField, rooftopColorMapGroup].map((group) => (
                     <SelectGroup key={group.label}>
                       <SelectGroupLabel>{group.label}</SelectGroupLabel>
                       {group.options.map((id) => (
                         <SelectItem key={id} value={id}>
                           <span
                             className="palette-sample"
-                            style={{
-                              background:
-                                getColorMapPreviewBackground(id) ?? undefined,
-                            }}
+                            style={{ background: paletteOptionPreview(id) }}
                           />
                           {formatColorMapName(id)}
                         </SelectItem>
@@ -907,7 +928,10 @@ export function AttributeColormap({ dataset, layer }) {
                   title="Reverse colormap"
                   pressed={reversed}
                   onPressedChange={(pressed) =>
-                    setReversals((current) => ({ ...current, [kind]: pressed }))
+                    setReversals((current) => ({
+                      ...current,
+                      [paletteKey]: pressed,
+                    }))
                   }
                 >
                   <ArrowLeftRight aria-hidden="true" />

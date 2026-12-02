@@ -1011,6 +1011,9 @@ test("explains building, surface, and combination assessments after import", asy
   const dialog = page.getByRole("dialog", { name: "Roof assessment" });
   await act("Roof assessment", "press");
   await expect(dialog).toBeVisible();
+  await expect(
+    modelNotification(page, "2 roof surfaces found across 1 building"),
+  ).toBeHidden({ timeout: 2000 });
   const snapshot = await page.evaluate(() =>
     window.appTools.get("snapshot")({}),
   );
@@ -1019,6 +1022,8 @@ test("explains building, surface, and combination assessments after import", asy
     "Building",
     "Roof surface",
     "Functions for combination",
+    "Rooftop function",
+    "Roof type for parameters",
   ]) {
     expect(entries.find((entry) => entry.label === label)?.actions).toContain(
       "setValue",
@@ -1074,6 +1079,51 @@ test("explains building, surface, and combination assessments after import", asy
   await expect(
     dialog.getByText("The combined area check needs approved area limits."),
   ).toBeVisible();
+
+  const parameters = dialog.getByRole("group", { name: "Slope (°)" });
+  for (const [label, value] of [
+    ["Lower bound", "0"],
+    ["Upper bound", "60"],
+    ["Margin below", "0"],
+    ["Margin above", "5"],
+  ]) {
+    const name = `Slope ${label}`;
+    await expect(parameters.getByRole("textbox", { name })).toHaveValue(value);
+    expect(entries.find((entry) => entry.label === name)?.actions).toContain(
+      "setValue",
+    );
+  }
+  await act("Rooftop function", "setValue", ["Energy"]);
+  await expect(
+    dialog.getByText("Scoring rules for Energy are pending."),
+  ).toBeVisible();
+  await expect(parameters).toHaveCount(0);
+  await act("Rooftop function", "setValue", ["Utilities"]);
+
+  await act("Slope Lower bound", "setValue", [2]);
+  const margin = parameters.getByRole("textbox", {
+    name: "Slope Margin below",
+  });
+  await margin.fill("2");
+  await margin.press("Tab");
+  await act("Roof type for parameters", "setValue", ["Sloped"]);
+  await expect(
+    parameters.getByRole("textbox", { name: "Slope Lower bound" }),
+  ).toHaveValue("0");
+  await act("Apply parameters", "press");
+  await expect(utilities).toContainText("Weak · 20%");
+  await expect(dialog.getByText("1 Weak · 1 Incomplete")).toBeVisible();
+
+  await act("Roof type for parameters", "setValue", ["Flat"]);
+  await act("Slope Upper bound", "setValue", [1]);
+  await act("Apply parameters", "press");
+  await expect(
+    dialog.getByText(/lower bound at or below the upper bound/),
+  ).toBeVisible();
+  await expect(utilities).toContainText("Weak · 20%");
+
+  await act("Restore defaults", "press");
+  await expect(utilities).toContainText("Feasible · 100%");
   await act("Roof assessment", "press", ["Close"]);
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

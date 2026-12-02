@@ -28,6 +28,7 @@ import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
 import { RoofAssessment } from "./roof-assessment";
 import { evaluateRoofDataset } from "./roof-function-engine";
+import defaultRoofRules from "./roof-function-engine/rules.json";
 
 const roofStatusId = "roof-surface-status";
 
@@ -108,7 +109,13 @@ export default function Explorer() {
           viewerRef.current = viewer;
         }
         viewer.fitToData();
-        setModel({ dataset, request, viewer, roofAssessment });
+        setModel({
+          dataset,
+          request,
+          viewer,
+          roofAssessment,
+          roofRules: defaultRoofRules,
+        });
         if (surfaceCount === 0) {
           toast.warning("No LoD2.2 roof surfaces found.", { id: roofStatusId });
         } else {
@@ -212,6 +219,13 @@ export default function Explorer() {
     }
   }
 
+  function applyRoofRules(roofRules) {
+    const roofAssessment = evaluateRoofDataset(model.dataset, {
+      rules: roofRules,
+    });
+    setModel({ ...model, roofAssessment, roofRules });
+  }
+
   return (
     <main className="explorer">
       <div className="map-pane" ref={mapElement} inert={!model} />
@@ -241,6 +255,11 @@ export default function Explorer() {
           <RoofAssessment
             key={model.request}
             buildings={model.roofAssessment.buildings}
+            appliedRules={model.roofRules}
+            onApplyRules={applyRoofRules}
+            onOpenChange={(open) => {
+              if (open) toast.dismiss(roofStatusId);
+            }}
           />
         )}
       </div>

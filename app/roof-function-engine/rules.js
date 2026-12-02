@@ -18,7 +18,7 @@ function isNonemptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function isTrapezoid(parameters) {
+export function isTrapezoid(parameters) {
   if (
     !Array.isArray(parameters) ||
     parameters.length !== 4 ||

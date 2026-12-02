@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import {
   Dialog,
   DialogBackdrop,
@@ -8,6 +9,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputGroup,
+} from "@ui-sdk/react/number-input";
 import {
   Select,
   SelectContent,
@@ -23,7 +30,7 @@ import {
   roofSurfaceKey,
   summarizeBuildingRoof,
 } from "./roof-function-engine";
-import { roofFunctionKeys } from "./roof-function-engine/rules";
+import { isTrapezoid, roofFunctionKeys } from "./roof-function-engine/rules";
 import rules from "./roof-function-engine/rules.json";
 
 const { functionMetadata } = rules;
@@ -44,6 +51,21 @@ const combinationOptions = combinationFunctionKeys.map((key) => ({
   label: functionLabel(key),
 }));
 
+const functionOptions = roofFunctionKeys.map((key) => ({
+  value: key,
+  label: functionLabel(key),
+}));
+const roofTypeOptions = [
+  { value: "flat", label: "Flat" },
+  { value: "sloped", label: "Sloped" },
+];
+const parameterLabels = [
+  "Lower bound",
+  "Upper bound",
+  "Margin below",
+  "Margin above",
+];
+
 const warningDetails = {
   "missing-load-limit":
     "The building load check needs a building load-bearing limit.",
@@ -53,13 +75,24 @@ const warningDetails = {
     "The combined area check needs approved area limits.",
 };
 
-function AssessmentSelect({ label, items, value, onValueChange, multiple }) {
+function AssessmentSelect({
+  label,
+  items,
+  value,
+  onValueChange,
+  multiple,
+  required,
+}) {
   return (
     <Select
       items={items}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={(next, details) => {
+        if (required && next === null) details.cancel();
+        else onValueChange(next, details);
+      }}
       multiple={multiple}
+      required={required}
     >
       <SelectTrigger aria-label={label} className="assessment-select">
         <SelectValue
@@ -76,6 +109,163 @@ function AssessmentSelect({ label, items, value, onValueChange, multiple }) {
         ))}
       </SelectContent>
     </Select>
+  );
+}
+
+function TrapezoidParameters({ rule, roofType, onChange }) {
+  const criterion = rule.label ?? rule.attribute;
+  return (
+    <fieldset className="assessment-criterion">
+      <legend>
+        {criterion} ({rule.unit})
+      </legend>
+      <div className="assessment-parameters">
+        {parameterLabels.map((label, index) => (
+          <Field key={label}>
+            <FieldLabel>
+              <span className="sr-only">{criterion} </span>
+              {label}
+            </FieldLabel>
+            <NumberInput
+              value={rule[roofType][index]}
+              step={0.01}
+              format={{ useGrouping: false, maximumFractionDigits: 2 }}
+              onValueChange={(value) => onChange(index, value)}
+            >
+              <NumberInputGroup>
+                <NumberInputControl />
+              </NumberInputGroup>
+            </NumberInput>
+          </Field>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function TrapezoidEditor({ appliedRules, onApply }) {
+  const [selectedFunction, setSelectedFunction] = useState(
+    () =>
+      roofFunctionKeys.find((key) => appliedRules.functions[key]) ??
+      roofFunctionKeys[0],
+  );
+  const [roofType, setRoofType] = useState("flat");
+  const [draft, setDraft] = useState(appliedRules);
+  const [feedback, setFeedback] = useState(null);
+  const definition = draft.functions[selectedFunction];
+
+  function updateParameter(ruleIndex, parameterIndex, value) {
+    setDraft((current) => {
+      const currentDefinition = current.functions[selectedFunction];
+      const surfaceRequirements = currentDefinition.surfaceRequirements.slice();
+      const rule = surfaceRequirements[ruleIndex];
+      const parameters = rule[roofType].slice();
+      parameters[parameterIndex] = value;
+      surfaceRequirements[ruleIndex] = { ...rule, [roofType]: parameters };
+      return {
+        ...current,
+        functions: {
+          ...current.functions,
+          [selectedFunction]: { ...currentDefinition, surfaceRequirements },
+        },
+      };
+    });
+    setFeedback(null);
+  }
+
+  function applyParameters(event) {
+    event.preventDefault();
+    for (const [key, { surfaceRequirements }] of Object.entries(
+      draft.functions,
+    )) {
+      for (const rule of surfaceRequirements) {
+        const invalid = roofTypeOptions.find(
+          ({ value }) => !isTrapezoid(rule[value]),
+        );
+        if (invalid) {
+          setSelectedFunction(key);
+          setRoofType(invalid.value);
+          setFeedback({
+            error: true,
+            text: `${functionLabel(key)} · ${invalid.label} · ${rule.label ?? rule.attribute}. Enter four numbers, with the lower bound at or below the upper bound and both margins zero or greater.`,
+          });
+          return;
+        }
+      }
+    }
+    onApply(draft);
+    setFeedback({ text: "Assessment recalculated." });
+  }
+
+  return (
+    <section className="assessment-rules">
+      <h2>Trapezoid parameters</h2>
+      <p>
+        Each criterion scores 100% within its bounds and falls to zero across
+        its margins.
+      </p>
+      <form onSubmit={applyParameters}>
+        <div className="assessment-rule-selectors">
+          <Field>
+            <FieldLabel>Rooftop function</FieldLabel>
+            <AssessmentSelect
+              items={functionOptions}
+              value={selectedFunction}
+              onValueChange={setSelectedFunction}
+              required
+            />
+          </Field>
+          {definition && (
+            <Field>
+              <FieldLabel>Roof type for parameters</FieldLabel>
+              <AssessmentSelect
+                items={roofTypeOptions}
+                value={roofType}
+                onValueChange={setRoofType}
+                required
+              />
+            </Field>
+          )}
+        </div>
+        {definition ? (
+          definition.surfaceRequirements.map((rule, index) => (
+            <TrapezoidParameters
+              key={rule.attribute}
+              rule={rule}
+              roofType={roofType}
+              onChange={(parameterIndex, value) =>
+                updateParameter(index, parameterIndex, value)
+              }
+            />
+          ))
+        ) : (
+          <p>
+            Scoring rules for {functionLabel(selectedFunction)} are pending.
+          </p>
+        )}
+        <div className="assessment-rule-actions">
+          <Button type="submit" disabled={draft === appliedRules}>
+            Apply parameters
+          </Button>
+          <Button
+            disabled={draft === rules && appliedRules === rules}
+            onClick={() => {
+              if (appliedRules !== rules) onApply(rules);
+              setDraft(rules);
+              setFeedback({ text: "Default parameters restored." });
+            }}
+          >
+            Restore defaults
+          </Button>
+        </div>
+        <div
+          aria-live="polite"
+          className={feedback?.error ? "assessment-rule-error" : undefined}
+        >
+          {feedback?.text}
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -366,9 +556,14 @@ function AssessmentContent({ buildings }) {
   );
 }
 
-export function RoofAssessment({ buildings }) {
+export function RoofAssessment({
+  buildings,
+  appliedRules,
+  onApplyRules,
+  onOpenChange,
+}) {
   return (
-    <Dialog>
+    <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger className="assessment-trigger">
         Roof assessment
       </DialogTrigger>
@@ -379,6 +574,7 @@ export function RoofAssessment({ buildings }) {
           <DialogClose>Close</DialogClose>
         </header>
         <div className="assessment-body">
+          <TrapezoidEditor appliedRules={appliedRules} onApply={onApplyRules} />
           <AssessmentContent buildings={buildings} />
         </div>
       </DialogContent>

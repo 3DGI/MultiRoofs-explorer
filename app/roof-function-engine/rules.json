@@ -33,6 +33,7 @@
       "surfaceRequirements": [
         {
           "attribute": "roof-gradient",
+          "label": "Slope",
           "unit": "°",
           "flat": [0, 60, 0, 5],
           "sloped": [0, 60, 0, 5],

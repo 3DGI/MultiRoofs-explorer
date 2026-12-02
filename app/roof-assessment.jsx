@@ -235,18 +235,21 @@ function WarningList({ warnings }) {
           rule,
           missingInput,
           reason,
+          detail,
         } = warning;
         const location =
           ownerId === undefined
             ? `Building ${buildingId}`
             : `Building ${buildingId} · ${surfaceLabel(ownerId, geometryIndex, surfaceIndex)}`;
         const subject = functionKey && functionLabel(functionKey);
-        const detail =
-          warningDetails[reason] ?? `The ${rule} rule needs ${missingInput}.`;
         return (
           <li key={JSON.stringify(warning)}>
             <strong>{subject ? `${location} · ${subject}` : location}</strong>
-            <span>{detail}</span>
+            <span>
+              {detail ??
+                warningDetails[reason] ??
+                `The ${rule} rule needs ${missingInput}.`}
+            </span>
           </li>
         );
       })}
@@ -329,8 +332,14 @@ function SurfaceScores({ roof, loadChecks }) {
         </thead>
         <tbody>
           {roofFunctionKeys.map((key) => {
-            const { score, status, certainty, borderline, requirements } =
-              roof.functions[key];
+            const {
+              score,
+              status,
+              certainty,
+              borderline,
+              requirements,
+              preferences,
+            } = roof.functions[key];
             const load = loadChecks[key];
             return (
               <tr key={key}>
@@ -348,6 +357,14 @@ function SurfaceScores({ roof, loadChecks }) {
                       requirement={requirement}
                     />
                   ))}
+                  {preferences
+                    .filter(({ score }) => score !== null)
+                    .map(({ name, value, score, unit }) => (
+                      <small key={name}>
+                        {name} · {String(value)}
+                        {unit && ` ${unit}`} → {percent.format(score)}
+                      </small>
+                    ))}
                 </td>
                 <td>
                   {load.demand} points

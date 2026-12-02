@@ -1,15 +1,20 @@
+/**
+ * Assesses a CityJSON Building by checking its load-bearing capacity and
+ * summarizing the suitability statuses of its roof surfaces, including those
+ * on its BuildingParts.
+ */
 import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
-function normalizeLoadLimit(limit) {
-  return Number.isFinite(limit) && limit >= 0 ? limit : null;
+function normalizeLoadBearingCapacity(value) {
+  return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-function compareLoad(demand, limit) {
-  if (limit === null) return "incomplete";
-  return demand > limit ? "exceeds" : "within";
+function compareLoadBearingCapacity(requiredCapacity, availableCapacity) {
+  if (availableCapacity === null) return "incomplete";
+  return requiredCapacity > availableCapacity ? "exceeds" : "within";
 }
 
-function missingLoadLimit(buildingId) {
+function missingLoadBearingCapacity(buildingId) {
   return {
     buildingId,
     rule: "building-load",
@@ -18,26 +23,60 @@ function missingLoadLimit(buildingId) {
   };
 }
 
+/**
+ * Checks each roof function's minimum required load-bearing capacity against
+ * the building's available load-bearing capacity. Both values are in points.
+ * The default rule reads the available capacity from
+ * `+building-load-bearing-capacity` and uses the lower bound of each
+ * function's trapezoid core as its required capacity.
+ *
+ * A requirement is `within` when the available capacity meets it and
+ * `exceeds` when it is higher than the available capacity. Zero is a valid
+ * available capacity. If the building attribute has no finite, non-negative
+ * number, all checks are `incomplete` and the result includes a
+ * `missing-load-limit` warning.
+ *
+ * @param {{id: string, attributes?: Record<string, unknown>}} building Building
+ * whose attributes supply the available capacity.
+ * @param {typeof defaultRoofRules} [rules] Rules containing the
+ * `Load-bearing capacity` criterion.
+ * @returns {{limit: number | null, status: "incomplete" | "exceeds" | "within",
+ * checks: Record<string, {demand: number, status: "incomplete" | "exceeds" | "within"}>,
+ * exceedances: string[], warnings: object[]}} The building's available capacity
+ * (`limit`), each function's required capacity (`checks[key].demand`) and
+ * status, the overall status, and the functions whose requirements exceed the
+ * available capacity.
+ */
 export function checkBuildingLoad(building, rules = defaultRoofRules) {
   const rule = rules.criteria["Load-bearing capacity"];
-  const limit = normalizeLoadLimit(
+  const availableCapacity = normalizeLoadBearingCapacity(
     building.attributes?.[rule.source.attribute],
   );
   const checks = {};
   const exceedances = [];
   for (const key of rule.appliesTo) {
-    const demand = rule.trapezoids[key][1];
-    const status = compareLoad(demand, limit);
-    checks[key] = { demand, status };
+    const requiredCapacity = rule.trapezoids[key][1];
+    const status = compareLoadBearingCapacity(
+      requiredCapacity,
+      availableCapacity,
+    );
+    checks[key] = { demand: requiredCapacity, status };
     if (status === "exceeds") exceedances.push(key);
   }
   return {
-    limit,
+    limit: availableCapacity,
     status:
-      limit === null ? "incomplete" : exceedances.length ? "exceeds" : "within",
+      availableCapacity === null
+        ? "incomplete"
+        : exceedances.length
+          ? "exceeds"
+          : "within",
     checks,
     exceedances,
-    warnings: limit === null ? [missingLoadLimit(building.id)] : [],
+    warnings:
+      availableCapacity === null
+        ? [missingLoadBearingCapacity(building.id)]
+        : [],
   };
 }
 
@@ -49,6 +88,18 @@ const emptyStatusCounts = {
   Unscored: 0,
 };
 
+/**
+ * Tallies surface statuses for every roof function, including zero counts.
+ * Whole-roof suitability stays `null` pending an aggregation method. A roof
+ * with any surfaces has status `incomplete` and an `unresolved-aggregation`
+ * warning. A roof with zero surfaces has status `empty` and no warning.
+ *
+ * @param {string} buildingId Identifier included in the aggregation warning.
+ * @param {{functions: Record<string, {status: keyof typeof emptyStatusCounts}>}[]} surfaces
+ * Evaluated surfaces belonging to this building, with a result for each function.
+ * @returns {{status: "empty" | "incomplete", surfaceCount: number,
+ * functions: Record<string, typeof emptyStatusCounts>, suitability: null, warnings: object[]}}
+ */
 export function summarizeBuildingRoof(buildingId, surfaces) {
   const surfaceCount = surfaces.length;
   const functions = Object.fromEntries(

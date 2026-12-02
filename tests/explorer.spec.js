@@ -978,6 +978,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await page.waitForFunction(() => window.appTools.has("snapshot"));
   const document = JSON.parse(cityJson([4.47, 51.917, 0]));
   const { building } = document.CityObjects;
+  building.attributes = { ...building.attributes, "+building-monument": true };
   document.CityObjects.east = {
     type: "BuildingPart",
     parents: ["building"],
@@ -1068,6 +1069,17 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(utilities).toContainText("mr_roof-gradient 0.4 degrees");
   await expect(utilities).toContainText("3 points");
   await expect(utilitySlopeWarning).toHaveCount(0);
+  const water = dialog.getByRole("row").filter({
+    has: page.getByRole("rowheader", { name: "Water", exact: true }),
+    hasText: /certainty/,
+  });
+  await expect(water).toContainText("Weak · 19%");
+  await expect(water).toContainText("Building heritage status · true → 20%");
+  await expect(
+    dialog.getByRole("listitem").filter({
+      hasText: /Water.*Heat island effect.*temperature difference/,
+    }),
+  ).toBeVisible();
 
   await act("Rooftop function", "setValue", ["Energy"]);
   const irradiance = dialog.getByRole("group", {

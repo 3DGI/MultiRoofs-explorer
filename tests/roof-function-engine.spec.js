@@ -130,7 +130,7 @@ test("returns an empty result for a renderable object without qualifying roofs",
   ).toEqual({ surfaces: [], warnings: [] });
 });
 
-function evaluateFixtures(observations, rules) {
+function evaluateFixtures(observations, rules, parent = building) {
   const owner = {
     ...eastPart,
     geometries: [
@@ -141,7 +141,7 @@ function evaluateFixtures(observations, rules) {
       ),
     ],
   };
-  const roofs = collectRoofSurfaces(owner, objectsById);
+  const roofs = collectRoofSurfaces(owner, new Map([[parent.id, parent]]));
   return evaluateRoofFunctions(roofs, rules);
 }
 
@@ -179,7 +179,7 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
   expect(result.functions.energy).toMatchObject({
     score: 1,
     status: "Unverified",
-    certainty: 0.2,
+    certainty: 0.14,
   });
 });
 
@@ -290,13 +290,13 @@ test("uses rounded workbook requirements for status and borderline", () => {
       water.certaintyLevel,
     ]),
   ).toEqual([
-    [1, "Feasible", false, 1, "High"],
-    [0.96, "Feasible", true, 1, "High"],
-    [0, "Excluded", false, 1, "High"],
-    [0.5, "Feasible", true, 1, "High"],
-    [0.49, "Weak", true, 1, "High"],
-    [1, "Feasible", false, 1, "High"],
-    [0, "Excluded", false, 1, "High"],
+    [1, "Feasible", false, 0.43, "Medium"],
+    [0.96, "Feasible", true, 0.43, "Medium"],
+    [0, "Excluded", false, 0.43, "Medium"],
+    [0.5, "Feasible", true, 0.43, "Medium"],
+    [0.49, "Weak", true, 0.43, "Medium"],
+    [1, "Feasible", false, 0.43, "Medium"],
+    [0, "Excluded", false, 0.43, "Medium"],
   ]);
   expect(surfaces[1].surface.attributes["+rooftop-function"].water).toBe(0.96);
 });
@@ -316,6 +316,156 @@ test("computes workbook capacity, status and borderline independently", () => {
   expect(computeStatus(computeCapacity([null]), true)).toBe("Unscored");
   expect(isBorderline([null, 0])).toBe(false);
   expect(isBorderline([null])).toBe(false);
+});
+
+test("reproduces workbook R1 mobility using the parent Building preferences", () => {
+  const parent = {
+    ...building,
+    attributes: {
+      "+building-type": "terraced",
+      "+building-monument": false,
+    },
+  };
+  const {
+    surfaces: [result],
+  } = evaluateFixtures(
+    [
+      {
+        ...observedRoof,
+        "mr_roof-surface-area": 47.1,
+        "mr_roof-height": 9.3,
+        "mr_roof-compactness": 1.5,
+        "+building-monument": true,
+      },
+    ],
+    defaultRules,
+    parent,
+  );
+  expect(result.functions.mobility).toMatchObject({
+    score: 0.49,
+    preferenceFactor: 0.6,
+    status: "Weak",
+    certainty: 0.7,
+    borderline: true,
+  });
+  expect(result.functions.mobility.preferences).toEqual([
+    {
+      name: "Building typology",
+      attribute: "+building-type",
+      value: "terraced",
+      score: 0.2,
+    },
+    {
+      name: "Building heritage status",
+      attribute: "+building-monument",
+      value: false,
+      score: 1,
+    },
+    {
+      name: "Ownership",
+      attribute: "+building-ownership",
+      value: null,
+      score: null,
+    },
+    {
+      name: "Protected area (heritage)",
+      attribute: "+zone-heritage",
+      value: null,
+      score: null,
+    },
+    {
+      name: "Public transport accessibility",
+      attribute: null,
+      value: null,
+      score: null,
+    },
+  ]);
+  expect(result.surface.attributes["+rooftop-function"].mobility).toBe(0.49);
+});
+
+test("scores numerical Building preferences and reports incompatible CityJSON attributes", () => {
+  const parent = {
+    ...building,
+    attributes: {
+      "+building-monument": false,
+      "+roof-view-quality": 360,
+      "+zone-green-corridor": 45,
+      "+zone-heat-stress": true,
+      "+zone-heritage": true,
+    },
+  };
+  const {
+    surfaces: [result],
+  } = evaluateFixtures(
+    [
+      {
+        ...observedRoof,
+        "mr_roof-surface-area": 50,
+        "mr_roof-height": 9.3,
+        "mr_roof-compactness": 3,
+      },
+    ],
+    defaultRules,
+    parent,
+  );
+  expect(result.functions["nature-extensive"]).toMatchObject({
+    score: 0.75,
+    preferenceFactor: 0.75,
+    status: "Feasible",
+    certainty: 0.67,
+  });
+  expect(result.functions.social.preferences).toContainEqual({
+    name: "View from roof",
+    attribute: "+roof-view-quality",
+    value: 360,
+    score: 1,
+    unit: "degrees",
+  });
+  expect(result.functions.utilities.preferences).toEqual([]);
+  expect(result.warnings).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        functionKey: "nature-extensive",
+        rule: "Heat island effect",
+        reason: "unmapped-preference-attribute",
+        detail: expect.stringContaining("+zone-heat-stress"),
+      }),
+      expect.objectContaining({
+        functionKey: "nature-extensive",
+        rule: "Protected area (heritage)",
+        missingInput: "+zone-heritage",
+        reason: "unsupported-preference-value",
+      }),
+    ]),
+  );
+});
+
+test("counts zero as known preference evidence and clears borderline for exclusion", () => {
+  const parent = {
+    ...building,
+    attributes: { "+building-monument": true },
+  };
+  const {
+    surfaces: [result],
+  } = evaluateFixtures(
+    [
+      {
+        ...observedRoof,
+        "mr_roof-surface-area": 47.1,
+        "mr_roof-height": 9.3,
+        "mr_roof-compactness": 1.5,
+      },
+    ],
+    defaultRules,
+    parent,
+  );
+  expect(result.functions.mobility).toMatchObject({
+    score: 0,
+    preferenceFactor: 0,
+    status: "Excluded",
+    certainty: 0.6,
+    borderline: false,
+  });
 });
 
 test("computes rounded rule coverage and labels it at the workbook thresholds", () => {
@@ -381,14 +531,18 @@ test("keeps provisional scores, absent evidence and known failures distinct", ()
       energy.certaintyLevel,
     ]),
   ).toEqual([
-    [1, "Unverified", 0.8, "High"],
-    [0, "Excluded", 1, "High"],
+    [1, "Unverified", 0.57, "Medium"],
+    [0, "Excluded", 0.71, "High"],
     [null, "Unscored", 0, "Low"],
-    [0, "Excluded", 0.8, "High"],
+    [0, "Excluded", 0.57, "Medium"],
   ]);
   expect(
     warnings
-      .filter(({ functionKey }) => functionKey === "energy")
+      .filter(
+        ({ functionKey, rule }) =>
+          functionKey === "energy" &&
+          Object.hasOwn(defaultRules.criteria, rule),
+      )
       .map(({ surfaceIndex, missingInput, reason }) => [
         surfaceIndex,
         missingInput,

@@ -206,5 +206,422 @@
         "utilities": [3, 3, 99, 99]
       }
     }
+  },
+  "preferences": {
+    "View from roof": {
+      "unit": "degrees",
+      "source": {
+        "scope": "Building",
+        "attribute": "+roof-view-quality"
+      },
+      "appliesTo": ["social", "densification"],
+      "trapezoids": {
+        "social": [-90, 90, null, null],
+        "densification": [-45, 45, null, null]
+      }
+    },
+    "Roof visibility": {
+      "unit": "–",
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "The CityJSON Building schema has no street-level roof visibility attribute."
+      },
+      "appliesTo": [],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 0, 0],
+        "nature-semi-intensive": [0, 0, 0, 0],
+        "nature-intensive": [0, 0, 0, 0],
+        "water": [0, 0, 0, 0],
+        "energy": [0, 0, 0, 0],
+        "social": [0, 0, 0, 0],
+        "mobility": [0, 0, 0, 0],
+        "densification": [0, 0, 0, 0],
+        "utilities": [0, 0, 0, 0]
+      }
+    },
+    "Building typology": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+building-type",
+        "issue": "The CityJSON building type categories cover housing forms only and do not identify all workbook typologies."
+      },
+      "appliesTo": ["mobility", "densification"],
+      "scores": {
+        "Single-family home, pitched roof": {
+          "mobility": 0.2
+        },
+        "Single-family home, flat roof": {
+          "mobility": 0.2
+        },
+        "Small rear extension": {
+          "mobility": 0.2
+        },
+        "Large rear extension": {
+          "mobility": 0.2
+        },
+        "School building": {
+          "densification": 0.2
+        },
+        "Urban office / hospitality block": {
+          "densification": 0.2
+        },
+        "Apartment building": {
+          "mobility": 0.2
+        },
+        "Block of flats": {
+          "mobility": 0.2
+        },
+        "Large urban block": {
+          "mobility": 0.2
+        },
+        "Mid-rise tower": {
+          "mobility": 0.2
+        },
+        "High-rise tower": {
+          "mobility": 0.2
+        },
+        "Industrial": {
+          "densification": 0.2
+        },
+        "Unknown (NULL)": {
+          "mobility": 0,
+          "densification": 0
+        }
+      },
+      "valueMap": {
+        "detached": "Single-family home, flat roof",
+        "semi-detached": "Single-family home, flat roof",
+        "terraced": "Single-family home, flat roof",
+        "apartment": "Apartment building"
+      }
+    },
+    "Energy label": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+building-energy-label"
+      },
+      "appliesTo": [],
+      "scores": {
+        "LabelA": {},
+        "LabelB": {},
+        "LabelC": {},
+        "LabelD": {},
+        "LabelE": {},
+        "LabelF": {},
+        "LabelG": {},
+        "Unknown (NULL)": {}
+      },
+      "valueMap": {
+        "A": "LabelA",
+        "B": "LabelB",
+        "C": "LabelC",
+        "D": "LabelD",
+        "E": "LabelE",
+        "F": "LabelF",
+        "G": "LabelG"
+      }
+    },
+    "Building heritage status": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+building-monument",
+        "issue": "The CityJSON monument flag cannot identify a protected cityscape."
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification"
+      ],
+      "scores": {
+        "national monument (rijksmonument)": {
+          "nature-extensive": 0.2,
+          "nature-semi-intensive": 0.2,
+          "nature-intensive": 0.2,
+          "water": 0.2,
+          "energy": 0.2,
+          "social": 0.2,
+          "mobility": 0,
+          "densification": 0
+        },
+        "municipal monument (gemeentelijk monument)": {
+          "nature-extensive": 0.2,
+          "nature-semi-intensive": 0.2,
+          "nature-intensive": 0.2,
+          "water": 0.2,
+          "energy": 0.2,
+          "social": 0.2,
+          "mobility": 0,
+          "densification": 0
+        },
+        "future monument (toekomstig monument)": {
+          "nature-extensive": 0.2,
+          "nature-semi-intensive": 0.2,
+          "nature-intensive": 0.2,
+          "water": 0.2,
+          "energy": 0.2,
+          "social": 0.2,
+          "mobility": 0,
+          "densification": 0
+        },
+        "protected cityscape (beschermd stadsgezicht)": {
+          "energy": 0.8,
+          "social": 0.8,
+          "mobility": 0.8,
+          "densification": 0.5
+        },
+        "Unknown (NULL)": {},
+        "Not a monument": {}
+      },
+      "valueMap": {
+        "true": "national monument (rijksmonument)",
+        "false": "Not a monument"
+      }
+    },
+    "Ownership": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+building-ownership",
+        "issue": "Some CityJSON owner types have no unambiguous workbook ownership category."
+      },
+      "appliesTo": ["mobility", "densification"],
+      "scores": {
+        "business": {},
+        "public": {},
+        "residential_corporation": {
+          "mobility": 0.2
+        },
+        "residential_owner occupier": {
+          "mobility": 0.2
+        },
+        "residential_private": {
+          "mobility": 0.2
+        },
+        "residential_public": {},
+        "residential_unknown": {
+          "mobility": 0.5,
+          "densification": 0.5
+        },
+        "unknown": {
+          "mobility": 0.5,
+          "densification": 0.5
+        }
+      },
+      "valueMap": {
+        "corporate real estate owner": "business",
+        "industrial property owner": "business",
+        "housing corporation": "residential_corporation",
+        "municipal real estate owner": "public",
+        "private individual homeowner": "residential_owner occupier"
+      }
+    },
+    "Distance to green corridor": {
+      "unit": "m",
+      "source": {
+        "scope": "Building",
+        "attribute": "+zone-green-corridor",
+        "issue": "The CityJSON field has no declared type. The workbook needs a distance in metres."
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive"
+      ],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 30, 60],
+        "nature-semi-intensive": [0, 0, 30, 60],
+        "nature-intensive": [0, 0, 30, 60]
+      }
+    },
+    "Flood risk": {
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "CityJSON defines separate untyped +zone-flooding-fluvial and +zone-flooding-pluvial fields. The workbook needs one Flood1–Flood4 class."
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water"
+      ],
+      "scores": {
+        "Flood1": {},
+        "Flood2": {},
+        "Flood3": {
+          "nature-extensive": 0.8,
+          "nature-semi-intensive": 0.8,
+          "nature-intensive": 0.8,
+          "water": 0.8
+        },
+        "Flood4": {
+          "nature-extensive": 0.8,
+          "nature-semi-intensive": 0.8,
+          "nature-intensive": 0.8,
+          "water": 0.8
+        },
+        "Unknown (NULL)": {
+          "nature-extensive": 0.5,
+          "nature-semi-intensive": 0.5,
+          "nature-intensive": 0.5,
+          "water": 0.5
+        }
+      }
+    },
+    "Heat island effect": {
+      "unit": "°C",
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "The CityJSON +zone-heat-stress field is boolean. The workbook needs a temperature difference in °C."
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water"
+      ],
+      "trapezoids": {
+        "nature-extensive": [0, 2, null, null],
+        "nature-semi-intensive": [0, 2, null, null],
+        "nature-intensive": [0, 2, null, null],
+        "water": [0, 2, null, null]
+      }
+    },
+    "Protected area (heritage)": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+zone-heritage",
+        "issue": "The CityJSON heritage zone flag cannot distinguish the workbook’s protected-area classes."
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification"
+      ],
+      "scores": {
+        "World Heritage (wereld erfgoed)": {
+          "nature-extensive": 0.5,
+          "nature-semi-intensive": 0.5,
+          "nature-intensive": 0.5,
+          "water": 0.5,
+          "energy": 0.2,
+          "social": 0.2,
+          "mobility": 0.2,
+          "densification": 0
+        },
+        "national monuments (rijksmonumenten)": {
+          "nature-extensive": 0.5,
+          "nature-semi-intensive": 0.5,
+          "nature-intensive": 0.5,
+          "water": 0.5,
+          "energy": 0.5,
+          "social": 0.5,
+          "mobility": 0.5,
+          "densification": 0.2
+        },
+        "protected urban and village areas (stads- en dorpsgezichten)": {
+          "energy": 0.8,
+          "social": 0.8,
+          "mobility": 0.8,
+          "densification": 0.5
+        },
+        "Unknown (NULL)": {},
+        "Outside protected areas": {}
+      },
+      "valueMap": {
+        "false": "Outside protected areas"
+      }
+    },
+    "Public transport accessibility": {
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "The CityJSON Building schema has no public transport accessibility attribute."
+      },
+      "appliesTo": ["mobility", "densification"],
+      "scores": {
+        "Transport1": {},
+        "Transport2": {
+          "mobility": 0.9,
+          "densification": 0.9
+        },
+        "Transport3": {
+          "mobility": 0.8,
+          "densification": 0.8
+        },
+        "Transport4": {
+          "mobility": 0.7,
+          "densification": 0.7
+        },
+        "Transport5": {
+          "mobility": 0.6,
+          "densification": 0.6
+        },
+        "Transport6": {
+          "mobility": 0.5,
+          "densification": 0.5
+        },
+        "Unknown (NULL)": {
+          "mobility": 0.2,
+          "densification": 0.2
+        }
+      }
+    },
+    "Access to public space": {
+      "unit": "–",
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "The CityJSON +zone-public-spaces field is boolean. The workbook needs a numerical access score."
+      },
+      "appliesTo": ["social"],
+      "trapezoids": {
+        "social": [0, 0, 0.2, 1]
+      }
+    },
+    "WOZ value (property tax valuation)": {
+      "unit": "× € 1,000",
+      "source": {
+        "scope": "Building",
+        "attribute": null,
+        "issue": "The CityJSON Building schema has no property tax valuation attribute."
+      },
+      "appliesTo": [],
+      "trapezoids": {}
+    },
+    "Area type": {
+      "source": {
+        "scope": "Building",
+        "attribute": "+urban-district-type",
+        "issue": "The CityJSON district categories use a coarser classification than the workbook’s area types."
+      },
+      "appliesTo": [],
+      "scores": {
+        "Historical city center": {},
+        "Modern city center": {},
+        "Village center": {},
+        "Neighborhood center": {},
+        "Urban residential": {},
+        "Urban green residential": {},
+        "Green residential": {},
+        "Industrial and services": {},
+        "Parks": {},
+        "Sport facilities": {},
+        "Rural areas": {},
+        "Unused areas": {},
+        "Unknown (NULL)": {}
+      }
+    }
   }
 }

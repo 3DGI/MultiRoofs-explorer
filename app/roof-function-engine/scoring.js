@@ -14,15 +14,17 @@
  *   `water`. Zero is a known failure. `null` means the input is missing for a
  *   requirement that applies.
  * - Preference factor — the multiplier applied to the lowest known requirement
- *   score. The workbook averages the available preference scores, such as the
- *   heritage and building typology modifiers. The engine currently uses 1.
+ *   score. It averages the available Building-level preference scores, such
+ *   as the heritage and building typology modifiers, and defaults to 1.
  * - Capacity — the overall suitability for one roof function on one surface.
  *   The result stores capacity in `functions[functionKey].score` and individual
  *   requirement scores in `functions[functionKey].requirements[].score`.
- * - Certainty — the fraction of applicable requirements with observations.
- * - Status — a label based on capacity and whether any observations are missing.
- * - Borderline — a flag set when the lowest known requirement score falls
- *   strictly between 0 and 1 after rounding.
+ * - Certainty — the fraction of applicable requirements and preferences with
+ *   scorable observations.
+ * - Status — a label based on capacity and whether any requirement inputs
+ *   are missing.
+ * - Borderline — a flag set for non-excluded results when the lowest known
+ *   requirement score falls strictly between 0 and 1 after rounding.
  *
  * `docs/fuzzy-membership.md` explains the trapezoid shape.
  * `docs/20261202 - MultiRoofs workbook v9.xlsx` defines the numerical rules in
@@ -69,7 +71,13 @@ export function fuzzyMembership(
   if (!rule.appliesTo.includes(functionKey) || !Number.isFinite(observation))
     return null;
 
-  const [left, lower, upper, right] = rule.trapezoids[functionKey];
+  return trapezoidMembership(rule.trapezoids[functionKey], observation);
+}
+
+function trapezoidMembership([left, lower, upper, right], observation) {
+  // Numerical preferences use null for an unbounded upper limit.
+  upper ??= Infinity;
+  right ??= Infinity;
   if (observation >= lower && observation <= upper) return 1;
   if (observation <= left || observation >= right) return 0;
   return roundToTwoDecimals(
@@ -110,11 +118,9 @@ export function computeCapacity(requirementScores, preferenceFactor = 1) {
 
 /**
  * Computes certainty (`2 Capacity`, column O) as the share of applicable rules
- * with known inputs, rounded to two decimals. The workbook counts requirements
- * and preferences. Roof-surface evaluation currently counts requirements only.
- * Zero applicable rules gives 0.
+ * with known inputs, rounded to two decimals. Zero applicable rules gives 0.
  * @param {number} knownRuleCount Number of applicable rules with known inputs.
- * An observation with a requirement score of zero counts.
+ * An observation with a score of zero counts.
  * @param {number} applicableRuleCount Total number of applicable rules.
  * @returns {number}
  */
@@ -171,12 +177,87 @@ export function computeCertaintyLabel(certainty) {
   return certainty >= 0.3 ? "Medium" : "Low";
 }
 
+// Score one applicable Building observation for one roof function. Numerical
+// rules reuse the rounded trapezoid. Categorical rules use valueMap to translate
+// CityJSON values into workbook categories. A known category with no score
+// override for the function earns 1. Missing or unsupported values return null.
+function scorePreference(rule, functionKey, value) {
+  if (rule.trapezoids) {
+    return Number.isFinite(value)
+      ? trapezoidMembership(rule.trapezoids[functionKey], value)
+      : null;
+  }
+  if (typeof value !== "string" && typeof value !== "boolean") return null;
+
+  const key = String(value).trim();
+  const category =
+    rule.valueMap && Object.hasOwn(rule.valueMap, key)
+      ? rule.valueMap[key]
+      : key;
+  return Object.hasOwn(rule.scores, category)
+    ? (rule.scores[category][functionKey] ?? 1)
+    : null;
+}
+
+// Each applicable preference contributes one evidence entry from the Building.
+// The capacity multiplier averages the scorable entries, including zero scores,
+// and defaults to 1 when none can be scored. All entries count toward total
+// applicable rules for certainty. Unscorable entries add a warning at location.
+function evaluatePreferences(
+  functionKey,
+  attributes,
+  rules,
+  warnings,
+  location,
+) {
+  const preferences = [];
+  let scoreSum = 0;
+  let knownCount = 0;
+  for (const [name, rule] of Object.entries(rules.preferences ?? {})) {
+    if (!rule.appliesTo.includes(functionKey)) continue;
+
+    const { attribute, issue } = rule.source;
+    const value = attribute ? (attributes?.[attribute] ?? null) : null;
+    const score = scorePreference(rule, functionKey, value);
+    preferences.push({ name, attribute, value, score, unit: rule.unit });
+
+    if (score !== null) {
+      scoreSum += score;
+      knownCount += 1;
+      continue;
+    }
+
+    const warning = { ...location, rule: name, missingInput: attribute };
+    if (!attribute) {
+      warning.reason = "unmapped-preference-attribute";
+      warning.detail = `${name}. ${issue ?? "No CityJSON Building attribute is configured."}`;
+    } else if (value === null || (typeof value === "string" && !value.trim())) {
+      warning.reason = "missing-observation";
+    } else {
+      warning.reason = "unsupported-preference-value";
+      warning.detail = `${name}. ${issue ?? `The value of ${attribute} cannot be scored.`}`;
+    }
+    warnings.push(warning);
+  }
+  return {
+    preferences,
+    knownCount,
+    factor: knownCount ? scoreSum / knownCount : 1,
+  };
+}
+
 /**
- * Evaluates the requirements sourced from RoofSurface attributes and records
- * a warning for each requirement whose observation is missing. Building-level
+ * Evaluates RoofSurface requirements and Building preferences. Building-level
  * load is evaluated separately.
  */
 function evaluateRoofFunction(functionKey, roof, rules, warnings) {
+  const location = {
+    buildingId: roof.building?.id ?? null,
+    ownerId: roof.owner.id,
+    geometryIndex: roof.geometryIndex,
+    surfaceIndex: roof.surfaceIndex,
+    functionKey,
+  };
   const requirements = [];
   for (const [criterion, rule] of Object.entries(rules.criteria)) {
     if (
@@ -195,11 +276,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
     );
     if (observation === null) {
       warnings.push({
-        buildingId: roof.building?.id ?? null,
-        ownerId: roof.owner.id,
-        geometryIndex: roof.geometryIndex,
-        surfaceIndex: roof.surfaceIndex,
-        functionKey,
+        ...location,
         rule: criterion,
         missingInput: attribute,
         reason: "missing-observation",
@@ -220,11 +297,21 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
   const knownRequirementCount = requirementScores.filter(
     (requirementScore) => requirementScore !== null,
   ).length;
-  // TODO: Compute the preference factor when preference rules are available.
-  const capacity = computeCapacity(requirementScores);
+  const {
+    preferences,
+    knownCount: knownPreferenceCount,
+    factor: preferenceFactor,
+  } = evaluatePreferences(
+    functionKey,
+    roof.building?.attributes,
+    rules,
+    warnings,
+    location,
+  );
+  const capacity = computeCapacity(requirementScores, preferenceFactor);
   const certainty = computeCertainty(
-    knownRequirementCount,
-    requirements.length,
+    knownRequirementCount + knownPreferenceCount,
+    requirements.length + preferences.length,
   );
   return {
     score: capacity,
@@ -235,8 +322,10 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
     ),
     certainty,
     certaintyLevel: computeCertaintyLabel(certainty),
-    borderline: isBorderline(requirementScores),
+    borderline: capacity !== 0 && isBorderline(requirementScores),
     requirements,
+    preferences,
+    preferenceFactor,
   };
 }
 
@@ -246,6 +335,8 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
  * (`certaintyLevel`), borderline flag, and the `requirements` array. Each
  * requirement entry holds the observation (`value`) and its requirement score
  * (`score`), along with the source attribute, unit, and trapezoid.
+ * Building-level `preferences` record their observations and scores, whose
+ * mean is the `preferenceFactor`.
  * Writes a function-keyed capacity map to `+rooftop-function` on every parsed
  * copy of the surface and returns warnings both per surface and in aggregate.
  * @param {Iterable<object>} roofSurfaces Roof records from `collectRoofSurfaces`.

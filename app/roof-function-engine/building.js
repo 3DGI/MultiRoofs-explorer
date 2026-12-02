@@ -1,15 +1,15 @@
 import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 
-export function normalizeLoadLimit(limit) {
+function normalizeLoadLimit(limit) {
   return Number.isFinite(limit) && limit >= 0 ? limit : null;
 }
 
-export function compareLoad(demand, limit) {
+function compareLoad(demand, limit) {
   if (limit === null) return "incomplete";
   return demand > limit ? "exceeds" : "within";
 }
 
-export function missingLoadLimit(buildingId) {
+function missingLoadLimit(buildingId) {
   return {
     buildingId,
     rule: "building-load",

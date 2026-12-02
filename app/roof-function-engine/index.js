@@ -2,10 +2,6 @@ import { checkBuildingLoad } from "./building.js";
 import { evaluateRoofFunctions } from "./scoring.js";
 
 export { checkBuildingLoad, summarizeBuildingRoof } from "./building.js";
-export {
-  checkRoofCombination,
-  combinationFunctionKeys,
-} from "./combinations.js";
 export { evaluateRoofFunctions };
 export { fuzzyMembership } from "./scoring.js";
 

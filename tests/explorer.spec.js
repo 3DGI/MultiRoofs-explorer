@@ -970,13 +970,12 @@ async function registerAgentTools(page) {
   });
 }
 
-test("explains building, surface, and combination assessments after import", async ({
-  page,
-}) => {
+test("explains single-capacity assessments after import", async ({ page }) => {
   await page.setViewportSize({ width: 550, height: 660 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await registerAgentTools(page);
   await page.goto("/");
+  await page.waitForFunction(() => window.appTools.has("snapshot"));
   const document = JSON.parse(cityJson([4.47, 51.917, 0]));
   const { building } = document.CityObjects;
   document.CityObjects.east = {
@@ -987,6 +986,7 @@ test("explains building, surface, and combination assessments after import", asy
   Object.assign(document.CityObjects.east.geometry[0].semantics.surfaces[0], {
     "mr_roof-gradient": 0.4,
     "mr_roof-surface-area": 10,
+    "mr_roof-compactness": 0.5,
   });
   document.CityObjects.empty = {
     type: "Building",
@@ -1022,13 +1022,7 @@ test("explains building, surface, and combination assessments after import", asy
     window.appTools.get("snapshot")({}),
   );
   const entries = snapshot.structuredContent ?? snapshot;
-  for (const label of [
-    "Building",
-    "Roof surface",
-    "Functions for combination",
-    "Rooftop function",
-    "Roof type for parameters",
-  ]) {
+  for (const label of ["Building", "Roof surface", "Rooftop function"]) {
     expect(entries.find((entry) => entry.label === label)?.actions).toContain(
       "setValue",
     );
@@ -1036,15 +1030,26 @@ test("explains building, surface, and combination assessments after import", asy
   expect(
     entries.find((entry) => entry.label === "Roof assessment")?.buttons,
   ).toContain("Close");
-  await expect(dialog.getByText("1 Feasible · 1 Incomplete")).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", { name: "Check a combination" }),
+  ).toHaveCount(0);
+  const utilitiesSummary = dialog
+    .getByRole("table")
+    .filter({
+      has: page.getByRole("columnheader", { name: "Surface counts by status" }),
+    })
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: "Utilities" }) });
+  await expect(utilitiesSummary).toContainText("1 Feasible · 1 Unscored");
   await expect(
     dialog.getByText(
       "The building load check needs a building load-bearing limit.",
     ),
   ).toBeVisible();
-  await expect(
-    dialog.getByText(/The workbook default is unresolved/),
-  ).toBeVisible();
+  const utilitySlopeWarning = dialog
+    .getByRole("listitem")
+    .filter({ hasText: /Utilities.*The Roof slope rule needs/ });
+  await expect(utilitySlopeWarning).toBeVisible();
 
   await act("Building", "setValue", ["Building empty"]);
   await expect(dialog.getByText("No LoD2.2 roof surfaces.")).toBeVisible();
@@ -1060,69 +1065,52 @@ test("explains building, surface, and combination assessments after import", asy
     .getByRole("row")
     .filter({ hasText: /Utilities.*certainty/ });
   await expect(utilities).toContainText("Feasible · 100%");
-  await expect(utilities).toContainText("mr_roof-gradient 0.4 °");
+  await expect(utilities).toContainText("mr_roof-gradient 0.4 degrees");
   await expect(utilities).toContainText("3 points");
-  await expect(dialog.getByText("Roof type · flat")).toBeVisible();
-  await expect(
-    dialog.getByText(/The workbook default is unresolved/),
-  ).toHaveCount(0);
+  await expect(utilitySlopeWarning).toHaveCount(0);
 
-  await act("Functions for combination", "setValue", [
-    ["Nature · semi-intensive", "Energy"],
-  ]);
-  await expect(
-    dialog.getByText("Nature · semi-intensive · 63% coverage"),
-  ).toBeVisible();
-  await expect(dialog.getByText("Energy · 37% coverage")).toBeVisible();
-  await expect(
-    dialog.getByText("Peak structural load · 4 points · Incomplete"),
-  ).toBeVisible();
-  await expect(
-    dialog.getByText("Combined area check · Incomplete · 10 m² observed"),
-  ).toBeVisible();
-  await expect(
-    dialog.getByText("The combined area check needs approved area limits."),
-  ).toBeVisible();
-
-  const parameters = dialog.getByRole("group", { name: "Slope (°)" });
+  await act("Rooftop function", "setValue", ["Energy"]);
+  const irradiance = dialog.getByRole("group", {
+    name: "Solar irradiance (kWh/m²)",
+  });
+  await expect(irradiance).toBeVisible();
+  await act("Rooftop function", "setValue", ["Utilities"]);
+  await expect(irradiance).toHaveCount(0);
+  const parameters = dialog.getByRole("group", {
+    name: "Roof slope (degrees)",
+  });
+  const utilityControls = await page.evaluate(() =>
+    window.appTools.get("snapshot")({}),
+  );
+  const utilityEntries = utilityControls.structuredContent ?? utilityControls;
   for (const [label, value] of [
+    ["Lower cutoff", "0"],
     ["Lower bound", "0"],
     ["Upper bound", "60"],
-    ["Margin below", "0"],
-    ["Margin above", "5"],
+    ["Upper cutoff", "65"],
   ]) {
-    const name = `Slope ${label}`;
+    const name = `Roof slope ${label}`;
     await expect(parameters.getByRole("textbox", { name })).toHaveValue(value);
-    expect(entries.find((entry) => entry.label === name)?.actions).toContain(
-      "setValue",
-    );
+    expect(
+      utilityEntries.find((entry) => entry.label === name)?.actions,
+    ).toContain("setValue");
   }
-  await act("Rooftop function", "setValue", ["Energy"]);
-  await expect(
-    dialog.getByText("Scoring rules for Energy are pending."),
-  ).toBeVisible();
-  await expect(parameters).toHaveCount(0);
-  await act("Rooftop function", "setValue", ["Utilities"]);
 
-  await act("Slope Lower bound", "setValue", [2]);
-  const margin = parameters.getByRole("textbox", {
-    name: "Slope Margin below",
+  await act("Roof slope Lower bound", "setValue", [2]);
+  const cutoff = parameters.getByRole("textbox", {
+    name: "Roof slope Upper cutoff",
   });
-  await margin.fill("2");
-  await margin.press("Tab");
-  await act("Roof type for parameters", "setValue", ["Sloped"]);
-  await expect(
-    parameters.getByRole("textbox", { name: "Slope Lower bound" }),
-  ).toHaveValue("0");
+  await cutoff.fill("64");
+  await cutoff.press("Tab");
   await act("Apply parameters", "press");
   await expect(utilities).toContainText("Weak · 20%");
-  await expect(dialog.getByText("1 Weak · 1 Incomplete")).toBeVisible();
+  await expect(utilities).toContainText("Cutoffs 0–64");
+  await expect(utilitiesSummary).toContainText("1 Weak · 1 Unscored");
 
-  await act("Roof type for parameters", "setValue", ["Flat"]);
-  await act("Slope Upper bound", "setValue", [1]);
+  await act("Roof slope Upper bound", "setValue", [1]);
   await act("Apply parameters", "press");
   await expect(
-    dialog.getByText(/lower bound at or below the upper bound/),
+    dialog.getByText(/Enter four numbers in ascending order/),
   ).toBeVisible();
   await expect(utilities).toContainText("Weak · 20%");
 

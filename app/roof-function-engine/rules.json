@@ -12,12 +12,30 @@
       "colour": "dark green",
       "label": "Nature · intensive"
     },
-    "water": { "colour": "blue", "label": "Water" },
-    "energy": { "colour": "yellow", "label": "Energy" },
-    "social": { "colour": "red", "label": "Social" },
-    "mobility": { "colour": "orange", "label": "Mobility" },
-    "densification": { "colour": "purple", "label": "Densification" },
-    "utilities": { "colour": "grey", "label": "Utilities" }
+    "water": {
+      "colour": "blue",
+      "label": "Water"
+    },
+    "energy": {
+      "colour": "yellow",
+      "label": "Energy"
+    },
+    "social": {
+      "colour": "red",
+      "label": "Social"
+    },
+    "mobility": {
+      "colour": "orange",
+      "label": "Mobility"
+    },
+    "densification": {
+      "colour": "purple",
+      "label": "Densification"
+    },
+    "utilities": {
+      "colour": "grey",
+      "label": "Utilities"
+    }
   },
   "trapezoidPointOrder": [
     "lowerLimitMinusMarginBelow",
@@ -27,7 +45,8 @@
   ],
   "feasibilityThreshold": 0.5,
   "criteria": {
-    "Roof area": {
+    "roof-area": {
+      "label": "Roof area",
       "unit": "m²",
       "source": {
         "scope": "RoofSurface",
@@ -55,7 +74,8 @@
         "utilities": [0, 0, 999999, 999999]
       }
     },
-    "Roof height": {
+    "roof-height": {
+      "label": "Roof height",
       "unit": "m",
       "source": {
         "scope": "RoofSurface",
@@ -81,7 +101,8 @@
         "utilities": [0, 0, 999999, 999999]
       }
     },
-    "Roof compactness": {
+    "roof-compactness": {
+      "label": "Roof compactness",
       "unit": "–",
       "source": {
         "scope": "RoofSurface",
@@ -110,7 +131,8 @@
         "utilities": [-0.3, 0.2, 999999, 999999.5]
       }
     },
-    "Roof slope": {
+    "roof-slope": {
+      "label": "Roof slope",
       "unit": "degrees",
       "source": {
         "scope": "RoofSurface",
@@ -139,7 +161,8 @@
         "utilities": [0, 0, 60, 65]
       }
     },
-    "Sun hours on roof": {
+    "sun-hours-on-roof": {
+      "label": "Sun hours on roof",
       "unit": "hours",
       "source": {
         "scope": "RoofSurface",
@@ -158,7 +181,8 @@
         "utilities": [0, 0, 99, 99]
       }
     },
-    "Solar irradiance": {
+    "solar-irradiance": {
+      "label": "Solar irradiance",
       "unit": "kWh/m²",
       "source": {
         "scope": "RoofSurface",
@@ -177,7 +201,8 @@
         "utilities": [0, 0, 9999, 9999]
       }
     },
-    "Load-bearing capacity": {
+    "load-bearing-capacity": {
+      "label": "Load-bearing capacity",
       "unit": "score 0+",
       "source": {
         "scope": "Building",
@@ -208,7 +233,8 @@
     }
   },
   "preferences": {
-    "View from roof": {
+    "view-from-roof": {
+      "label": "View from roof",
       "unit": "degrees",
       "source": {
         "scope": "Building",
@@ -220,7 +246,8 @@
         "densification": [-45, 45, null, null]
       }
     },
-    "Roof visibility": {
+    "roof-visibility": {
+      "label": "Roof visibility",
       "unit": "–",
       "source": {
         "scope": "Building",
@@ -240,89 +267,149 @@
         "utilities": [0, 0, 0, 0]
       }
     },
-    "Building typology": {
+    "building-typology": {
+      "label": "Building typology",
       "source": {
         "scope": "Building",
         "attribute": "+building-type",
         "issue": "The CityJSON building type categories cover housing forms only and do not identify all workbook typologies."
       },
       "appliesTo": ["mobility", "densification"],
-      "scores": {
-        "Single-family home, pitched roof": {
-          "mobility": 0.2
+      "categories": [
+        {
+          "workbookValue": "Single-family home, pitched roof",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Single-family home, flat roof": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Single-family home, flat roof",
+          "sourceValues": ["detached", "semi-detached", "terraced"],
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Small rear extension": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Small rear extension",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Large rear extension": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Large rear extension",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "School building": {
-          "densification": 0.2
+        {
+          "workbookValue": "School building",
+          "scores": {
+            "densification": 0.2
+          }
         },
-        "Urban office / hospitality block": {
-          "densification": 0.2
+        {
+          "workbookValue": "Urban office / hospitality block",
+          "scores": {
+            "densification": 0.2
+          }
         },
-        "Apartment building": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Apartment building",
+          "sourceValues": ["apartment"],
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Block of flats": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Block of flats",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Large urban block": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Large urban block",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Mid-rise tower": {
-          "mobility": 0.2
+        {
+          "workbookValue": "Mid-rise tower",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "High-rise tower": {
-          "mobility": 0.2
+        {
+          "workbookValue": "High-rise tower",
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "Industrial": {
-          "densification": 0.2
+        {
+          "workbookValue": "Industrial",
+          "scores": {
+            "densification": 0.2
+          }
         },
-        "Unknown (NULL)": {
-          "mobility": 0,
-          "densification": 0
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {
+            "mobility": 0,
+            "densification": 0
+          }
         }
-      },
-      "valueMap": {
-        "detached": "Single-family home, flat roof",
-        "semi-detached": "Single-family home, flat roof",
-        "terraced": "Single-family home, flat roof",
-        "apartment": "Apartment building"
-      }
+      ]
     },
-    "Energy label": {
+    "energy-label": {
+      "label": "Energy label",
       "source": {
         "scope": "Building",
         "attribute": "+building-energy-label"
       },
       "appliesTo": [],
-      "scores": {
-        "LabelA": {},
-        "LabelB": {},
-        "LabelC": {},
-        "LabelD": {},
-        "LabelE": {},
-        "LabelF": {},
-        "LabelG": {},
-        "Unknown (NULL)": {}
-      },
-      "valueMap": {
-        "A": "LabelA",
-        "B": "LabelB",
-        "C": "LabelC",
-        "D": "LabelD",
-        "E": "LabelE",
-        "F": "LabelF",
-        "G": "LabelG"
-      }
+      "categories": [
+        {
+          "workbookValue": "LabelA",
+          "sourceValues": ["A"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelB",
+          "sourceValues": ["B"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelC",
+          "sourceValues": ["C"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelD",
+          "sourceValues": ["D"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelE",
+          "sourceValues": ["E"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelF",
+          "sourceValues": ["F"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "LabelG",
+          "sourceValues": ["G"],
+          "scores": {}
+        },
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {}
+        }
+      ]
     },
-    "Building heritage status": {
+    "building-heritage-status": {
+      "label": "Building heritage status",
       "source": {
         "scope": "Building",
         "attribute": "+building-monument",
@@ -338,89 +425,131 @@
         "mobility",
         "densification"
       ],
-      "scores": {
-        "national monument (rijksmonument)": {
-          "nature-extensive": 0.2,
-          "nature-semi-intensive": 0.2,
-          "nature-intensive": 0.2,
-          "water": 0.2,
-          "energy": 0.2,
-          "social": 0.2,
-          "mobility": 0,
-          "densification": 0
+      "categories": [
+        {
+          "workbookValue": "national monument (rijksmonument)",
+          "sourceValues": ["true"],
+          "scores": {
+            "nature-extensive": 0.2,
+            "nature-semi-intensive": 0.2,
+            "nature-intensive": 0.2,
+            "water": 0.2,
+            "energy": 0.2,
+            "social": 0.2,
+            "mobility": 0,
+            "densification": 0
+          }
         },
-        "municipal monument (gemeentelijk monument)": {
-          "nature-extensive": 0.2,
-          "nature-semi-intensive": 0.2,
-          "nature-intensive": 0.2,
-          "water": 0.2,
-          "energy": 0.2,
-          "social": 0.2,
-          "mobility": 0,
-          "densification": 0
+        {
+          "workbookValue": "municipal monument (gemeentelijk monument)",
+          "scores": {
+            "nature-extensive": 0.2,
+            "nature-semi-intensive": 0.2,
+            "nature-intensive": 0.2,
+            "water": 0.2,
+            "energy": 0.2,
+            "social": 0.2,
+            "mobility": 0,
+            "densification": 0
+          }
         },
-        "future monument (toekomstig monument)": {
-          "nature-extensive": 0.2,
-          "nature-semi-intensive": 0.2,
-          "nature-intensive": 0.2,
-          "water": 0.2,
-          "energy": 0.2,
-          "social": 0.2,
-          "mobility": 0,
-          "densification": 0
+        {
+          "workbookValue": "future monument (toekomstig monument)",
+          "scores": {
+            "nature-extensive": 0.2,
+            "nature-semi-intensive": 0.2,
+            "nature-intensive": 0.2,
+            "water": 0.2,
+            "energy": 0.2,
+            "social": 0.2,
+            "mobility": 0,
+            "densification": 0
+          }
         },
-        "protected cityscape (beschermd stadsgezicht)": {
-          "energy": 0.8,
-          "social": 0.8,
-          "mobility": 0.8,
-          "densification": 0.5
+        {
+          "workbookValue": "protected cityscape (beschermd stadsgezicht)",
+          "scores": {
+            "energy": 0.8,
+            "social": 0.8,
+            "mobility": 0.8,
+            "densification": 0.5
+          }
         },
-        "Unknown (NULL)": {},
-        "Not a monument": {}
-      },
-      "valueMap": {
-        "true": "national monument (rijksmonument)",
-        "false": "Not a monument"
-      }
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Not a monument",
+          "sourceValues": ["false"],
+          "scores": {}
+        }
+      ]
     },
-    "Ownership": {
+    "ownership": {
+      "label": "Ownership",
       "source": {
         "scope": "Building",
         "attribute": "+building-ownership",
         "issue": "Some CityJSON owner types have no unambiguous workbook ownership category."
       },
       "appliesTo": ["mobility", "densification"],
-      "scores": {
-        "business": {},
-        "public": {},
-        "residential_corporation": {
-          "mobility": 0.2
+      "categories": [
+        {
+          "workbookValue": "business",
+          "sourceValues": [
+            "corporate real estate owner",
+            "industrial property owner"
+          ],
+          "scores": {}
         },
-        "residential_owner occupier": {
-          "mobility": 0.2
+        {
+          "workbookValue": "public",
+          "sourceValues": ["municipal real estate owner"],
+          "scores": {}
         },
-        "residential_private": {
-          "mobility": 0.2
+        {
+          "workbookValue": "residential_corporation",
+          "sourceValues": ["housing corporation"],
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "residential_public": {},
-        "residential_unknown": {
-          "mobility": 0.5,
-          "densification": 0.5
+        {
+          "workbookValue": "residential_owner occupier",
+          "sourceValues": ["private individual homeowner"],
+          "scores": {
+            "mobility": 0.2
+          }
         },
-        "unknown": {
-          "mobility": 0.5,
-          "densification": 0.5
+        {
+          "workbookValue": "residential_private",
+          "scores": {
+            "mobility": 0.2
+          }
+        },
+        {
+          "workbookValue": "residential_public",
+          "scores": {}
+        },
+        {
+          "workbookValue": "residential_unknown",
+          "scores": {
+            "mobility": 0.5,
+            "densification": 0.5
+          }
+        },
+        {
+          "workbookValue": "unknown",
+          "scores": {
+            "mobility": 0.5,
+            "densification": 0.5
+          }
         }
-      },
-      "valueMap": {
-        "corporate real estate owner": "business",
-        "industrial property owner": "business",
-        "housing corporation": "residential_corporation",
-        "municipal real estate owner": "public",
-        "private individual homeowner": "residential_owner occupier"
-      }
+      ]
     },
-    "Distance to green corridor": {
+    "distance-to-green-corridor": {
+      "label": "Distance to green corridor",
       "unit": "m",
       "source": {
         "scope": "Building",
@@ -438,7 +567,8 @@
         "nature-intensive": [0, 0, 30, 60]
       }
     },
-    "Flood risk": {
+    "flood-risk": {
+      "label": "Flood risk",
       "source": {
         "scope": "Building",
         "attribute": null,
@@ -450,30 +580,46 @@
         "nature-intensive",
         "water"
       ],
-      "scores": {
-        "Flood1": {},
-        "Flood2": {},
-        "Flood3": {
-          "nature-extensive": 0.8,
-          "nature-semi-intensive": 0.8,
-          "nature-intensive": 0.8,
-          "water": 0.8
+      "categories": [
+        {
+          "workbookValue": "Flood1",
+          "scores": {}
         },
-        "Flood4": {
-          "nature-extensive": 0.8,
-          "nature-semi-intensive": 0.8,
-          "nature-intensive": 0.8,
-          "water": 0.8
+        {
+          "workbookValue": "Flood2",
+          "scores": {}
         },
-        "Unknown (NULL)": {
-          "nature-extensive": 0.5,
-          "nature-semi-intensive": 0.5,
-          "nature-intensive": 0.5,
-          "water": 0.5
+        {
+          "workbookValue": "Flood3",
+          "scores": {
+            "nature-extensive": 0.8,
+            "nature-semi-intensive": 0.8,
+            "nature-intensive": 0.8,
+            "water": 0.8
+          }
+        },
+        {
+          "workbookValue": "Flood4",
+          "scores": {
+            "nature-extensive": 0.8,
+            "nature-semi-intensive": 0.8,
+            "nature-intensive": 0.8,
+            "water": 0.8
+          }
+        },
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {
+            "nature-extensive": 0.5,
+            "nature-semi-intensive": 0.5,
+            "nature-intensive": 0.5,
+            "water": 0.5
+          }
         }
-      }
+      ]
     },
-    "Heat island effect": {
+    "heat-island-effect": {
+      "label": "Heat island effect",
       "unit": "°C",
       "source": {
         "scope": "Building",
@@ -493,7 +639,8 @@
         "water": [0, 2, null, null]
       }
     },
-    "Protected area (heritage)": {
+    "protected-area-heritage": {
+      "label": "Protected area (heritage)",
       "source": {
         "scope": "Building",
         "attribute": "+zone-heritage",
@@ -509,76 +656,112 @@
         "mobility",
         "densification"
       ],
-      "scores": {
-        "World Heritage (wereld erfgoed)": {
-          "nature-extensive": 0.5,
-          "nature-semi-intensive": 0.5,
-          "nature-intensive": 0.5,
-          "water": 0.5,
-          "energy": 0.2,
-          "social": 0.2,
-          "mobility": 0.2,
-          "densification": 0
+      "categories": [
+        {
+          "workbookValue": "World Heritage (wereld erfgoed)",
+          "scores": {
+            "nature-extensive": 0.5,
+            "nature-semi-intensive": 0.5,
+            "nature-intensive": 0.5,
+            "water": 0.5,
+            "energy": 0.2,
+            "social": 0.2,
+            "mobility": 0.2,
+            "densification": 0
+          }
         },
-        "national monuments (rijksmonumenten)": {
-          "nature-extensive": 0.5,
-          "nature-semi-intensive": 0.5,
-          "nature-intensive": 0.5,
-          "water": 0.5,
-          "energy": 0.5,
-          "social": 0.5,
-          "mobility": 0.5,
-          "densification": 0.2
+        {
+          "workbookValue": "national monuments (rijksmonumenten)",
+          "scores": {
+            "nature-extensive": 0.5,
+            "nature-semi-intensive": 0.5,
+            "nature-intensive": 0.5,
+            "water": 0.5,
+            "energy": 0.5,
+            "social": 0.5,
+            "mobility": 0.5,
+            "densification": 0.2
+          }
         },
-        "protected urban and village areas (stads- en dorpsgezichten)": {
-          "energy": 0.8,
-          "social": 0.8,
-          "mobility": 0.8,
-          "densification": 0.5
+        {
+          "workbookValue": "protected urban and village areas (stads- en dorpsgezichten)",
+          "scores": {
+            "energy": 0.8,
+            "social": 0.8,
+            "mobility": 0.8,
+            "densification": 0.5
+          }
         },
-        "Unknown (NULL)": {},
-        "Outside protected areas": {}
-      },
-      "valueMap": {
-        "false": "Outside protected areas"
-      }
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Outside protected areas",
+          "sourceValues": ["false"],
+          "scores": {}
+        }
+      ]
     },
-    "Public transport accessibility": {
+    "public-transport-accessibility": {
+      "label": "Public transport accessibility",
       "source": {
         "scope": "Building",
         "attribute": null,
         "issue": "The CityJSON Building schema has no public transport accessibility attribute."
       },
       "appliesTo": ["mobility", "densification"],
-      "scores": {
-        "Transport1": {},
-        "Transport2": {
-          "mobility": 0.9,
-          "densification": 0.9
+      "categories": [
+        {
+          "workbookValue": "Transport1",
+          "scores": {}
         },
-        "Transport3": {
-          "mobility": 0.8,
-          "densification": 0.8
+        {
+          "workbookValue": "Transport2",
+          "scores": {
+            "mobility": 0.9,
+            "densification": 0.9
+          }
         },
-        "Transport4": {
-          "mobility": 0.7,
-          "densification": 0.7
+        {
+          "workbookValue": "Transport3",
+          "scores": {
+            "mobility": 0.8,
+            "densification": 0.8
+          }
         },
-        "Transport5": {
-          "mobility": 0.6,
-          "densification": 0.6
+        {
+          "workbookValue": "Transport4",
+          "scores": {
+            "mobility": 0.7,
+            "densification": 0.7
+          }
         },
-        "Transport6": {
-          "mobility": 0.5,
-          "densification": 0.5
+        {
+          "workbookValue": "Transport5",
+          "scores": {
+            "mobility": 0.6,
+            "densification": 0.6
+          }
         },
-        "Unknown (NULL)": {
-          "mobility": 0.2,
-          "densification": 0.2
+        {
+          "workbookValue": "Transport6",
+          "scores": {
+            "mobility": 0.5,
+            "densification": 0.5
+          }
+        },
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {
+            "mobility": 0.2,
+            "densification": 0.2
+          }
         }
-      }
+      ]
     },
-    "Access to public space": {
+    "access-to-public-space": {
+      "label": "Access to public space",
       "unit": "–",
       "source": {
         "scope": "Building",
@@ -590,7 +773,8 @@
         "social": [0, 0, 0.2, 1]
       }
     },
-    "WOZ value (property tax valuation)": {
+    "woz-value": {
+      "label": "WOZ value (property tax valuation)",
       "unit": "× € 1,000",
       "source": {
         "scope": "Building",
@@ -600,28 +784,68 @@
       "appliesTo": [],
       "trapezoids": {}
     },
-    "Area type": {
+    "area-type": {
+      "label": "Area type",
       "source": {
         "scope": "Building",
         "attribute": "+urban-district-type",
         "issue": "The CityJSON district categories use a coarser classification than the workbook’s area types."
       },
       "appliesTo": [],
-      "scores": {
-        "Historical city center": {},
-        "Modern city center": {},
-        "Village center": {},
-        "Neighborhood center": {},
-        "Urban residential": {},
-        "Urban green residential": {},
-        "Green residential": {},
-        "Industrial and services": {},
-        "Parks": {},
-        "Sport facilities": {},
-        "Rural areas": {},
-        "Unused areas": {},
-        "Unknown (NULL)": {}
-      }
+      "categories": [
+        {
+          "workbookValue": "Historical city center",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Modern city center",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Village center",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Neighborhood center",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Urban residential",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Urban green residential",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Green residential",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Industrial and services",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Parks",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Sport facilities",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Rural areas",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Unused areas",
+          "scores": {}
+        },
+        {
+          "workbookValue": "Unknown (NULL)",
+          "scores": {}
+        }
+      ]
     }
   }
 }

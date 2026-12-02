@@ -48,7 +48,7 @@ function missingLoadBearingCapacity(buildingId) {
  * available capacity.
  */
 export function checkBuildingLoad(building, rules = defaultRoofRules) {
-  const rule = rules.criteria["Load-bearing capacity"];
+  const rule = rules.criteria["load-bearing-capacity"];
   const availableCapacity = normalizeLoadBearingCapacity(
     building.attributes?.[rule.source.attribute],
   );

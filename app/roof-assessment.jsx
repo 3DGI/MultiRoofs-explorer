@@ -143,13 +143,13 @@ function TrapezoidEditor({ appliedRules, onApply }) {
 
   function applyParameters(event) {
     event.preventDefault();
-    for (const [criterion, rule] of surfaceCriteria) {
+    for (const [, rule] of surfaceCriteria) {
       for (const key of rule.appliesTo) {
         if (!isTrapezoid(rule.trapezoids[key])) {
           setSelectedFunction(key);
           setFeedback({
             error: true,
-            text: `${functionLabel(key)} · ${criterion}. Enter four numbers in ascending order, allowing equal values.`,
+            text: `${functionLabel(key)} · ${rule.label}. Enter four numbers in ascending order, allowing equal values.`,
           });
           return;
         }
@@ -183,7 +183,7 @@ function TrapezoidEditor({ appliedRules, onApply }) {
           .map(([criterion, rule]) => (
             <TrapezoidParameters
               key={criterion}
-              criterion={criterion}
+              criterion={rule.label}
               unit={rule.unit}
               points={rule.trapezoids[selectedFunction]}
               onChange={(parameterIndex, value) =>

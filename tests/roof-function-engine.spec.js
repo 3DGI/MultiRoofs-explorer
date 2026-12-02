@@ -481,19 +481,19 @@ test("computes rounded rule coverage and labels it at the workbook thresholds", 
 test("scores the roof area ramp and respects the criterion's applicable functions", () => {
   expect(
     [47.1, 35, 999999, 1000000].map((area) =>
-      fuzzyMembership("mobility", "Roof area", area),
+      fuzzyMembership("mobility", "roof-area", area),
     ),
   ).toEqual([0.81, 0, 1, 0]);
   expect(fuzzyMembership("utilities", "Roof area", 47.1)).toBeNull();
 });
 
 test("applies an edited criterion to only its selected function", () => {
-  const slope = defaultRules.criteria["Roof slope"];
+  const slope = defaultRules.criteria["roof-slope"];
   const rules = {
     ...defaultRules,
     criteria: {
       ...defaultRules.criteria,
-      "Roof slope": {
+      "roof-slope": {
         ...slope,
         trapezoids: { ...slope.trapezoids, utilities: [0, 2, 60, 65] },
       },
@@ -541,7 +541,9 @@ test("keeps provisional scores, absent evidence and known failures distinct", ()
       .filter(
         ({ functionKey, rule }) =>
           functionKey === "energy" &&
-          Object.hasOwn(defaultRules.criteria, rule),
+          Object.values(defaultRules.criteria).some(
+            ({ label }) => label === rule,
+          ),
       )
       .map(({ surfaceIndex, missingInput, reason }) => [
         surfaceIndex,

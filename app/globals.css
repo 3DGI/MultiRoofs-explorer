@@ -991,6 +991,12 @@
   padding-inline-start: 0.625rem;
 }
 
+.attribute-menu .legend-swatch {
+  flex: none;
+  border-color: var(--app-muted);
+  border-radius: 50%;
+}
+
 .attribute-menu
   [data-slot="tree-item"]:focus-visible
   > [data-slot="tree-label"] {

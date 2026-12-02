@@ -1163,18 +1163,19 @@ test("uses the configured palette for each rooftop function", async ({
     await tree.getByRole("treeitem", { name, exact: true }).click();
   }
 
+  const functions = [
+    ["Nature · extensive", "Greens", "rgb(130, 199, 53)"],
+    ["Nature · semi-intensive", "Greens", "rgb(34, 148, 71)"],
+    ["Nature · intensive", "Greens", "rgb(0, 86, 51)"],
+    ["Energy", "YlOrBr", "rgb(254, 196, 79)"],
+    ["Social", "Reds", "rgb(206, 24, 82)"],
+    ["Mobility", "Oranges", "rgb(244, 124, 19)"],
+    ["Densification", "Purples", "rgb(139, 48, 232)"],
+    ["Utilities", "Greys", "rgb(133, 137, 143)"],
+    ["Water", "Blues", "rgb(0, 123, 215)"],
+  ];
   const backgrounds = new Set();
-  for (const [name, expected] of [
-    ["Nature · extensive", "Greens"],
-    ["Nature · semi-intensive", "Greens"],
-    ["Nature · intensive", "Greens"],
-    ["Energy", "Yellows"],
-    ["Social", "Reds"],
-    ["Mobility", "Oranges"],
-    ["Densification", "Purples"],
-    ["Utilities", "Greys"],
-    ["Water", "Blues"],
-  ]) {
+  for (const [name, expected] of functions) {
     await selectFunction(name);
     await expect(palette).toHaveText(expected);
     await expect(preview).toHaveCSS("background-image", /linear-gradient/);
@@ -1186,20 +1187,38 @@ test("uses the configured palette for each rooftop function", async ({
   }
   expect(backgrounds.size).toBe(7);
 
+  await field.press("Enter");
+  await expect(tree.locator(".legend-swatch")).toHaveCount(9);
+  for (const [name, , accent] of functions) {
+    await expect(
+      tree
+        .getByRole("treeitem", { name, exact: true })
+        .locator(".legend-swatch"),
+    ).toHaveCSS("background-color", accent);
+  }
+  const search = page.getByRole("textbox", { name: "Search attributes" });
+  await search.fill("energy");
+  await expect(
+    tree
+      .getByRole("treeitem", { name: "Energy", exact: true })
+      .locator(".legend-swatch"),
+  ).toHaveCSS("background-color", "rgb(254, 196, 79)");
+  await search.press("Escape");
+
   const result = await page.evaluate(() =>
     window.appTools.get("act")({
-      steps: [{ ref: "Color palette", action: "setValue", args: ["Yellows"] }],
+      steps: [{ ref: "Color palette", action: "setValue", args: ["YlOrBr"] }],
     }),
   );
   expect(
     result.structuredContent?.ok ?? result.ok,
     JSON.stringify(result),
   ).toBe(true);
-  await expect(palette).toHaveText("Yellows");
+  await expect(palette).toHaveText("YlOrBr");
   await selectFunction("Utilities");
   await expect(palette).toHaveText("Greys");
   await selectFunction("Water");
-  await expect(palette).toHaveText("Yellows");
+  await expect(palette).toHaveText("YlOrBr");
 });
 
 test("colors object and semantic surface fields and resets on replacement", async ({
@@ -1467,6 +1486,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
 
   await palette.press("Enter");
   const paletteMenu = page.locator(".colormap-menu");
+  await expect(
+    paletteMenu.getByRole("option", { name: "Yellows", exact: true }),
+  ).toHaveCount(0);
   const sequential = paletteMenu.getByRole("group", { name: "Sequential 1" });
   await expect(sequential.getByRole("option")).toHaveText([
     "Greys",

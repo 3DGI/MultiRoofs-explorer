@@ -78,11 +78,7 @@ import {
   getContinuousAttributeColorMapColors,
 } from "vimoc/colors";
 import { defaultModelColors, missingAttributeColor } from "./model-colors";
-import {
-  rooftopColorMapByColour,
-  rooftopColorMapColors,
-  rooftopColorMapGroup,
-} from "./roof-function-colormaps";
+import { rooftopStyleByColour } from "./roof-function-colormaps";
 import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const formatBound = new Intl.NumberFormat("en", {
@@ -161,13 +157,15 @@ function fieldGroups(dataset) {
     const metadata = Object.hasOwn(functionMetadata, key)
       ? functionMetadata[key]
       : undefined;
+    const style = rooftopStyleByColour.get(metadata?.colour);
     return {
       key,
       scope: "surface",
       value: `${rooftopFunctionGroup}/${key}`,
       label: metadata?.label ?? key,
       rooftopFunction: true,
-      defaultPalette: rooftopColorMapByColour.get(metadata?.colour),
+      defaultPalette: style?.palette,
+      accentColor: style?.accent,
     };
   });
   if (functionFields.length) {
@@ -243,13 +241,6 @@ function rampBackground(colors, range) {
     return `${color} ${(100 * position) / rangeSteps}%`;
   });
   return `linear-gradient(var(--ramp-direction), ${stops.join(", ")})`;
-}
-
-function paletteOptionPreview(id) {
-  const colors = rooftopColorMapColors.get(id);
-  return colors
-    ? rampBackground(colors, fullRange)
-    : (getColorMapPreviewBackground(id) ?? undefined);
 }
 
 function palettePreview(model, colors) {
@@ -616,6 +607,17 @@ function CategoryCount({ count, maxCount }) {
   );
 }
 
+function renderFieldItem(item) {
+  return (
+    <TreeItem key={item.value} value={item.value}>
+      <TreeItemLabel>
+        {item.accentColor && <ColorSwatch color={item.accentColor} />}
+        {item.label}
+      </TreeItemLabel>
+    </TreeItem>
+  );
+}
+
 function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
   const compactMenu = useSyncExternalStore(
     subscribeToCompactMenu,
@@ -709,11 +711,7 @@ function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
             expandOnPress
           >
             {results
-              ? results.map((item) => (
-                  <TreeItem key={item.value} value={item.value}>
-                    <TreeItemLabel>{item.label}</TreeItemLabel>
-                  </TreeItem>
-                ))
+              ? results.map(renderFieldItem)
               : groups.map((group) => {
                   const Icon = groupIcons[group.value];
                   return (
@@ -724,11 +722,7 @@ function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
                         <TreeItemIndicator />
                       </TreeItemLabel>
                       <TreeGroup>
-                        {group.children.map((item) => (
-                          <TreeItem key={item.value} value={item.value}>
-                            <TreeItemLabel>{item.label}</TreeItemLabel>
-                          </TreeItem>
-                        ))}
+                        {group.children.map(renderFieldItem)}
                       </TreeGroup>
                     </TreeItem>
                   );
@@ -775,9 +769,7 @@ export function AttributeColormap({ dataset, layer }) {
   const band = bands[field?.value] ?? null;
   const random = randomSettings[field?.value] ?? defaultRandomColors;
   const colors = useMemo(() => {
-    const stops =
-      rooftopColorMapColors.get(palette) ??
-      getContinuousAttributeColorMapColors(palette);
+    const stops = getContinuousAttributeColorMapColors(palette);
     return kind === "continuous" && reversed ? stops.toReversed() : stops;
   }, [kind, palette, reversed]);
   const model = useMemo(() => {
@@ -891,14 +883,17 @@ export function AttributeColormap({ dataset, layer }) {
                   align="start"
                   sideOffset={6}
                 >
-                  {[...palettesForField, rooftopColorMapGroup].map((group) => (
+                  {palettesForField.map((group) => (
                     <SelectGroup key={group.label}>
                       <SelectGroupLabel>{group.label}</SelectGroupLabel>
                       {group.options.map((id) => (
                         <SelectItem key={id} value={id}>
                           <span
                             className="palette-sample"
-                            style={{ background: paletteOptionPreview(id) }}
+                            style={{
+                              background:
+                                getColorMapPreviewBackground(id) ?? undefined,
+                            }}
                           />
                           {formatColorMapName(id)}
                         </SelectItem>

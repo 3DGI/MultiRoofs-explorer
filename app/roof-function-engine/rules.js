@@ -1,3 +1,5 @@
+import rules from "./rules.json" with { type: "json" };
+
 export const roofFunctionKeys = [
   "green-light",
   "green-mid",
@@ -9,6 +11,40 @@ export const roofFunctionKeys = [
   "densification",
   "utilities",
 ];
+
+const roofSlope = rules.criteria["Roof slope"];
+const [lowerEdge, lower, upper, upperEdge] = roofSlope.trapezoids.utilities;
+const utilitiesSlope = [lower, upper, lower - lowerEdge, upperEdge - upper];
+
+export const defaultRoofRules = {
+  flatRoofMaxGradient: 10,
+  feasibilityThreshold: 0.5,
+  functionMetadata: {
+    "green-light": { label: "Nature · extensive", loadPoints: 3 },
+    "green-mid": { label: "Nature · semi-intensive", loadPoints: 4 },
+    "green-dark": { label: "Nature · intensive", loadPoints: 5 },
+    water: { label: "Water", loadPoints: 3 },
+    energy: { label: "Energy", loadPoints: 2 },
+    social: { label: "Social", loadPoints: 6 },
+    mobility: { label: "Mobility", loadPoints: 7 },
+    densification: { label: "Densification", loadPoints: 9 },
+    utilities: { label: "Utilities", loadPoints: 3 },
+  },
+  functions: {
+    utilities: {
+      surfaceRequirements: [
+        {
+          attribute: roofSlope.source.attribute,
+          label: "Slope",
+          unit: "°",
+          flat: utilitiesSlope,
+          sloped: utilitiesSlope.slice(),
+          missingDefault: "disputed",
+        },
+      ],
+    },
+  },
+};
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);

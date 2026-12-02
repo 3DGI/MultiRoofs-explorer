@@ -156,9 +156,9 @@ function multiRoofsContract() {
       if (!extension) {
         throw new Error("CityJSON must declare the multiroofs extension.");
       }
-      if (extension.version !== "0.3.0") {
+      if (extension.version !== "0.4.0") {
         throw new Error(
-          'CityJSON must declare extensions.multiroofs.version as "0.3.0".',
+          'CityJSON must declare extensions.multiroofs.version as "0.4.0".',
         );
       }
 

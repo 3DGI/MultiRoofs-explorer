@@ -1,45 +1,200 @@
 {
-  "flatRoofMaxGradient": 10,
-  "feasibilityThreshold": 0.5,
-  "functionMetadata": {
-    "green-light": {
-      "label": "Nature · extensive",
-      "colour": "light green",
-      "loadPoints": 3
-    },
-    "green-mid": {
-      "label": "Nature · semi-intensive",
-      "colour": "mid green",
-      "loadPoints": 4
-    },
-    "green-dark": {
-      "label": "Nature · intensive",
-      "colour": "dark green",
-      "loadPoints": 5
-    },
-    "water": { "label": "Water", "colour": "blue", "loadPoints": 3 },
-    "energy": { "label": "Energy", "colour": "yellow", "loadPoints": 2 },
-    "social": { "label": "Social", "colour": "red", "loadPoints": 6 },
-    "mobility": { "label": "Mobility", "colour": "orange", "loadPoints": 7 },
-    "densification": {
-      "label": "Densification",
-      "colour": "purple",
-      "loadPoints": 9
-    },
-    "utilities": { "label": "Utilities", "colour": "grey", "loadPoints": 3 }
+  "colourToFunction": {
+    "light green": "nature-extensive",
+    "mid green": "nature-semi-intensive",
+    "dark green": "nature-intensive",
+    "blue": "water",
+    "yellow": "energy",
+    "red": "social",
+    "orange": "mobility",
+    "purple": "densification",
+    "grey": "utilities"
   },
-  "functions": {
-    "utilities": {
-      "surfaceRequirements": [
-        {
-          "attribute": "roof-gradient",
-          "label": "Slope",
-          "unit": "°",
-          "flat": [0, 60, 0, 5],
-          "sloped": [0, 60, 0, 5],
-          "missingDefault": "disputed"
-        }
-      ]
+  "trapezoidPointOrder": [
+    "lowerLimitMinusMarginBelow",
+    "lowerLimit",
+    "upperLimit",
+    "upperLimitPlusMarginAbove"
+  ],
+  "criteria": {
+    "Roof area": {
+      "unit": "m²",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-surface-area"
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification"
+      ],
+      "trapezoids": {
+        "nature-extensive": [2, 2, 999999, 999999],
+        "nature-semi-intensive": [2, 2, 999999, 999999],
+        "nature-intensive": [2, 2, 999999, 999999],
+        "water": [10, 10, 999999, 999999],
+        "energy": [10, 10, 999999, 999999],
+        "social": [10, 25, 999999, 999999],
+        "mobility": [35, 50, 999999, 999999],
+        "densification": [35, 50, 999999, 999999],
+        "utilities": [0, 0, 999999, 999999]
+      }
+    },
+    "Roof height": {
+      "unit": "m",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-height"
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "social",
+        "mobility",
+        "densification"
+      ],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 70, 90],
+        "nature-semi-intensive": [0, 0, 70, 90],
+        "nature-intensive": [0, 0, 70, 90],
+        "water": [0, 0, 999999, 999999],
+        "energy": [0, 0, 999999, 999999],
+        "social": [0, 3, 999999, 999999],
+        "mobility": [0, 0, 70, 90],
+        "densification": [9, 9, 70, 90],
+        "utilities": [0, 0, 999999, 999999]
+      }
+    },
+    "Roof compactness": {
+      "unit": "–",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-compactness"
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification",
+        "utilities"
+      ],
+      "trapezoids": {
+        "nature-extensive": [0.0, 0.5, 999999, 999999.5],
+        "nature-semi-intensive": [0.0, 0.5, 999999, 999999.5],
+        "nature-intensive": [0.0, 0.5, 999999, 999999.5],
+        "water": [0.0, 0.5, 999999, 999999.5],
+        "energy": [0.0, 0.5, 999999, 999999.5],
+        "social": [2, 3, 999999, 1000000],
+        "mobility": [1.0, 1.5, 999999, 999999.5],
+        "densification": [1.0, 1.5, 999999, 999999.5],
+        "utilities": [-0.3, 0.2, 999999, 999999.5]
+      }
+    },
+    "Roof slope": {
+      "unit": "degrees",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-gradient"
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification",
+        "utilities"
+      ],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 45, 50],
+        "nature-semi-intensive": [0, 0, 45, 50],
+        "nature-intensive": [0, 0, 45, 50],
+        "water": [0, 0, 0, 10],
+        "energy": [0, 0, 60, 75],
+        "social": [0, 0, 10, 15],
+        "mobility": [0, 0, 10, 15],
+        "densification": [0, 0, 10, 15],
+        "utilities": [0, 0, 60, 65]
+      }
+    },
+    "Sun hours on roof": {
+      "unit": "hours",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-sun-hours"
+      },
+      "appliesTo": ["energy", "mobility", "densification"],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 99, 99],
+        "nature-semi-intensive": [0, 0, 99, 99],
+        "nature-intensive": [0, 0, 99, 99],
+        "water": [0, 0, 99, 99],
+        "energy": [3, 4, 99, 99],
+        "social": [0, 0, 99, 99],
+        "mobility": [3, 4, 99, 99],
+        "densification": [1, 2, 99, 99],
+        "utilities": [0, 0, 99, 99]
+      }
+    },
+    "Solar irradiance": {
+      "unit": "kWh/m²",
+      "source": {
+        "scope": "RoofSurface",
+        "attribute": "mr_roof-irradiance"
+      },
+      "appliesTo": ["energy"],
+      "trapezoids": {
+        "nature-extensive": [0, 0, 9999, 9999],
+        "nature-semi-intensive": [0, 0, 9999, 9999],
+        "nature-intensive": [0, 0, 9999, 9999],
+        "water": [0, 0, 9999, 9999],
+        "energy": [590, 690, 9999, 9999],
+        "social": [0, 0, 9999, 9999],
+        "mobility": [0, 0, 9999, 9999],
+        "densification": [0, 0, 9999, 9999],
+        "utilities": [0, 0, 9999, 9999]
+      }
+    },
+    "Load-bearing capacity": {
+      "unit": "score 0+",
+      "source": {
+        "scope": "Building",
+        "attribute": "+building-load-bearing-capacity"
+      },
+      "appliesTo": [
+        "nature-extensive",
+        "nature-semi-intensive",
+        "nature-intensive",
+        "water",
+        "energy",
+        "social",
+        "mobility",
+        "densification",
+        "utilities"
+      ],
+      "trapezoids": {
+        "nature-extensive": [3, 3, 99, 99],
+        "nature-semi-intensive": [4, 4, 99, 99],
+        "nature-intensive": [5, 5, 99, 99],
+        "water": [3, 3, 99, 99],
+        "energy": [2, 2, 99, 99],
+        "social": [6, 6, 99, 99],
+        "mobility": [7, 7, 99, 99],
+        "densification": [9, 9, 99, 99],
+        "utilities": [3, 3, 99, 99]
+      }
     }
   }
 }

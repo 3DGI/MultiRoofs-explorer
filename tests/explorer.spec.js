@@ -36,7 +36,7 @@ function cityJson(
     extensions: {
       multiroofs: {
         url: "https://raw.githubusercontent.com/MultiRoofs/cityjson-extension/main/multiroofs.ext.json",
-        version: "0.3.0",
+        version: "0.4.0",
       },
     },
     transform: { scale, translate },
@@ -288,6 +288,10 @@ test("opens .city.jsonl sequences and applies the MultiRoofs contract", async ({
   const { CityObjects, vertices, ...header } = JSON.parse(
     cityJson([4.47, 51.917, 0]),
   );
+  Object.assign(CityObjects.building.geometry[0].semantics.surfaces[0], {
+    "mr_roof-gradient": 0.4,
+    "mr_roof-surface-area": 10,
+  });
   const feature = {
     type: "CityJSONFeature",
     id: "part",
@@ -328,11 +332,11 @@ test("opens .city.jsonl sequences and applies the MultiRoofs contract", async ({
     [
       "wrong-version.city.jsonl",
       sequence([
-        { ...header, extensions: { multiroofs: { version: "0.3.1" } } },
+        { ...header, extensions: { multiroofs: { version: "0.3.0" } } },
         feature,
         parent,
       ]),
-      'version as "0.3.0"',
+      'version as "0.4.0"',
     ],
     [
       "missing-parent.city.jsonl",
@@ -378,16 +382,16 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
     ],
     [
       "missing-version",
-      'version as "0.3.0"',
+      'version as "0.4.0"',
       (document) => {
         delete document.extensions.multiroofs.version;
       },
     ],
     [
       "wrong-version",
-      'version as "0.3.0"',
+      'version as "0.4.0"',
       (document) => {
-        document.extensions.multiroofs.version = "0.3.1";
+        document.extensions.multiroofs.version = "0.3.0";
       },
     ],
     [
@@ -981,8 +985,8 @@ test("explains building, surface, and combination assessments after import", asy
     geometry: structuredClone(building.geometry),
   };
   Object.assign(document.CityObjects.east.geometry[0].semantics.surfaces[0], {
-    "roof-gradient": 0.4,
-    mr_roof_area: 10,
+    "mr_roof-gradient": 0.4,
+    "mr_roof-surface-area": 10,
   });
   document.CityObjects.empty = {
     type: "Building",
@@ -1056,7 +1060,7 @@ test("explains building, surface, and combination assessments after import", asy
     .getByRole("row")
     .filter({ hasText: /Utilities.*certainty/ });
   await expect(utilities).toContainText("Feasible · 100%");
-  await expect(utilities).toContainText("roof-gradient 0.4 °");
+  await expect(utilities).toContainText("mr_roof-gradient 0.4 °");
   await expect(utilities).toContainText("3 points");
   await expect(dialog.getByText("Roof type · flat")).toBeVisible();
   await expect(

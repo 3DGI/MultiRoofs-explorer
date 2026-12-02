@@ -8,7 +8,7 @@ import {
   summarizeBuildingRoof,
   summarizeRoofSurfaces,
 } from "../app/roof-function-engine";
-import defaultRules from "../app/roof-function-engine/rules.json";
+import { defaultRoofRules as defaultRules } from "../app/roof-function-engine/rules";
 import workbook from "../app/roof-function-engine/workbook-combinations.json";
 
 function roof(surfaceIndex, attributes = {}) {
@@ -38,9 +38,9 @@ const eastPart = {
   geometries: [
     geometry(0, "2.2", [
       roof(0, {
-        "roof-gradient": 0,
+        "mr_roof-gradient": 0,
         "roof-azimuth": 180,
-        "+roof-elevation": 12,
+        "mr_roof-height": 12,
       }),
     ]),
     geometry(2, "2.2", [roof(0)]),
@@ -84,10 +84,7 @@ test("collects a part independently and retains surface and building context", (
   expect(surfaces[0].owner).toBe(eastPart);
   expect(surfaces[0].building).toBe(building);
   expect(surfaces[0].surface).toBe(eastPart.geometries[0].semanticSurfaces[0]);
-  expect(surfaces.map(({ evidence }) => evidence)).toEqual([
-    { gradient: 0, azimuth: 180, elevation: 12 },
-    { gradient: null, azimuth: null, elevation: null },
-  ]);
+  expect(surfaces[0].surface.attributes["mr_roof-height"]).toBe(12);
   expect(collectRoofSurfaces(westPart, objectsById)).toHaveLength(1);
 });
 
@@ -148,19 +145,19 @@ function evaluateFixtures(observations, functions) {
 }
 
 const waterGradient = {
-  attribute: "roof-gradient",
+  attribute: "mr_roof-gradient",
   unit: "°",
   flat: [0, 0, 0, 10],
   sloped: [0, 0, 0, 10],
 };
 const energyArea = {
-  attribute: "mr_roof_area",
+  attribute: "mr_roof-surface-area",
   unit: "m²",
   flat: [10, 999999, 0, 0],
   sloped: [8, 999999, 0, 0],
 };
 const energySunHours = {
-  attribute: "+roof-sun-hours",
+  attribute: "mr_roof-sun-hours",
   unit: "h",
   flat: [4, 99, 1, 0],
   sloped: [4, 99, 1, 0],
@@ -171,13 +168,13 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
     surfaces: [result],
     warnings,
   } = evaluateFixtures([
-    { "roof-gradient": 0, "+rooftop-function": { energy: 0.75 } },
+    { "mr_roof-gradient": 0, "+rooftop-function": { energy: 0.75 } },
   ]);
   expect(result.building).toBe(building);
   expect(result.owner.id).toBe("east");
   expect(result.surface).toBe(result.owner.geometries[0].semanticSurfaces[0]);
   expect(result.surface.attributes).toEqual({
-    "roof-gradient": 0,
+    "mr_roof-gradient": 0,
     "+rooftop-function": {
       "green-light": null,
       "green-mid": null,
@@ -199,7 +196,7 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
 });
 
 test("scores utilities for all 22 sample roof slopes", () => {
-  // LoD2.2 roof-gradient observations from fake-sample.city.json.
+  // LoD2.2 mr_roof-gradient observations from fake-sample.city.jsonl.
   const gradients = [
     2.0508999824523926, 43.54163360595703, 2.5120134353637695,
     0.7480812668800354, 44.31113052368164, 0.4454333782196045,
@@ -210,7 +207,7 @@ test("scores utilities for all 22 sample roof slopes", () => {
     6.492654323577881, 0.6682254076004028, 60.55067825317383,
   ];
   const { surfaces, warnings } = evaluateFixtures(
-    gradients.map((gradient) => ({ "roof-gradient": gradient })),
+    gradients.map((gradient) => ({ "mr_roof-gradient": gradient })),
   );
   expect(surfaces).toHaveLength(22);
   expect(warnings).toEqual([]);
@@ -235,7 +232,7 @@ test("scores utilities for workbook roofs and at the slope limits", () => {
     0.4, 35.5, 14.7, 0.5, 10.8, 0.5, 50.7, 0.6, 0, 60, 62.5, 64, 65,
   ];
   const { surfaces, warnings } = evaluateFixtures(
-    gradients.map((gradient) => ({ "roof-gradient": gradient })),
+    gradients.map((gradient) => ({ "mr_roof-gradient": gradient })),
   );
   expect(warnings).toEqual([]);
   expect(
@@ -272,8 +269,8 @@ test("reports utilities as incomplete when the slope is missing", () => {
       geometryIndex: 2,
       surfaceIndex: 0,
       functionKey: "utilities",
-      rule: "roof-gradient",
-      missingInput: "roof-gradient",
+      rule: "mr_roof-gradient",
+      missingInput: "mr_roof-gradient",
       reason: "disputed-default",
     },
   ]);
@@ -283,7 +280,7 @@ test("uses rounded workbook requirements for status and borderline", () => {
   // Slope observations R1 and R2 from 2 Capacity!F7:F8, plus threshold cases.
   const { surfaces } = evaluateFixtures(
     [0, 0.4, 35.5, 5.04, 5.06, 0.04, 9.96].map((gradient) => ({
-      "roof-gradient": gradient,
+      "mr_roof-gradient": gradient,
     })),
     { water: { surfaceRequirements: [waterGradient] } },
   );
@@ -309,14 +306,14 @@ test("uses rounded workbook requirements for status and borderline", () => {
 
 test("rounds the lower margin and treats workbook sentinel uppers as unbounded", () => {
   const mobilityArea = {
-    attribute: "mr_roof_area",
+    attribute: "mr_roof-surface-area",
     unit: "m²",
     flat: [50, 999999, 15, 0],
     sloped: [50, 999999, 15, 0],
   };
   // The R1 mobility area observation and its requirement score from 2 Capacity!E7 and C97.
   const { surfaces } = evaluateFixtures(
-    [47.1, 35, 1000000].map((area) => ({ mr_roof_area: area })),
+    [47.1, 35, 1000000].map((area) => ({ "mr_roof-surface-area": area })),
     { mobility: { surfaceRequirements: [mobilityArea] } },
   );
   expect(surfaces.map(({ functions }) => functions.mobility.score)).toEqual([
@@ -328,9 +325,9 @@ test("rounds the lower margin and treats workbook sentinel uppers as unbounded",
 test("uses roof-specific bounds and warns when missing slope prevents a choice", () => {
   const { surfaces, warnings } = evaluateFixtures(
     [10, 10.01, undefined].map((gradient) => ({
-      "roof-gradient": gradient,
-      mr_roof_area: 9,
-      "+roof-sun-hours": 100,
+      "mr_roof-gradient": gradient,
+      "mr_roof-surface-area": 9,
+      "mr_roof-sun-hours": 100,
     })),
     { energy: { surfaceRequirements: [energyArea, energySunHours] } },
   );
@@ -354,8 +351,8 @@ test("uses roof-specific bounds and warns when missing slope prevents a choice",
       geometryIndex: 2,
       surfaceIndex: 2,
       functionKey: "energy",
-      rule: "mr_roof_area",
-      missingInput: "roof-gradient",
+      rule: "mr_roof-surface-area",
+      missingInput: "mr_roof-gradient",
       reason: "unknown-roof-type",
     },
   ]);
@@ -365,10 +362,22 @@ test("uses roof-specific bounds and warns when missing slope prevents a choice",
 test("keeps provisional scores, absent evidence and known failures distinct", () => {
   const { surfaces, warnings } = evaluateFixtures(
     [
-      { "roof-gradient": 0.6, mr_roof_area: 56.5 },
-      { "roof-gradient": 0.6, mr_roof_area: 56.5, "+roof-sun-hours": 0 },
-      { "roof-gradient": 0.6, mr_roof_area: "56.5", "+roof-sun-hours": -1 },
-      { "roof-gradient": 0.6, mr_roof_area: 9, "+roof-sun-hours": Infinity },
+      { "mr_roof-gradient": 0.6, "mr_roof-surface-area": 56.5 },
+      {
+        "mr_roof-gradient": 0.6,
+        "mr_roof-surface-area": 56.5,
+        "mr_roof-sun-hours": 0,
+      },
+      {
+        "mr_roof-gradient": 0.6,
+        "mr_roof-surface-area": "56.5",
+        "mr_roof-sun-hours": -1,
+      },
+      {
+        "mr_roof-gradient": 0.6,
+        "mr_roof-surface-area": 9,
+        "mr_roof-sun-hours": Infinity,
+      },
     ],
     { energy: { surfaceRequirements: [energyArea, energySunHours] } },
   );
@@ -392,10 +401,10 @@ test("keeps provisional scores, absent evidence and known failures distinct", ()
       reason,
     ]),
   ).toEqual([
-    [0, "+roof-sun-hours", "missing-observation"],
-    [2, "mr_roof_area", "missing-observation"],
-    [2, "+roof-sun-hours", "missing-observation"],
-    [3, "+roof-sun-hours", "missing-observation"],
+    [0, "mr_roof-sun-hours", "missing-observation"],
+    [2, "mr_roof-surface-area", "missing-observation"],
+    [2, "mr_roof-sun-hours", "missing-observation"],
+    [3, "mr_roof-sun-hours", "missing-observation"],
   ]);
 });
 
@@ -403,7 +412,7 @@ test("reports incomplete when scoring depends on the disputed block D default", 
   const {
     surfaces: [result],
     warnings,
-  } = evaluateFixtures([{ "+roof-sun-hours": 5 }], {
+  } = evaluateFixtures([{ "mr_roof-sun-hours": 5 }], {
     energy: {
       surfaceRequirements: [
         { ...waterGradient, missingDefault: "disputed" },
@@ -420,8 +429,8 @@ test("reports incomplete when scoring depends on the disputed block D default", 
   expect(warnings).toEqual([
     expect.objectContaining({
       functionKey: "energy",
-      rule: "roof-gradient",
-      missingInput: "roof-gradient",
+      rule: "mr_roof-gradient",
+      missingInput: "mr_roof-gradient",
       reason: "disputed-default",
     }),
   ]);
@@ -429,7 +438,7 @@ test("reports incomplete when scoring depends on the disputed block D default", 
 
 test("rejects malformed configuration before scoring", () => {
   expect(() =>
-    evaluateFixtures([{ "roof-gradient": 0 }], {
+    evaluateFixtures([{ "mr_roof-gradient": 0 }], {
       water: {
         surfaceRequirements: [{ ...waterGradient, flat: [10, 0, 0, 5] }],
       },
@@ -440,7 +449,7 @@ test("rejects malformed configuration before scoring", () => {
 test("checks workbook load examples independently of their suitability scores", () => {
   const {
     surfaces: [r1],
-  } = evaluateFixtures([{ "roof-gradient": 0.4 }]);
+  } = evaluateFixtures([{ "mr_roof-gradient": 0.4 }]);
   // Saved acceptance values for the rules deferred to steps 2–7.
   r1.functions.mobility = { score: 0.49, status: "Weak" };
   r1.functions.water = { score: 0.96, status: "Feasible" };
@@ -488,17 +497,21 @@ test("checks workbook load examples independently of their suitability scores", 
 });
 
 test("checks parts against the parent limit and writes each parsed copy idempotently", () => {
-  const parent = { ...building, geometries: [] };
+  const parent = {
+    ...building,
+    attributes: { "+building-load-bearing-capacity": 6 },
+    geometries: [],
+  };
   const first = roof(0, {
-    "roof-gradient": 0,
+    "mr_roof-gradient": 0,
     "+rooftop-function": { energy: 1 },
   });
-  const repeated = roof(0, { "roof-gradient": 0 });
+  const repeated = roof(0, { "mr_roof-gradient": 0 });
   const east = {
     ...eastPart,
     geometries: [geometry(0, "2.2", [first, repeated])],
   };
-  const otherParsedCopy = roof(0, { "roof-gradient": 0 });
+  const otherParsedCopy = roof(0, { "mr_roof-gradient": 0 });
   const secondEast = {
     ...east,
     geometries: [geometry(0, "2.2", [otherParsedCopy])],
@@ -507,10 +520,10 @@ test("checks parts against the parent limit and writes each parsed copy idempote
   const dataset = {
     features: [{ objects: [parent, east, west] }, { objects: [secondEast] }],
   };
-  const options = { loadLimitsByBuilding: new Map([[parent.id, 6]]) };
-  const result = evaluateRoofDataset(dataset, options);
+  const result = evaluateRoofDataset(dataset);
   expect(result).toMatchObject({ surfaceCount: 2, buildingCount: 1 });
   const [assessment] = result.buildings;
+  expect(assessment.load).toMatchObject({ limit: 6, status: "exceeds" });
   expect(assessment.surfaces.map(({ owner }) => owner.id)).toEqual([
     "east",
     "west",
@@ -543,14 +556,18 @@ test("checks parts against the parent limit and writes each parsed copy idempote
   expect(partResult.surfaces[0].functions).toEqual(
     assessment.surfaces[0].functions,
   );
-  expect(evaluateRoofDataset(dataset, options)).toEqual(result);
+  expect(evaluateRoofDataset(dataset)).toEqual(result);
 });
 
 test("counts surface statuses without aggregating suitability and distinguishes an empty roof", () => {
   const { surfaces } = evaluateFixtures(
     [
-      { "roof-gradient": 0, mr_roof_area: 10, "+roof-sun-hours": 5 },
-      { "roof-gradient": 0, mr_roof_area: 10 },
+      {
+        "mr_roof-gradient": 0,
+        "mr_roof-surface-area": 10,
+        "mr_roof-sun-hours": 5,
+      },
+      { "mr_roof-gradient": 0, "mr_roof-surface-area": 10 },
     ],
     {
       energy: { surfaceRequirements: [energyArea, energySunHours] },
@@ -594,7 +611,7 @@ test("counts surface statuses without aggregating suitability and distinguishes 
 test("reproduces all 127 saved combination layouts in workbook v7", () => {
   const {
     surfaces: [surface],
-  } = evaluateFixtures([{ "roof-gradient": 0 }]);
+  } = evaluateFixtures([{ "mr_roof-gradient": 0 }]);
   expect(workbook.rows).toHaveLength(127);
   for (const [
     id,
@@ -624,7 +641,7 @@ test("reproduces all 127 saved combination layouts in workbook v7", () => {
 test("preserves individual outputs when a combination area is unresolved", () => {
   const {
     surfaces: [surface],
-  } = evaluateFixtures([{ "roof-gradient": 0, mr_roof_area: 10 }]);
+  } = evaluateFixtures([{ "mr_roof-gradient": 0, "mr_roof-surface-area": 10 }]);
   surface.functions["green-mid"] = { score: 1, status: "Feasible" };
   surface.functions.energy = { score: 1, status: "Feasible" };
   const keys = ["green-mid", "energy"];

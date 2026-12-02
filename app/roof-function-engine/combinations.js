@@ -4,8 +4,7 @@ import {
   normalizeLoadLimit,
 } from "./building.js";
 import combinationRules from "./combination-rules.json" with { type: "json" };
-import { roofFunctionKeys } from "./rules.js";
-import rules from "./rules.json" with { type: "json" };
+import { defaultRoofRules, roofFunctionKeys } from "./rules.js";
 import workbook from "./workbook-combinations.json" with { type: "json" };
 
 export const combinationFunctionKeys = roofFunctionKeys.filter((key) =>
@@ -90,7 +89,7 @@ function calculateLayout(keys) {
     let loadPoints = 0;
     for (const layer of layers) {
       shares[layer] += sharePercent;
-      loadPoints += rules.functionMetadata[layer].loadPoints;
+      loadPoints += defaultRoofRules.functionMetadata[layer].loadPoints;
     }
     return { key, layers, sharePercent, loadPoints };
   });
@@ -138,7 +137,7 @@ export function checkRoofCombination(
       .map((key) => [key, roof.functions[key]]),
   );
   const hasAreaCheck = layout?.status === "within" && keys.length > 1;
-  const observedArea = roof.surface.attributes.mr_roof_area;
+  const observedArea = roof.surface.attributes["mr_roof-surface-area"];
   const area = {
     status: hasAreaCheck ? "incomplete" : "not-applicable",
     observedArea:

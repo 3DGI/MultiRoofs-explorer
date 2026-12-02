@@ -2,9 +2,14 @@ import { expect, test } from "@playwright/test";
 import {
   checkBuildingLoad,
   collectRoofSurfaces,
+  computeCapacity,
+  computeCertainty,
+  computeCertaintyLabel,
+  computeStatus,
   evaluateRoofDataset,
   evaluateRoofFunctions,
   fuzzyMembership,
+  isBorderline,
   summarizeBuildingRoof,
   summarizeRoofSurfaces,
 } from "../app/roof-function-engine";
@@ -294,6 +299,33 @@ test("uses rounded workbook requirements for status and borderline", () => {
     [0, "Excluded", false, 1, "High"],
   ]);
   expect(surfaces[1].surface.attributes["+rooftop-function"].water).toBe(0.96);
+});
+
+test("computes workbook capacity, status and borderline independently", () => {
+  const mobilityScores = [1, fuzzyMembership("mobility", "Roof area", 47.1)];
+  expect(computeCapacity(mobilityScores)).toBe(0.81);
+  const capacityWithPreferences = computeCapacity(mobilityScores, 0.6);
+  expect(capacityWithPreferences).toBe(0.49);
+  expect(computeStatus(capacityWithPreferences, false)).toBe("Weak");
+  expect(computeStatus(capacityWithPreferences, false, 0.49)).toBe("Feasible");
+  expect(isBorderline(mobilityScores)).toBe(true);
+
+  expect(computeCapacity([null, 0.81])).toBe(0.81);
+  expect(computeStatus(computeCapacity([null, 0.81]), true)).toBe("Unverified");
+  expect(computeStatus(computeCapacity([null, 0]), true)).toBe("Excluded");
+  expect(computeStatus(computeCapacity([null]), true)).toBe("Unscored");
+  expect(isBorderline([null, 0])).toBe(false);
+  expect(isBorderline([null])).toBe(false);
+});
+
+test("computes rounded rule coverage and labels it at the workbook thresholds", () => {
+  expect(computeCertainty(2, 3)).toBe(0.67);
+  expect(computeCertainty(0, 0)).toBe(0);
+  expect(
+    [29, 30, 69, 70].map((knownCount) =>
+      computeCertaintyLabel(computeCertainty(knownCount, 100)),
+    ),
+  ).toEqual(["Low", "Medium", "Medium", "High"]);
 });
 
 test("scores the roof area ramp and respects the criterion's applicable functions", () => {

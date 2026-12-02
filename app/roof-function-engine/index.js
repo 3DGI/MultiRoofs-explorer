@@ -2,8 +2,15 @@ import { checkBuildingLoad } from "./building.js";
 import { evaluateRoofFunctions } from "./scoring.js";
 
 export { checkBuildingLoad, summarizeBuildingRoof } from "./building.js";
-export { evaluateRoofFunctions };
-export { fuzzyMembership } from "./scoring.js";
+export {
+  computeCapacity,
+  computeCertainty,
+  computeCertaintyLabel,
+  computeStatus,
+  evaluateRoofFunctions,
+  fuzzyMembership,
+  isBorderline,
+} from "./scoring.js";
 
 export function roofSurfaceKey({ owner, geometryIndex, surfaceIndex }) {
   return JSON.stringify([owner.id, geometryIndex, surfaceIndex]);

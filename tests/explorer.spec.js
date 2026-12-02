@@ -1036,9 +1036,14 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   expect(
     entries.find((entry) => entry.label === "Roof assessment")?.buttons,
   ).toContain("Close");
-  await expect(
-    dialog.getByRole("heading", { name: "Check a combination" }),
-  ).toHaveCount(0);
+  const calculateCombinations = dialog.getByRole("button", {
+    name: "Calculate combinations",
+  });
+  const combinationResults = dialog.getByRole("button", {
+    name: "Combination results",
+  });
+  await expect(calculateCombinations).toBeEnabled();
+  await expect(combinationResults).toHaveCount(0);
   const utilitiesSummary = dialog
     .getByRole("table")
     .filter({
@@ -1084,6 +1089,21 @@ test("explains single-capacity assessments after import", async ({ page }) => {
     }),
   ).toBeVisible();
 
+  await act("Roof assessment", "press", ["Calculate combinations"]);
+  await expect(
+    dialog.getByText("Combinations calculated for 2 roof surfaces."),
+  ).toBeVisible();
+  await expect(calculateCombinations).toBeDisabled();
+  await combinationResults.click();
+  const combinations = dialog.getByRole("table", {
+    name: "Roof combination results",
+  });
+  await expect(combinations.getByRole("rowheader")).toHaveCount(127);
+  await expect(combinations.getByRole("row", { name: /^C004/ })).toContainText(
+    "Unverified · 19%",
+  );
+  await combinationResults.click();
+
   await act("Rooftop function", "setValue", ["Energy"]);
   const irradiance = dialog.getByRole("group", {
     name: "Solar irradiance (kWh/m²)",
@@ -1122,6 +1142,8 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(utilities).toContainText("Cutoffs 0–64");
   await expect(utilitiesSummary).toContainText("1 Weak · 1 Unscored");
   await expect(capacityLegend.getByTitle("0.2–0.2 (1)")).toBeAttached();
+  await expect(calculateCombinations).toBeEnabled();
+  await expect(combinationResults).toHaveCount(0);
 
   await act("Roof slope Upper bound", "setValue", [1]);
   await act("Apply parameters", "press");

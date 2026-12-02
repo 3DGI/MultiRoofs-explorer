@@ -27,7 +27,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
 import { RoofAssessment } from "./roof-assessment";
-import { evaluateRoofDataset } from "./roof-function-engine";
+import {
+  evaluateRoofCombinations,
+  evaluateRoofDataset,
+  roofSurfaceKey,
+} from "./roof-function-engine";
 import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const roofStatusId = "roof-surface-status";
@@ -224,7 +228,29 @@ export default function Explorer() {
     const roofAssessment = evaluateRoofDataset(dataset, {
       rules: roofRules,
     });
-    setModel({ ...model, dataset, roofAssessment, roofRules });
+    setModel({
+      ...model,
+      dataset,
+      roofAssessment,
+      roofRules,
+      combinations: null,
+    });
+  }
+
+  async function calculateCombinations() {
+    const { roofAssessment, roofRules } = model;
+    await waitForStagePaint();
+    const combinations = new Map(
+      roofAssessment.surfaces.map((roof) => [
+        roofSurfaceKey(roof),
+        evaluateRoofCombinations(roof, roofRules),
+      ]),
+    );
+    setModel((current) =>
+      current?.roofAssessment === roofAssessment
+        ? { ...current, combinations }
+        : current,
+    );
   }
 
   return (
@@ -256,8 +282,11 @@ export default function Explorer() {
           <RoofAssessment
             key={model.request}
             buildings={model.roofAssessment.buildings}
+            surfaceCount={model.roofAssessment.surfaceCount}
             appliedRules={model.roofRules}
             onApplyRules={applyRoofRules}
+            combinations={model.combinations}
+            onCalculateCombinations={calculateCombinations}
             onOpenChange={(open) => {
               if (open) toast.dismiss(roofStatusId);
             }}

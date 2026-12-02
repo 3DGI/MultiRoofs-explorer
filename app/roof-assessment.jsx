@@ -2,6 +2,11 @@
 
 import { Button } from "@ui-sdk/react/button";
 import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/react/collapsible";
+import {
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -383,8 +388,47 @@ function SurfaceScores({ roof, loadBearingCapacityChecks }) {
   );
 }
 
+function CombinationScores({ scores, options }) {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger>Combination results</CollapsibleTrigger>
+      <CollapsiblePanel>
+        <table aria-label="Roof combination results">
+          <thead>
+            <tr>
+              <th scope="col">Combination</th>
+              <th scope="col">Suitability</th>
+            </tr>
+          </thead>
+          <tbody>
+            {options.map(({ id, label, layout }) => {
+              const { score, status, certainty, borderline } = scores[id];
+              return (
+                <tr key={id}>
+                  <th scope="row">
+                    {id} · {label}
+                    <small>{layout}</small>
+                  </th>
+                  <td>
+                    {status}
+                    {score !== null && ` · ${percent.format(score)}`}
+                    {borderline && " · Borderline"}
+                    <small>{percent.format(certainty)} certainty</small>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </CollapsiblePanel>
+    </Collapsible>
+  );
+}
+
 function BuildingAssessment({
   assessment: { building, surfaces, loadBearingCapacity },
+  combinations,
+  combinationOptions,
 }) {
   const [selected, setSelected] = useState(null);
   const items = surfaces.map((roof) => ({
@@ -394,6 +438,7 @@ function BuildingAssessment({
   const selectedIndex =
     selected === null ? 0 : items.findIndex(({ value }) => value === selected);
   const roof = surfaces[selectedIndex];
+  const combinationScores = combinations?.get(items[selectedIndex]?.value);
   return (
     <>
       <BuildingSummary
@@ -410,6 +455,12 @@ function BuildingAssessment({
             value={items[selectedIndex].value}
             onValueChange={setSelected}
           />
+          {combinationScores && (
+            <CombinationScores
+              scores={combinationScores}
+              options={combinationOptions}
+            />
+          )}
           <SurfaceScores
             roof={roof}
             loadBearingCapacityChecks={loadBearingCapacity.checks}
@@ -420,7 +471,7 @@ function BuildingAssessment({
   );
 }
 
-function AssessmentContent({ buildings }) {
+function AssessmentContent({ buildings, combinations, combinationOptions }) {
   const [selected, setSelected] = useState(null);
   if (!buildings.length) return <p>No LoD2.2 roof surfaces.</p>;
   const assessment =
@@ -441,6 +492,8 @@ function AssessmentContent({ buildings }) {
       <BuildingAssessment
         key={assessment.building.id}
         assessment={assessment}
+        combinations={combinations}
+        combinationOptions={combinationOptions}
       />
     </>
   );
@@ -448,10 +501,14 @@ function AssessmentContent({ buildings }) {
 
 export function RoofAssessment({
   buildings,
+  surfaceCount,
   appliedRules,
   onApplyRules,
+  combinations,
+  onCalculateCombinations,
   onOpenChange,
 }) {
+  const combinationOptions = appliedRules.combinations;
   return (
     <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger className="assessment-trigger">
@@ -464,8 +521,35 @@ export function RoofAssessment({
           <DialogClose>Close</DialogClose>
         </header>
         <div className="assessment-body">
+          {surfaceCount > 0 && combinationOptions?.length > 0 && (
+            <div className="assessment-combination-actions">
+              <Button
+                disabled={Boolean(combinations)}
+                focusableWhenDisabled
+                onClick={onCalculateCombinations}
+                pendingAnnouncement="Calculating combinations"
+                render={(props, { pending, error }) => (
+                  <button {...props}>
+                    {pending
+                      ? "Calculating combinations…"
+                      : error
+                        ? "Retry combination calculation"
+                        : "Calculate combinations"}
+                  </button>
+                )}
+              />
+              <output>
+                {combinations &&
+                  `Combinations calculated for ${surfaceCount} ${surfaceCount === 1 ? "roof surface" : "roof surfaces"}.`}
+              </output>
+            </div>
+          )}
           <TrapezoidEditor appliedRules={appliedRules} onApply={onApplyRules} />
-          <AssessmentContent buildings={buildings} />
+          <AssessmentContent
+            buildings={buildings}
+            combinations={combinations}
+            combinationOptions={combinationOptions}
+          />
         </div>
       </DialogContent>
     </Dialog>

@@ -31,6 +31,8 @@ The **Unverified** status is reserved for missing requirements.
 
 ## Multifunctionality
 
+Select **Calculate combinations** in **Roof assessment** to score layouts for the imported roof surfaces. Choose a surface and open **Combination results** to see its scores. Applying new assessment parameters clears the saved results so they can be recalculated.
+
 For each roof surface the engine asks whether the functions in a particular layout can work together. 
 Workbook v9 defines the layouts in `Combinations` and evaluates them in block D of `3 Fit and scenario`. 
 Each option has two results worth reading together. 
@@ -59,7 +61,7 @@ For C015, those parts require 3 and 6 points, so the building also needs 6 point
 
 The engine reads the option's minimum from `requiredLoadBearingCapacity` and the building's available points from `+building-load-bearing-capacity`. 
 Suppose C009 scores 1.00 for area, 1.00 for greenery and 0.96 for water. 
-With all member requirements known and the default feasibility threshold of 0.50, the result at `surface.combinations.C009` varies as follows.
+With all member requirements known and the default feasibility threshold of 0.50, the result for `C009` varies as follows.
 
 | Building's available load-bearing capacity | Combination score | Status | Reason |
 | --- | --- | --- | --- |

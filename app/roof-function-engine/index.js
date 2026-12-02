@@ -34,6 +34,7 @@ export {
   computeCertainty,
   computeCertaintyLabel,
   computeStatus,
+  evaluateRoofCombinations,
   evaluateRoofFunctions,
   fuzzyMembership,
   isBorderline,

@@ -351,7 +351,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
  * A borderline member or an area score strictly between 0 and 1 flags the
  * option as borderline, even when the load-bearing capacity check excludes it.
  */
-function evaluateCombinations(roof, functions, rules) {
+export function evaluateRoofCombinations(roof, rules = defaultRoofRules) {
   const area =
     roof.surface.attributes[rules.criteria["roof-area"]?.source.attribute];
   const availableLoadBearingCapacity = getBuildingLoadBearingCapacity(
@@ -361,7 +361,7 @@ function evaluateCombinations(roof, functions, rules) {
   const combinations = {};
   for (const option of rules.combinations ?? []) {
     const members = Object.keys(option.functionShares).map(
-      (key) => functions[key],
+      (key) => roof.functions[key],
     );
     const areaScore = Number.isFinite(area)
       ? trapezoidMembership(option.roofAreaTrapezoid, area)
@@ -408,7 +408,6 @@ function evaluateCombinations(roof, functions, rules) {
  * (`score`), along with the source attribute, unit, and trapezoid.
  * Building-level `preferences` record their observations and scores, whose
  * mean is the `preferenceFactor`.
- * The surface result also includes `combinations`, keyed by catalogue ID.
  * Writes a function-keyed capacity map to `+rooftop-function` on every parsed
  * copy of the surface and returns warnings both per surface and in aggregate.
  * @param {Iterable<object>} roofSurfaces Roof records from `collectRoofSurfaces`.
@@ -437,7 +436,6 @@ export function evaluateRoofFunctions(roofSurfaces, rules = defaultRoofRules) {
     return {
       ...roof,
       functions,
-      combinations: evaluateCombinations(roof, functions, rules),
       warnings: surfaceWarnings,
     };
   });

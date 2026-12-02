@@ -6,6 +6,7 @@ import {
   computeCertainty,
   computeCertaintyLabel,
   computeStatus,
+  evaluateRoofCombinations,
   evaluateRoofDataset,
   evaluateRoofFunctions,
   fuzzyMembership,
@@ -621,6 +622,7 @@ test("checks parts against the parent’s load-bearing capacity and writes each 
   };
   const result = evaluateRoofDataset(dataset);
   expect(result).toMatchObject({ surfaceCount: 2, buildingCount: 1 });
+  expect(result.surfaces[0]).not.toHaveProperty("combinations");
   const [assessment] = result.buildings;
   expect(assessment.loadBearingCapacity).toMatchObject({
     availableCapacity: 6,
@@ -713,10 +715,11 @@ test("scores workbook R1 stacked and side-by-side options on the same roof", () 
       },
     }).surfaces[0];
   const result = assess(6);
-  expect(Object.keys(result.combinations)).toHaveLength(
+  const combinations = evaluateRoofCombinations(result);
+  expect(Object.keys(combinations)).toHaveLength(
     defaultRules.combinations.length,
   );
-  expect(result.combinations.C009).toMatchObject({
+  expect(combinations.C009).toMatchObject({
     areaScore: 1,
     score: 0.96,
     status: "Feasible",
@@ -726,27 +729,27 @@ test("scores workbook R1 stacked and side-by-side options on the same roof", () 
       result.functions["nature-extensive"].certainty,
     ),
   });
-  expect(result.combinations.C015).toMatchObject({
+  expect(combinations.C015).toMatchObject({
     areaScore: 0.74,
     score: 0.74,
     status: "Feasible",
     borderline: true,
   });
-  expect(assess(5).combinations.C009).toMatchObject({
+  expect(evaluateRoofCombinations(assess(5)).C009).toMatchObject({
     score: 0.96,
     status: "Excluded",
     borderline: true,
   });
-  expect(assess(null).combinations.C009.status).toBe("Unverified");
+  expect(evaluateRoofCombinations(assess(null)).C009.status).toBe("Unverified");
 });
 
 test("handles missing combination evidence and gives exclusions precedence", () => {
   const option = defaultRules.combinations.find(({ id }) => id === "C009");
   const assess = (observations, allowed) =>
-    evaluateFixtures([observations], {
+    evaluateRoofCombinations(evaluateFixtures([observations]).surfaces[0], {
       ...defaultRules,
       combinations: [{ ...option, allowed }],
-    }).surfaces[0].combinations.C009;
+    }).C009;
   expect(assess({}, true)).toMatchObject({
     score: null,
     areaScore: null,

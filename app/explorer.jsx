@@ -46,7 +46,7 @@ import { defaultRoofRules } from "./roof-function-engine/rules";
 const roofStatusId = "roof-surface-status";
 const exampleDataset = {
   name: "Mechelen demo",
-  url: "https://data.3dgi.xyz/multiroofs/fake-mechelen-subset.city.json.tar.gz",
+  url: "https://data.3dgi.xyz/multiroofs/fake-mechelen-subset.city.json",
 };
 
 function hasFiles(event) {
@@ -102,17 +102,11 @@ export default function Explorer() {
       const controller = new AbortController();
       importAbort.current = controller;
       const request = ++importRequest.current;
-      setLoadingStage({ request, message: initialMessage });
-
-      function updateStage(message, progress) {
-        if (request !== importRequest.current) return;
-        setLoadingStage((stage) =>
-          stage?.request === request ? { request, message, progress } : stage,
-        );
-      }
+      setLoadingStage(initialMessage);
 
       async function showStage(message) {
-        updateStage(message);
+        if (request !== importRequest.current) return;
+        setLoadingStage(message);
         await waitForStagePaint();
       }
 
@@ -121,7 +115,6 @@ export default function Explorer() {
           loadDataset({
             signal: controller.signal,
             showStage,
-            updateStage,
           }).then(async (result) => {
             await showStage("Preparing the map…");
             return result;
@@ -186,21 +179,10 @@ export default function Explorer() {
 
   const loadExample = useCallback(
     ({ name, url }) =>
-      runImport(
-        name,
-        `Downloading ${name}…`,
-        async ({ signal, showStage, updateStage }) => {
-          const { downloadModelFile, loadModel } = await import("./cityjson");
-          const file = await downloadModelFile(url, {
-            name,
-            signal,
-            onProgress: (progress) =>
-              updateStage(`Downloading ${name}…`, progress),
-          });
-          await showStage("Reading file…");
-          return loadModel(file, showStage);
-        },
-      ),
+      runImport(name, `Opening ${name}…`, async ({ signal, showStage }) => {
+        const { loadModelFromUrl } = await import("./cityjson");
+        return loadModelFromUrl(url, { name, signal, showStage });
+      }),
     [runImport],
   );
 
@@ -422,12 +404,9 @@ export default function Explorer() {
         <DialogContent className="import-dialog">
           <DialogTitle>Loading CityJSON</DialogTitle>
           <DialogDescription aria-live="polite">
-            {loadingStage?.message}
+            {loadingStage}
           </DialogDescription>
-          <Progress
-            aria-label="CityJSON import progress"
-            value={loadingStage?.progress}
-          >
+          <Progress aria-label="CityJSON import progress">
             <ProgressTrack>
               <ProgressIndicator />
             </ProgressTrack>

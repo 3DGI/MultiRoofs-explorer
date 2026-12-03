@@ -284,10 +284,6 @@
   box-shadow: var(--app-shadow);
 }
 
-.import-dialog [data-slot="progress-indicator"] {
-  background: var(--app-focus);
-}
-
 .import-dialog [data-slot="progress-indicator"][data-indeterminate] {
   background: linear-gradient(
     to right,
@@ -298,10 +294,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .import-dialog [data-slot="progress-indicator"] {
-    background: var(--app-focus);
-  }
-
   .import-dialog [data-slot="progress-indicator"][data-indeterminate] {
     animation: import-progress 1.2s ease-in-out infinite alternate;
   }

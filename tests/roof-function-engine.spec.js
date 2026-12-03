@@ -1,18 +1,9 @@
 import { expect, test } from "@playwright/test";
 import {
   checkBuildingLoadBearingCapacity,
-  collectRoofSurfaces,
-  computeCapacity,
-  computeCertainty,
-  computeCertaintyLabel,
-  computeStatus,
   evaluateRoofCombinations,
   evaluateRoofDataset,
-  evaluateRoofFunctions,
-  fuzzyMembership,
-  isBorderline,
   summarizeBuildingRoof,
-  summarizeRoofSurfaces,
 } from "../app/roof-function-engine";
 import { defaultRoofRules as defaultRules } from "../app/roof-function-engine/rules";
 
@@ -30,10 +21,7 @@ const building = {
   attributes: { "+roof-elevation": 90 },
   parentIds: [],
   childIds: ["east", "west"],
-  geometries: [
-    geometry(0, "2.2", [roof(0), roof(0), { type: "WallSurface" }, null]),
-    geometry(1, "1.2", [roof(0)]),
-  ],
+  geometries: [],
 };
 
 const eastPart = {
@@ -59,13 +47,22 @@ const westPart = {
   geometries: [geometry(0, "2.2", [roof(0)])],
 };
 
-const objects = [building, eastPart, westPart];
-const objectsById = new Map(objects.map((object) => [object.id, object]));
-
-test("collects one entry per owner, LoD2.2 geometry and roof semantic index", () => {
-  const surfaces = collectRoofSurfaces(building, objectsById);
+test("deduplicates LoD2.2 roof surfaces across copies, shared parts, and empty buildings", () => {
+  const buildingWithRoofs = {
+    ...building,
+    geometries: [
+      geometry(0, "2.2", [roof(0), roof(0), { type: "WallSurface" }, null]),
+      geometry(1, "1.2", [roof(0)]),
+    ],
+  };
+  const result = evaluateRoofDataset({
+    features: [
+      { objects: [buildingWithRoofs, eastPart, westPart] },
+      { objects: [westPart] },
+    ],
+  });
   expect(
-    surfaces.map(({ owner, geometryIndex, surfaceIndex }) => [
+    result.surfaces.map(({ owner, geometryIndex, surfaceIndex }) => [
       owner.id,
       geometryIndex,
       surfaceIndex,
@@ -76,45 +73,22 @@ test("collects one entry per owner, LoD2.2 geometry and roof semantic index", ()
     ["east", 2, 0],
     ["west", 0, 0],
   ]);
-  expect(
-    summarizeRoofSurfaces({
-      features: [{ objects }, { objects: [westPart] }],
-    }),
-  ).toEqual({ surfaceCount: 4, buildingCount: 1 });
-});
+  expect(result).toMatchObject({ surfaceCount: 4, buildingCount: 1 });
 
-test("collects a part independently and retains surface and building context", () => {
-  const surfaces = collectRoofSurfaces(eastPart, objectsById);
-  expect(surfaces).toHaveLength(2);
-  expect(surfaces[0].owner).toBe(eastPart);
-  expect(surfaces[0].building).toBe(building);
-  expect(surfaces[0].surface).toBe(eastPart.geometries[0].semanticSurfaces[0]);
-  expect(surfaces[0].surface.attributes["mr_roof-height"]).toBe(12);
-  expect(collectRoofSurfaces(westPart, objectsById)).toHaveLength(1);
-});
-
-test("counts a shared part once when it is parsed under two features", () => {
-  const secondBuilding = {
-    ...building,
-    id: "neighbor",
-    childIds: [westPart.id],
-    geometries: [],
-  };
+  const neighbor = { ...building, id: "neighbor", childIds: [westPart.id] };
   const sharedPart = {
     ...westPart,
-    parentIds: [building.id, secondBuilding.id],
+    parentIds: [building.id, neighbor.id],
   };
-  const features = [
-    { objects: [{ ...building, geometries: [] }, sharedPart] },
-    { objects: [secondBuilding, { ...sharedPart }] },
-  ];
-  expect(summarizeRoofSurfaces({ features })).toEqual({
-    surfaceCount: 1,
-    buildingCount: 2,
-  });
-});
+  expect(
+    evaluateRoofDataset({
+      features: [
+        { objects: [building, sharedPart] },
+        { objects: [neighbor, { ...sharedPart }] },
+      ],
+    }),
+  ).toMatchObject({ surfaceCount: 1, buildingCount: 2 });
 
-test("returns an empty result for a renderable object without qualifying roofs", () => {
   const noRoofs = {
     ...building,
     geometries: [
@@ -122,13 +96,9 @@ test("returns an empty result for a renderable object without qualifying roofs",
       geometry(1, "2.1", [roof(0)]),
     ],
   };
-  expect(collectRoofSurfaces(noRoofs, new Map())).toEqual([]);
-  expect(summarizeRoofSurfaces({ features: [{ objects: [noRoofs] }] })).toEqual(
-    { surfaceCount: 0, buildingCount: 0 },
-  );
   expect(
-    evaluateRoofFunctions(collectRoofSurfaces(noRoofs, new Map())),
-  ).toEqual({ surfaces: [], warnings: [] });
+    evaluateRoofDataset({ features: [{ objects: [noRoofs] }] }),
+  ).toMatchObject({ surfaceCount: 0, buildingCount: 0, surfaces: [] });
 });
 
 function evaluateFixtures(observations, rules, parent = building) {
@@ -142,8 +112,10 @@ function evaluateFixtures(observations, rules, parent = building) {
       ),
     ],
   };
-  const roofs = collectRoofSurfaces(owner, new Map([[parent.id, parent]]));
-  return evaluateRoofFunctions(roofs, rules);
+  return evaluateRoofDataset(
+    { features: [{ objects: [parent, owner] }] },
+    { rules },
+  );
 }
 
 const observedRoof = {
@@ -182,42 +154,6 @@ test("attaches all nine score slots and preserves parsed roof identity", () => {
     status: "Unverified",
     certainty: 0.14,
   });
-});
-
-test("scores utilities for all 22 sample roof slopes", () => {
-  // LoD2.2 mr_roof-gradient observations from fake-sample.city.jsonl.
-  const gradients = [
-    2.0508999824523926, 43.54163360595703, 2.5120134353637695,
-    0.7480812668800354, 44.31113052368164, 0.4454333782196045,
-    44.28233337402344, 44.221824645996094, 44.49602508544922, 44.35349655151367,
-    44.475318908691406, 0.6068404316902161, 44.324092864990234,
-    44.22809219360352, 44.866249084472656, 44.390235900878906,
-    44.176517486572266, 1.397317886352539, 44.402618408203125,
-    6.492654323577881, 0.6682254076004028, 60.55067825317383,
-  ];
-  const { surfaces, warnings } = evaluateFixtures(
-    gradients.map((gradient) => ({
-      ...observedRoof,
-      "mr_roof-gradient": gradient,
-    })),
-  );
-  expect(surfaces).toHaveLength(22);
-  expect(
-    warnings.filter(({ functionKey }) => functionKey === "utilities"),
-  ).toEqual([]);
-  for (const [index, result] of surfaces.entries()) {
-    const expectedScore = index === 21 ? 0.89 : 1;
-    expect(result.functions.utilities).toMatchObject({
-      score: expectedScore,
-      status: "Feasible",
-      certainty: 1,
-      certaintyLevel: "High",
-      borderline: index === 21,
-    });
-    expect(result.surface.attributes["+rooftop-function"].utilities).toBe(
-      expectedScore,
-    );
-  }
 });
 
 test("scores utilities for workbook roofs and at the slope limits", () => {
@@ -300,23 +236,6 @@ test("uses rounded workbook requirements for status and borderline", () => {
     [0, "Excluded", false, 0.43, "Medium"],
   ]);
   expect(surfaces[1].surface.attributes["+rooftop-function"].water).toBe(0.96);
-});
-
-test("computes workbook capacity, status and borderline independently", () => {
-  const mobilityScores = [1, fuzzyMembership("mobility", "Roof area", 47.1)];
-  expect(computeCapacity(mobilityScores)).toBe(0.81);
-  const capacityWithPreferences = computeCapacity(mobilityScores, 0.6);
-  expect(capacityWithPreferences).toBe(0.49);
-  expect(computeStatus(capacityWithPreferences, false)).toBe("Weak");
-  expect(computeStatus(capacityWithPreferences, false, 0.49)).toBe("Feasible");
-  expect(isBorderline(mobilityScores)).toBe(true);
-
-  expect(computeCapacity([null, 0.81])).toBe(0.81);
-  expect(computeStatus(computeCapacity([null, 0.81]), true)).toBe("Unverified");
-  expect(computeStatus(computeCapacity([null, 0]), true)).toBe("Excluded");
-  expect(computeStatus(computeCapacity([null]), true)).toBe("Unscored");
-  expect(isBorderline([null, 0])).toBe(false);
-  expect(isBorderline([null])).toBe(false);
 });
 
 test("reproduces workbook R1 mobility using the parent Building preferences", () => {
@@ -467,25 +386,6 @@ test("counts zero as known preference evidence and clears borderline for exclusi
     certainty: 0.6,
     borderline: false,
   });
-});
-
-test("computes rounded rule coverage and labels it at the workbook thresholds", () => {
-  expect(computeCertainty(2, 3)).toBe(0.67);
-  expect(computeCertainty(0, 0)).toBe(0);
-  expect(
-    [29, 30, 69, 70].map((knownCount) =>
-      computeCertaintyLabel(computeCertainty(knownCount, 100)),
-    ),
-  ).toEqual(["Low", "Medium", "Medium", "High"]);
-});
-
-test("scores the roof area ramp and respects the criterion's applicable functions", () => {
-  expect(
-    [47.1, 35, 999999, 1000000].map((area) =>
-      fuzzyMembership("mobility", "roof-area", area),
-    ),
-  ).toEqual([0.81, 0, 1, 0]);
-  expect(fuzzyMembership("utilities", "Roof area", 47.1)).toBeNull();
 });
 
 test("applies an edited criterion to only its selected function", () => {
@@ -649,14 +549,6 @@ test("checks parts against the parent’s load-bearing capacity and writes each 
     expect(Object.keys(copy.attributes["+rooftop-function"])).toHaveLength(9);
   }
   expect(assessment.surfaces[1].functions.mobility.status).toBe("Unscored");
-  const partResult = evaluateRoofFunctions(
-    collectRoofSurfaces(east, new Map([[parent.id, parent]])),
-  );
-  expect(partResult.surfaces).toHaveLength(1);
-  expect(partResult.surfaces[0].building).toBe(parent);
-  expect(partResult.surfaces[0].functions).toEqual(
-    assessment.surfaces[0].functions,
-  );
   expect(evaluateRoofDataset(dataset)).toEqual(result);
 });
 

@@ -11,20 +11,6 @@ export function getBuildingLoadBearingCapacity(building, rules) {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-function compareLoadBearingCapacity(requiredCapacity, availableCapacity) {
-  if (availableCapacity === null) return "incomplete";
-  return requiredCapacity > availableCapacity ? "exceeds" : "within";
-}
-
-function missingLoadBearingCapacity(buildingId) {
-  return {
-    buildingId,
-    rule: "building-load-bearing-capacity",
-    missingInput: "building load-bearing capacity",
-    reason: "missing-load-bearing-capacity",
-  };
-}
-
 /**
  * Checks each roof function's minimum required load-bearing capacity against
  * the building's available load-bearing capacity. Both values are in points.
@@ -59,10 +45,12 @@ export function checkBuildingLoadBearingCapacity(
   const exceedances = [];
   for (const key of rule.appliesTo) {
     const requiredCapacity = rule.trapezoids[key][1];
-    const status = compareLoadBearingCapacity(
-      requiredCapacity,
-      availableCapacity,
-    );
+    const status =
+      availableCapacity === null
+        ? "incomplete"
+        : requiredCapacity > availableCapacity
+          ? "exceeds"
+          : "within";
     checks[key] = { requiredCapacity, status };
     if (status === "exceeds") exceedances.push(key);
   }
@@ -78,7 +66,14 @@ export function checkBuildingLoadBearingCapacity(
     exceedances,
     warnings:
       availableCapacity === null
-        ? [missingLoadBearingCapacity(building.id)]
+        ? [
+            {
+              buildingId: building.id,
+              rule: "building-load-bearing-capacity",
+              missingInput: "building load-bearing capacity",
+              reason: "missing-load-bearing-capacity",
+            },
+          ]
         : [],
   };
 }

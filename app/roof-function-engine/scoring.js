@@ -37,48 +37,6 @@ function roundToTwoDecimals(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-/**
- * Computes one requirement score from an observation and the criterion's
- * trapezoid for the given roof function.
- * In `rules.json`, `[left, lower, upper, right]` stores the workbook's lower
- * limit minus its margin, the lower and upper limits, and the upper limit plus
- * its margin, all in the criterion's unit.
- *
- * The inclusive core `[lower, upper]` scores 1, even at a limit with a
- * zero-width margin. At or beyond either outer point, values outside the core
- * score 0. Between those points and the core, the score rises linearly as
- * `(observation - left) / (lower - left)` or falls as
- * `(right - observation) / (right - upper)`.
- * The requirement score is rounded to two decimals before computing capacity
- * or the borderline flag, so observations near the ends of a margin can score
- * 0 or 1.
- *
- * @param {string} functionKey Roof function key, such as `water`.
- * @param {string} criterion Criterion ID, such as `roof-slope`, or its legacy label.
- * @param {number | null | undefined} observation Observed value in the criterion's unit.
- * @param {typeof defaultRoofRules} [rules] Criteria and trapezoid definitions.
- * @returns {number | null} Requirement score in [0, 1], or null if the criterion
- * does not apply or the observation is missing or non-finite.
- * @example
- * fuzzyMembership("water", "roof-slope", 0.4); // 0.96 (workbook v9, '2 Capacity'!D94)
- */
-export function fuzzyMembership(
-  functionKey,
-  criterion,
-  observation,
-  rules = defaultRoofRules,
-) {
-  const rule =
-    rules.criteria[criterion] ??
-    Object.values(rules.criteria).find(
-      (candidate) => candidate.label === criterion,
-    );
-  if (!rule.appliesTo.includes(functionKey) || !Number.isFinite(observation))
-    return null;
-
-  return trapezoidMembership(rule.trapezoids[functionKey], observation);
-}
-
 function trapezoidMembership([left, lower, upper, right], observation) {
   // Numerical preferences use null for an unbounded upper limit.
   upper ??= Infinity;
@@ -104,49 +62,18 @@ function lowestKnownRequirementScore(requirementScores) {
   return lowest;
 }
 
-/**
- * Computes capacity (`2 Capacity`, column N) as the lowest known requirement
- * score (L) times the preference factor (M), rounded to two decimals. A zero
- * requirement score sets capacity to zero. If all applicable requirements lack
- * observations or there are no applicable requirements, capacity is null.
- * In workbook row 97, mobility's lowest requirement score is 0.81 for roof
- * area, and the preference factor of 0.60 yields a capacity of 0.49.
- * @param {Iterable<number | null>} requirementScores One score in [0, 1] per
- * applicable requirement, or null when its observation is missing.
- * @param {number} [preferenceFactor=1] Mean of numeric preference scores, or 1 when none are available.
- * @returns {number | null}
- */
-export function computeCapacity(requirementScores, preferenceFactor = 1) {
+function computeCapacity(requirementScores, preferenceFactor = 1) {
   const lowest = lowestKnownRequirementScore(requirementScores);
   return lowest === null ? null : roundToTwoDecimals(lowest * preferenceFactor);
 }
 
-/**
- * Computes certainty (`2 Capacity`, column O) as the share of applicable rules
- * with known inputs, rounded to two decimals. Zero applicable rules gives 0.
- * @param {number} knownRuleCount Number of applicable rules with known inputs.
- * An observation with a score of zero counts.
- * @param {number} applicableRuleCount Total number of applicable rules.
- * @returns {number}
- */
-export function computeCertainty(knownRuleCount, applicableRuleCount) {
+function computeCertainty(knownRuleCount, applicableRuleCount) {
   return applicableRuleCount === 0
     ? 0
     : roundToTwoDecimals(knownRuleCount / applicableRuleCount);
 }
 
-/**
- * Assigns status (`2 Capacity`, column P) using rounded capacity. Zero is
- * Excluded even with missing observations. Null is Unscored (a dash in the
- * workbook). Positive capacity is Unverified if any applicable requirement
- * lacks an observation. With all observations available, capacity at or above
- * the threshold is Feasible and lower capacity is Weak.
- * @param {number | null} capacity Rounded result from computeCapacity.
- * @param {boolean} hasMissingObservations Whether any applicable requirement lacks an observation.
- * @param {number} [feasibilityThreshold] Profile threshold (`Start`, C19). The built-in rules use 0.50.
- * @returns {"Excluded" | "Unscored" | "Unverified" | "Feasible" | "Weak"}
- */
-export function computeStatus(
+function computeStatus(
   capacity,
   hasMissingObservations,
   feasibilityThreshold = defaultRoofRules.feasibilityThreshold,
@@ -157,27 +84,12 @@ export function computeStatus(
   return capacity >= feasibilityThreshold ? "Feasible" : "Weak";
 }
 
-/**
- * Flags a limiting trapezoid margin when the lowest known rounded requirement
- * score is strictly between 0 and 1. Workbook column Q clears the flag for
- * Excluded results. This helper uses requirement scores alone, so the flag
- * can stay true when a preference factor reduces capacity to zero.
- * @param {Iterable<number | null>} requirementScores One score in [0, 1] per
- * applicable requirement, or null when its observation is missing.
- * @returns {boolean}
- */
-export function isBorderline(requirementScores) {
+function isBorderline(requirementScores) {
   const lowest = lowestKnownRequirementScore(requirementScores);
   return lowest !== null && lowest > 0 && lowest < 1;
 }
 
-/**
- * Labels rounded data coverage (`2 Capacity`, column R) as High at 70% or
- * above, Medium from 30% to below 70%, and Low below 30%.
- * @param {number} certainty Rounded fraction from computeCertainty, in [0, 1].
- * @returns {"High" | "Medium" | "Low"}
- */
-export function computeCertaintyLabel(certainty) {
+function computeCertaintyLabel(certainty) {
   if (certainty >= 0.7) return "High";
   return certainty >= 0.3 ? "Medium" : "Low";
 }
@@ -263,7 +175,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
     functionKey,
   };
   const requirements = [];
-  for (const [criterion, rule] of Object.entries(rules.criteria)) {
+  for (const rule of Object.values(rules.criteria)) {
     if (
       rule.source.scope !== "RoofSurface" ||
       !rule.appliesTo.includes(functionKey)
@@ -272,12 +184,9 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
     const { attribute } = rule.source;
     const observed = roof.surface.attributes[attribute];
     const observation = Number.isFinite(observed) ? observed : null;
-    const requirementScore = fuzzyMembership(
-      functionKey,
-      criterion,
-      observation,
-      rules,
-    );
+    const trapezoid = rule.trapezoids[functionKey];
+    const requirementScore =
+      observation === null ? null : trapezoidMembership(trapezoid, observation);
     if (observation === null) {
       warnings.push({
         ...location,
@@ -290,7 +199,7 @@ function evaluateRoofFunction(functionKey, roof, rules, warnings) {
       attribute,
       unit: rule.unit,
       value: observation,
-      trapezoid: rule.trapezoids[functionKey],
+      trapezoid,
       score: requirementScore,
     });
   }

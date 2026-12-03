@@ -29,16 +29,7 @@ export {
   checkBuildingLoadBearingCapacity,
   summarizeBuildingRoof,
 } from "./building.js";
-export {
-  computeCapacity,
-  computeCertainty,
-  computeCertaintyLabel,
-  computeStatus,
-  evaluateRoofCombinations,
-  evaluateRoofFunctions,
-  fuzzyMembership,
-  isBorderline,
-} from "./scoring.js";
+export { evaluateRoofCombinations } from "./scoring.js";
 
 /**
  * Identifies a semantic roof surface across parsed copies and parent buildings.
@@ -71,10 +62,6 @@ function* roofSurfacesOn(owner) {
   }
 }
 
-function isBuildingPart(object) {
-  return object.type === "BuildingPart";
-}
-
 function* parentBuildings(part, objectsById) {
   for (const parentId of part.parentIds) {
     const parent = objectsById.get(parentId);
@@ -91,43 +78,7 @@ function collectOwnerSurfaces(owner, building) {
   }));
 }
 
-/**
- * Collects one record per semantic RoofSurface index in each LoD 2.2 geometry.
- * For a Building, includes its own roofs and roofs on parts that reference it
- * as a parent. For a BuildingPart, includes its own roofs and uses the first
- * parent ID that resolves to a Building, or `null` if none resolves.
- *
- * @param {object} object Parsed city object. Other object types yield no roofs.
- * @param {Map<string, object>} objectsById Object lookup from `roofObjectsById`.
- * @returns {RoofSurfaceRecord[]} Records retaining references to the parsed surfaces.
- */
-export function collectRoofSurfaces(object, objectsById) {
-  if (isBuildingPart(object)) {
-    const building = parentBuildings(object, objectsById).next().value ?? null;
-    return collectOwnerSurfaces(object, building);
-  }
-  if (object.type !== "Building") return [];
-
-  const surfaces = collectOwnerSurfaces(object, object);
-  for (const owner of objectsById.values()) {
-    if (!isBuildingPart(owner) || !owner.parentIds.includes(object.id))
-      continue;
-    for (const surface of collectOwnerSurfaces(owner, object)) {
-      surfaces.push(surface);
-    }
-  }
-  return surfaces;
-}
-
-/**
- * Indexes parsed objects and any retained parent buildings by ID. The last
- * occurrence in the features takes precedence over earlier occurrences and
- * retained building context.
- *
- * @param {RoofDataset} dataset
- * @returns {Map<string, object>}
- */
-export function roofObjectsById(dataset) {
+function roofObjectsById(dataset) {
   const objectsById = new Map();
   for (const building of dataset.roofContextBuildings ?? []) {
     objectsById.set(building.id, building);
@@ -165,11 +116,12 @@ export function evaluateRoofDataset(dataset, { rules } = {}) {
   const parentsByOwner = new Map();
   const roofsByBuilding = new Map();
   for (const owner of objectsById.values()) {
-    if (owner.type !== "Building" && !isBuildingPart(owner)) continue;
+    if (owner.type !== "Building" && owner.type !== "BuildingPart") continue;
     if (owner.type === "Building") roofsByBuilding.set(owner, []);
-    const parents = isBuildingPart(owner)
-      ? Array.from(parentBuildings(owner, objectsById))
-      : [owner];
+    const parents =
+      owner.type === "BuildingPart"
+        ? Array.from(parentBuildings(owner, objectsById))
+        : [owner];
     parentsByOwner.set(owner, parents);
     for (const roof of collectOwnerSurfaces(owner, parents[0] ?? null))
       roofs.push(roof);
@@ -228,35 +180,4 @@ export function evaluateRoofDataset(dataset, { rules } = {}) {
     surfaceCount: surfaces.length,
     buildingCount: buildings.filter(({ surfaces }) => surfaces.length).length,
   };
-}
-
-/**
- * Counts LoD 2.2 roof surfaces and buildings with roofs without scoring or
- * modifying the dataset. A shared part contributes its surfaces once and
- * counts toward every resolved parent Building. A part with no resolved
- * parent contributes surfaces only.
- *
- * @param {RoofDataset} dataset
- * @returns {{surfaceCount: number, buildingCount: number}}
- */
-export function summarizeRoofSurfaces(dataset) {
-  const objectsById = roofObjectsById(dataset);
-  let surfaceCount = 0;
-  const buildingIds = new Set();
-  for (const owner of objectsById.values()) {
-    if (owner.type !== "Building" && !isBuildingPart(owner)) continue;
-    let ownerSurfaceCount = 0;
-    for (const _surface of roofSurfacesOn(owner)) ownerSurfaceCount += 1;
-    if (ownerSurfaceCount === 0) continue;
-
-    surfaceCount += ownerSurfaceCount;
-    if (owner.type === "Building") {
-      buildingIds.add(owner.id);
-    } else {
-      for (const building of parentBuildings(owner, objectsById)) {
-        buildingIds.add(building.id);
-      }
-    }
-  }
-  return { surfaceCount, buildingCount: buildingIds.size };
 }

@@ -964,9 +964,19 @@ test("opens the native picker from the keyboard and removes the model", async ({
     ".city.json,.city.jsonl",
   );
   const trigger = page.getByRole("button", { name: "MultiRoofs" });
+  const icon = await trigger.locator(".menu-icon").boundingBox();
+  const wordmark = await trigger.getByText("MultiRoofs").boundingBox();
+  expect(wordmark.y).toBeGreaterThan(icon.y + icon.height);
+  expect(wordmark.x + wordmark.width / 2).toBeCloseTo(
+    icon.x + icon.width / 2,
+    0,
+  );
+  expect(wordmark.height).toBeGreaterThan(wordmark.width);
+
   const chooserPromise = page.waitForEvent("filechooser");
   await trigger.focus();
   await trigger.press("ArrowDown");
+  await expect(page.getByRole("menu")).toHaveAttribute("data-side", "right");
   await expect(
     page.getByRole("menuitem", { name: "Open CityJSON…" }),
   ).toBeFocused();

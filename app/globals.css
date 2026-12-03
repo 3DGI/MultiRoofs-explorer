@@ -78,10 +78,12 @@
 
 .brand-button {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.875rem;
-  padding: 0.5rem 0.875rem;
+  min-width: 2.875rem;
+  height: auto;
+  padding: 0.875rem 0.5rem;
   color: var(--app-ink);
   font: 700 1.125rem / 1.1 var(--app-font);
   letter-spacing: -0.025em;
@@ -91,6 +93,11 @@
 .brand-button:hover,
 .brand-button[data-open] {
   background: var(--app-hover);
+}
+
+.brand-wordmark {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
 }
 
 .menu-icon {

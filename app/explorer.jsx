@@ -306,9 +306,14 @@ export default function Explorer() {
         <Menu onAction={onMenuAction}>
           <MenuTrigger className="brand-button">
             <span className="menu-icon" aria-hidden="true" />
-            <span>MultiRoofs</span>
+            <span className="brand-wordmark">MultiRoofs</span>
           </MenuTrigger>
-          <MenuContent className="app-menu" align="start" sideOffset={8}>
+          <MenuContent
+            className="app-menu"
+            side="right"
+            align="start"
+            sideOffset={8}
+          >
             <MenuItem
               value="open"
               data-agent-confirm="Choose a CityJSON file from your device"

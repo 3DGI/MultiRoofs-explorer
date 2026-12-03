@@ -104,7 +104,7 @@ const displayMode = { kind: "best" };
 const rooftopFunctionAttribute = "+rooftop-function";
 const rooftopFunctionGroup = "rooftop-function";
 const scopeLabels = {
-  [rooftopFunctionGroup]: "Rooftop functions",
+  [rooftopFunctionGroup]: "Rooftop function capacities",
   object: "Object attributes",
   surface: "Surface attributes",
 };
@@ -825,8 +825,10 @@ function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
         <span
           className="field-selection"
           data-placeholder={field ? undefined : ""}
+          data-rooftop-function={field?.rooftopFunction ? "" : undefined}
         >
           {field?.label ?? "Choose a rooftop function"}
+          {field?.rooftopFunction && " capacity"}
         </span>
         <FieldChevron aria-hidden="true" />
       </PopoverTrigger>

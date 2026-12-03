@@ -1571,7 +1571,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   const surfaceAttributes = tree.getByRole("treeitem", {
     name: "Surface attributes",
   });
-  const functions = tree.getByRole("treeitem", { name: "Rooftop functions" });
+  const functions = tree.getByRole("treeitem", {
+    name: "Rooftop function capacities",
+  });
   const legend = page.getByRole("figure", { name: "Value distribution" });
   await expect(attributeMenu).toHaveAttribute("data-side", "right");
   await expect(search).toBeFocused();
@@ -1594,7 +1596,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     tree.getByRole("treeitem", { name: "Energy", exact: true }),
   ).toBeVisible();
   await tree.getByRole("treeitem", { name: "Utilities" }).click();
-  await expect(field).toHaveText("Utilities");
+  await expect(field).toHaveText("Utilities capacity");
   await expect(legend.getByTitle("0.58333–0.625 (1)")).toBeAttached();
   await expect(legend.locator(".missing-values")).toHaveCount(0);
   await expect

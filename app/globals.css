@@ -602,6 +602,11 @@
   color: var(--app-muted);
 }
 
+.field-selection[data-rooftop-function] {
+  text-align: start;
+  white-space: normal;
+}
+
 .colormap-settings {
   padding: 0.5rem 0.75rem 0.625rem;
   background: #e8edef;

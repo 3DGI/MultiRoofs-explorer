@@ -18,7 +18,7 @@ import {
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
-import { Layers } from "lucide-react";
+import { MapIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { basemapStyles, defaultBasemapStyle } from "./map-config";
 
@@ -172,7 +172,7 @@ export function MapNavigation({ viewer, onBasemapError }) {
           aria-label="Basemap style"
           title={`Basemap style (${basemapStyle})`}
         >
-          <Layers aria-hidden="true" />
+          <MapIcon aria-hidden="true" />
         </ToolbarButton>
         <MenuContent
           className="app-menu"

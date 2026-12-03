@@ -32,7 +32,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AttributeColormap } from "./attribute-colormap";
 import { MapAttribution, MapNavigation } from "./map-controls";
 import { RoofAssessment } from "./roof-assessment";
@@ -43,7 +43,6 @@ import {
 } from "./roof-function-engine";
 import { defaultRoofRules } from "./roof-function-engine/rules";
 
-const roofStatusId = "roof-surface-status";
 const exampleDataset = {
   name: "Mechelen demo",
   url: "https://data.3dgi.xyz/multiroofs/fake-mechelen-subset.city.json",
@@ -51,6 +50,13 @@ const exampleDataset = {
 
 function hasFiles(event) {
   return event.dataTransfer?.types.includes("Files");
+}
+
+function roofCountSummary({ surfaceCount, buildingCount }) {
+  if (surfaceCount === 0) return "No LoD2.2 roof surfaces found.";
+  const surfaces = surfaceCount === 1 ? "roof surface" : "roof surfaces";
+  const buildings = buildingCount === 1 ? "building" : "buildings";
+  return `${surfaceCount} ${surfaces} found across ${buildingCount} ${buildings}`;
 }
 
 function waitForStagePaint() {
@@ -73,6 +79,7 @@ export default function Explorer() {
   const viewerRef = useRef(null);
   const importRequest = useRef(0);
   const importAbort = useRef(null);
+  const roofCountsId = useId();
   const [toast] = useState(() => createToaster({ duration: 5000 }));
   const [assessmentDialog] = useState(() => createDialogController());
   const [dragging, setDragging] = useState(false);
@@ -124,7 +131,6 @@ export default function Explorer() {
         if (request !== importRequest.current) return;
 
         const roofAssessment = evaluateRoofDataset(dataset);
-        const { surfaceCount, buildingCount } = roofAssessment;
         let viewer = viewerRef.current;
         if (viewer) {
           viewer.setData(dataset);
@@ -140,17 +146,6 @@ export default function Explorer() {
           roofAssessment,
           roofRules: defaultRoofRules,
         });
-        if (surfaceCount === 0) {
-          toast.warning("No LoD2.2 roof surfaces found.", { id: roofStatusId });
-        } else {
-          const surfaces =
-            surfaceCount === 1 ? "roof surface" : "roof surfaces";
-          const buildings = buildingCount === 1 ? "building" : "buildings";
-          toast.info(
-            `${surfaceCount} ${surfaces} found across ${buildingCount} ${buildings}`,
-            { id: roofStatusId },
-          );
-        }
       } catch (error) {
         if (request === importRequest.current && !controller.signal.aborted) {
           toast.error(`Could not open ${label}`, {
@@ -264,7 +259,6 @@ export default function Explorer() {
       viewerRef.current = null;
       setModel(null);
       setLoadingStage(null);
-      toast.dismiss(roofStatusId);
     }
   }
 
@@ -325,8 +319,11 @@ export default function Explorer() {
                 <MenuItem value="fit">Zoom to model</MenuItem>
                 <MenuItem value="remove">Remove model</MenuItem>
                 <MenuSeparator />
-                <MenuGroup>
-                  <MenuGroupLabel>Debug</MenuGroupLabel>
+                <MenuGroup aria-describedby={roofCountsId}>
+                  <MenuGroupLabel>Debug info</MenuGroupLabel>
+                  <p className="debug-roof-counts" id={roofCountsId}>
+                    {roofCountSummary(model.roofAssessment)}
+                  </p>
                   <MenuItem value="assessment">Roof assessment</MenuItem>
                 </MenuGroup>
               </>
@@ -343,9 +340,6 @@ export default function Explorer() {
             onApplyRules={applyRoofRules}
             combinations={model.combinations}
             onCalculateCombinations={calculateCombinations}
-            onOpenChange={(open) => {
-              if (open) toast.dismiss(roofStatusId);
-            }}
           />
         )}
       </div>

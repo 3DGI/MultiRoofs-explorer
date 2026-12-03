@@ -126,6 +126,13 @@
   cursor: pointer;
 }
 
+.debug-roof-counts {
+  max-inline-size: 15rem;
+  padding: 0.125rem 0.625rem 0.375rem;
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+
 .map-navigation {
   position: absolute;
   inset-block-start: var(--app-inset);

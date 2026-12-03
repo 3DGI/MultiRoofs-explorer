@@ -22,10 +22,12 @@ const northCompass = "rotate(0) scale(1 1) rotate(0)";
 const heightMode = process.env.NEXT_PUBLIC_CITYJSON_HEIGHT_MODE ?? "flat";
 const oneRoofStatus = "1 roof surface found across 1 building";
 
-function modelNotification(page, message) {
-  return page
-    .getByRole("region", { name: "Map notifications" })
-    .getByText(message, { exact: true });
+async function expectRoofSummary(page, message) {
+  await page.getByRole("button", { name: "MultiRoofs" }).click();
+  const debug = page.getByRole("group", { name: "Debug" });
+  await expect(debug.getByText(message, { exact: true })).toBeVisible();
+  await expect(debug).toHaveAccessibleDescription(message);
+  await page.keyboard.press("Escape");
 }
 
 function cityJson(
@@ -243,7 +245,7 @@ test("fills the viewport and imports files dropped over map controls", async ({
   const mapSize = await canvas.boundingBox();
   expect(mapSize).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
 
-  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
+  await expectRoofSummary(page, oneRoofStatus);
 
   await dropModel(
     page.getByRole("button", { name: "Zoom in", exact: true }),
@@ -358,9 +360,7 @@ test("opens .city.jsonl sequences and applies the MultiRoofs contract", async ({
     ).toBeVisible();
   }
   await dropModel(landing, "sequence.city.jsonl", `\r\n${valid}\r\n`);
-  await expect(
-    modelNotification(page, "2 roof surfaces found across 2 buildings"),
-  ).toBeVisible();
+  await expectRoofSummary(page, "2 roof surfaces found across 2 buildings");
 });
 
 test("rejects incompatible MultiRoofs replacements and retains the model", async ({
@@ -370,8 +370,6 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
   const landing = page.getByRole("main");
   const original = cityJson([4.47, 51.917, 0]);
   await dropModel(landing, "original.city.json", original);
-  const roofStatus = modelNotification(page, oneRoofStatus);
-  await expect(roofStatus).toBeVisible();
 
   const canvas = page.getByLabel("MultiRoofs map");
   const cases = [
@@ -436,8 +434,9 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
     await expect(error).toContainText(`Could not open ${filename}`);
     await expect(error).toContainText(message);
     await error.getByRole("button", { name: "Dismiss notification" }).click();
-    await expect(roofStatus).toBeVisible();
+    await expect(canvas).toBeVisible();
   }
+  await expectRoofSummary(page, oneRoofStatus);
   await page.getByRole("button", { name: "MultiRoofs" }).click();
   await expect(
     page.getByRole("menuitem", { name: "Zoom to model" }),
@@ -458,11 +457,7 @@ test("reports a replacement without roofs and ignores an earlier pending import"
     geometry: building.geometry,
   };
   await dropModel(landing, "multipart.city.json", JSON.stringify(document));
-  const oldStatus = modelNotification(
-    page,
-    "2 roof surfaces found across 1 building",
-  );
-  await expect(oldStatus).toBeVisible();
+  await expectRoofSummary(page, "2 roof surfaces found across 1 building");
 
   const canvas = page.getByLabel("MultiRoofs map");
   await dropFile(canvas, "pending.city.json", cityJson([4.48, 51.917, 0]), {
@@ -477,10 +472,8 @@ test("reports a replacement without roofs and ignores an earlier pending import"
     "without-roofs.city.json",
     cityJson([4.49, 51.917, 0], { roof: false }),
   );
-  const diagnostic = modelNotification(page, "No LoD2.2 roof surfaces found.");
-  await expect(diagnostic).toBeVisible();
   await expect(dialog).toBeHidden();
-  await expect(oldStatus).toBeHidden();
+  await expectRoofSummary(page, "No LoD2.2 roof surfaces found.");
 
   await resumeFileRead(page);
   await page.evaluate(
@@ -489,8 +482,7 @@ test("reports a replacement without roofs and ignores an earlier pending import"
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       ),
   );
-  await expect(diagnostic).toBeVisible();
-  await expect(modelNotification(page, oneRoofStatus)).toBeHidden();
+  await expectRoofSummary(page, "No LoD2.2 roof surfaces found.");
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
 });
 
@@ -508,7 +500,7 @@ test("counts a part under its source parent even when the parent has no geometry
   };
   delete building.geometry;
   await dropModel(landing, "part-only.city.json", JSON.stringify(document));
-  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
+  await expectRoofSummary(page, oneRoofStatus);
 });
 
 test("navigates the map with the keyboard and draggable compass", async ({
@@ -989,11 +981,12 @@ test("opens the native picker from the keyboard and removes the model", async ({
     buffer: Buffer.from(cityJson([4.48, 51.917, 0])),
   });
   await expect(page.getByRole("button", { name: "Browse files" })).toBeHidden();
-  const roofStatus = modelNotification(page, oneRoofStatus);
-  await expect(roofStatus).toBeVisible();
   await expect(navigation).toBeVisible();
 
   await trigger.click();
+  await expect(
+    page.getByRole("group", { name: "Debug" }),
+  ).toHaveAccessibleDescription(oneRoofStatus);
   await expect(
     page.getByRole("menuitem", { name: "Zoom to model" }),
   ).toBeVisible();
@@ -1001,7 +994,6 @@ test("opens the native picker from the keyboard and removes the model", async ({
   await expect(
     page.getByText("Drop a CityJSON file", { exact: false }),
   ).toBeVisible();
-  await expect(roofStatus).toBeHidden();
   await expect(page.getByLabel("MultiRoofs map")).toHaveCount(0);
   await expect(navigation).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -1036,10 +1028,7 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
     "agent.city.json",
     cityJson([4.47, 51.917, 0]),
   );
-  await page
-    .getByRole("listitem", { name: oneRoofStatus })
-    .getByRole("button", { name: "Dismiss notification" })
-    .click();
+  await expect(page.locator('[data-slot="toast"]')).toHaveCount(0);
   const credit = page.getByRole("link", { name: "Test basemap" });
   const attribution = page.getByRole("button", { name: "Map attribution" });
   await expect(attribution).toHaveAttribute("aria-expanded", "false");
@@ -1155,10 +1144,6 @@ test("explains single-capacity assessments after import", async ({ page }) => {
     "assessment.city.json",
     JSON.stringify(document),
   );
-  await expect(
-    modelNotification(page, "2 roof surfaces found across 1 building"),
-  ).toBeVisible();
-
   async function act(ref, action, args) {
     const result = await page.evaluate(
       (step) => window.appTools.get("act")({ steps: [step] }),
@@ -1179,12 +1164,11 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   ).toHaveCount(0);
   await trigger.click();
   const debugGroup = page.getByRole("group", { name: "Debug" });
-  await expect(debugGroup).toBeVisible();
+  await expect(debugGroup).toHaveAccessibleDescription(
+    "2 roof surfaces found across 1 building",
+  );
   await debugGroup.getByRole("menuitem", { name: "Roof assessment" }).click();
   await expect(dialog).toBeVisible();
-  await expect(
-    modelNotification(page, "2 roof surfaces found across 1 building"),
-  ).toBeHidden({ timeout: 2000 });
   const snapshot = await page.evaluate(() =>
     window.appTools.get("snapshot")({}),
   );
@@ -1550,10 +1534,6 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     "attributes.city.json",
     JSON.stringify(source),
   );
-  await page
-    .getByRole("listitem", { name: oneRoofStatus })
-    .getByRole("button", { name: "Dismiss notification" })
-    .click();
   const field = page.getByRole("button", { name: "Color by attribute" });
   const toolbar = page.getByRole("toolbar", { name: "Colormap controls" });
   const palette = toolbar.getByRole("combobox", { name: "Color palette" });
@@ -1986,7 +1966,7 @@ test("downloads and opens the Mechelen demo dataset from the landing page", asyn
     JSON.stringify(result),
   ).toBe(true);
 
-  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
   await expect(demoButton).toBeHidden();
   await expect(page.getByLabel("MultiRoofs map")).toBeVisible();
+  await expectRoofSummary(page, oneRoofStatus);
 });

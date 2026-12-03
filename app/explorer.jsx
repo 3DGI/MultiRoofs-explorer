@@ -44,6 +44,10 @@ import {
 import { defaultRoofRules } from "./roof-function-engine/rules";
 
 const roofStatusId = "roof-surface-status";
+const exampleDataset = {
+  name: "Mechelen demo",
+  url: "https://data.3dgi.xyz/multiroofs/fake-mechelen-subset.city.json.tar.gz",
+};
 
 function hasFiles(event) {
   return event.dataTransfer?.types.includes("Files");
@@ -68,6 +72,7 @@ export default function Explorer() {
   const fileInput = useRef(null);
   const viewerRef = useRef(null);
   const importRequest = useRef(0);
+  const importAbort = useRef(null);
   const [toast] = useState(() => createToaster({ duration: 5000 }));
   const [assessmentDialog] = useState(() => createDialogController());
   const [dragging, setDragging] = useState(false);
@@ -77,6 +82,8 @@ export default function Explorer() {
   useEffect(
     () => () => {
       importRequest.current += 1;
+      importAbort.current?.abort();
+      importAbort.current = null;
       viewerRef.current?.destroy();
       viewerRef.current = null;
       toast.dismiss();
@@ -89,25 +96,35 @@ export default function Explorer() {
     return registerTools(createAgent(), { allow: (step) => !step.confirm });
   }, []);
 
-  const loadFile = useCallback(
-    async (file) => {
+  const runImport = useCallback(
+    async (label, initialMessage, loadDataset) => {
+      importAbort.current?.abort();
+      const controller = new AbortController();
+      importAbort.current = controller;
       const request = ++importRequest.current;
-      setLoadingStage({ request, message: "Reading file…" });
+      setLoadingStage({ request, message: initialMessage });
 
-      async function showStage(message) {
+      function updateStage(message, progress) {
         if (request !== importRequest.current) return;
         setLoadingStage((stage) =>
-          stage?.request === request ? { request, message } : stage,
+          stage?.request === request ? { request, message, progress } : stage,
         );
+      }
+
+      async function showStage(message) {
+        updateStage(message);
         await waitForStagePaint();
       }
 
       try {
         const [dataset, { createMapViewer }] = await Promise.all([
-          import("./cityjson").then(async ({ loadModel }) => {
-            const dataset = await loadModel(file, showStage);
+          loadDataset({
+            signal: controller.signal,
+            showStage,
+            updateStage,
+          }).then(async (result) => {
             await showStage("Preparing the map…");
-            return dataset;
+            return result;
           }),
           import("./map-viewer"),
         ]);
@@ -142,8 +159,8 @@ export default function Explorer() {
           );
         }
       } catch (error) {
-        if (request === importRequest.current) {
-          toast.error(`Could not open ${file.name}`, {
+        if (request === importRequest.current && !controller.signal.aborted) {
+          toast.error(`Could not open ${label}`, {
             description:
               error instanceof Error
                 ? error.message
@@ -151,10 +168,40 @@ export default function Explorer() {
           });
         }
       } finally {
+        if (importAbort.current === controller) importAbort.current = null;
         if (request === importRequest.current) setLoadingStage(null);
       }
     },
     [toast],
+  );
+
+  const loadFile = useCallback(
+    (file) =>
+      runImport(file.name, "Reading file…", async ({ showStage }) => {
+        const { loadModel } = await import("./cityjson");
+        return loadModel(file, showStage);
+      }),
+    [runImport],
+  );
+
+  const loadExample = useCallback(
+    ({ name, url }) =>
+      runImport(
+        name,
+        `Downloading ${name}…`,
+        async ({ signal, showStage, updateStage }) => {
+          const { downloadModelFile, loadModel } = await import("./cityjson");
+          const file = await downloadModelFile(url, {
+            name,
+            signal,
+            onProgress: (progress) =>
+              updateStage(`Downloading ${name}…`, progress),
+          });
+          await showStage("Reading file…");
+          return loadModel(file, showStage);
+        },
+      ),
+    [runImport],
   );
 
   useEffect(() => {
@@ -229,6 +276,8 @@ export default function Explorer() {
       viewer?.fitToData();
     } else if (action === "remove") {
       importRequest.current += 1;
+      importAbort.current?.abort();
+      importAbort.current = null;
       viewer?.destroy();
       viewerRef.current = null;
       setModel(null);
@@ -342,16 +391,28 @@ export default function Explorer() {
       {!model && (
         <div className="landing">
           <div className="file-status">
-            <p className="file-message">
-              Drop a CityJSON file anywhere in this window.
+            <div className="file-status-row">
+              <p className="file-message">
+                Drop a CityJSON file anywhere in this window.
+              </p>
+              <Button
+                className="file-button"
+                onClick={openFilePicker}
+                data-agent-confirm="Choose a CityJSON file from your device"
+              >
+                Browse files
+              </Button>
+            </div>
+            <p className="file-message file-example">
+              Or try the{" "}
+              <Button
+                className="file-link"
+                onClick={() => void loadExample(exampleDataset)}
+              >
+                {exampleDataset.name}
+              </Button>{" "}
+              dataset.
             </p>
-            <Button
-              className="file-button"
-              onClick={openFilePicker}
-              data-agent-confirm="Choose a CityJSON file from your device"
-            >
-              Browse files
-            </Button>
           </div>
         </div>
       )}
@@ -363,7 +424,10 @@ export default function Explorer() {
           <DialogDescription aria-live="polite">
             {loadingStage?.message}
           </DialogDescription>
-          <Progress aria-label="CityJSON import progress">
+          <Progress
+            aria-label="CityJSON import progress"
+            value={loadingStage?.progress}
+          >
             <ProgressTrack>
               <ProgressIndicator />
             </ProgressTrack>

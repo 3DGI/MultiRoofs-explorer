@@ -1,7 +1,10 @@
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { writeArrayBuffer } from "geotiff";
 
 const basemapUrl = "https://tiles.openfreemap.org/styles/positron";
+const demoDatasetUrl =
+  "https://data.3dgi.xyz/multiroofs/fake-mechelen-subset.city.json.tar.gz";
 const terrainUrl =
   "https://terrain.reearth.land/mapbox/ellipsoid/tilejson.json";
 const terrainTileUrl = "https://terrain.reearth.land/test/{z}/{x}/{y}.png";
@@ -1017,6 +1020,7 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
   );
   expect(landingEntries).toContain("MultiRoofs");
   expect(landingEntries).toContain("Browse files");
+  expect(landingEntries).toContain("Mechelen demo");
   expect(landingEntries).not.toContain("Map navigation");
   await dropModel(
     page.getByRole("main"),
@@ -1930,4 +1934,80 @@ test("colors object and semantic surface fields and resets on replacement", asyn
     cityJson([4.47, 51.917, 0], { roof: false }),
   );
   await expect(field).toBeHidden();
+});
+
+function tarGz(entries) {
+  const blocks = [];
+  for (const [name, text] of entries) {
+    const content = Buffer.from(text, "utf8");
+    const header = Buffer.alloc(512);
+    header.write(name, 0, 100, "utf8");
+    header.write("0000644\0", 100, 8, "ascii");
+    header.write("0000000\0", 108, 8, "ascii");
+    header.write("0000000\0", 116, 8, "ascii");
+    header.write(`${content.length.toString(8).padStart(11, "0")}\0`, 124, 12);
+    header.write("00000000000\0", 136, 12, "ascii");
+    header.fill(0x20, 148, 156);
+    header[156] = 0x30;
+    header.write("ustar  \0", 257, 8, "ascii");
+    let checksum = 0;
+    for (const byte of header) checksum += byte;
+    header.write(
+      `${checksum.toString(8).padStart(6, "0")}\0 `,
+      148,
+      8,
+      "ascii",
+    );
+    const padding = (512 - (content.length % 512)) % 512;
+    blocks.push(header, content, Buffer.alloc(padding));
+  }
+  blocks.push(Buffer.alloc(1024));
+  return gzipSync(Buffer.concat(blocks));
+}
+
+test("downloads and opens the Mechelen demo dataset from the landing page", async ({
+  page,
+}) => {
+  await registerAgentTools(page);
+  const archive = tarGz([
+    ["README.txt", "example archive"],
+    ["fake-mechelen-subset.city.json", cityJson([4.47, 51.917, 0])],
+  ]);
+  let failDownload = true;
+  await page.route(demoDatasetUrl, (route) => {
+    if (failDownload) return route.fulfill({ status: 503 });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/gzip",
+      headers: { "content-length": String(archive.length) },
+      body: archive,
+    });
+  });
+
+  await page.goto("/");
+  const demoButton = page.getByRole("button", { name: "Mechelen demo" });
+  await expect(demoButton).toBeVisible();
+
+  await demoButton.click();
+  const error = page.locator('[data-slot="toast"][data-type="error"]');
+  await expect(error).toContainText("Could not open Mechelen demo");
+  await expect(error).toContainText("HTTP 503");
+  await error.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect(error).toBeHidden();
+  await expect(demoButton).toBeVisible();
+
+  failDownload = false;
+  const result = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Mechelen demo", action: "press" }],
+    }),
+  );
+  expect(
+    result.structuredContent?.ok ?? result.ok,
+    JSON.stringify(result),
+  ).toBe(true);
+
+  await expect(modelNotification(page, oneRoofStatus)).toBeVisible();
+  await expect(demoButton).toBeHidden();
+  await expect(page.getByLabel("MultiRoofs map")).toBeVisible();
 });

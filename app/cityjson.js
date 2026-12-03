@@ -209,8 +209,274 @@ function retainBuildingContext(dataset, buildingsById, parentsByPart) {
   }
 }
 
+const tarGzExtension = /\.(?:tar\.gz|tgz)$/i;
+const cityJsonExtension = /\.city\.(jsonl?)$/i;
+const tarBlockSize = 512;
+const textDecoder = new TextDecoder();
+
+function readTarString(bytes, start, end) {
+  let limit = start;
+  while (limit < end && bytes[limit] !== 0) limit += 1;
+  return textDecoder.decode(bytes.subarray(start, limit));
+}
+
+function readTarSize(bytes) {
+  if (bytes[124] & 0x80) {
+    let size = bytes[124] & 0x7f;
+    for (let index = 125; index < 136; index += 1) {
+      size = size * 256 + bytes[index];
+    }
+    return size;
+  }
+  const octal = readTarString(bytes, 124, 136).trim();
+  return octal ? Number.parseInt(octal, 8) : 0;
+}
+
+function parsePaxHeaders(bytes) {
+  const records = {};
+  let offset = 0;
+  while (offset < bytes.byteLength) {
+    const space = bytes.indexOf(0x20, offset);
+    if (space === -1) break;
+    const length = Number.parseInt(
+      textDecoder.decode(bytes.subarray(offset, space)),
+      10,
+    );
+    if (!Number.isFinite(length) || length <= 0) break;
+    const end = Math.min(offset + length, bytes.byteLength);
+    const recordEnd =
+      end > space + 1 && bytes[end - 1] === 0x0a ? end - 1 : end;
+    const record = textDecoder.decode(bytes.subarray(space + 1, recordEnd));
+    const separator = record.indexOf("=");
+    if (separator !== -1) {
+      records[record.slice(0, separator)] = record.slice(separator + 1);
+    }
+    offset += length;
+  }
+  return records;
+}
+
+function createStreamReader(stream) {
+  const reader = stream.getReader();
+  let chunk = null;
+  let offset = 0;
+  let ended = false;
+
+  async function ensureChunk() {
+    while (!ended && (!chunk || offset >= chunk.byteLength)) {
+      const result = await reader.read();
+      if (result.done) {
+        ended = true;
+        chunk = null;
+        offset = 0;
+      } else {
+        chunk = result.value;
+        offset = 0;
+      }
+    }
+    return !ended;
+  }
+
+  return {
+    async readExact(length) {
+      const buffer = new Uint8Array(length);
+      let written = 0;
+      while (written < length) {
+        if (!(await ensureChunk())) {
+          return written === 0 ? null : buffer.subarray(0, written);
+        }
+        const take = Math.min(length - written, chunk.byteLength - offset);
+        buffer.set(chunk.subarray(offset, offset + take), written);
+        offset += take;
+        written += take;
+      }
+      return buffer;
+    },
+    async readChunks(length) {
+      const parts = [];
+      let remaining = length;
+      while (remaining > 0) {
+        if (!(await ensureChunk())) {
+          throw new Error("The archive ended unexpectedly.");
+        }
+        const take = Math.min(remaining, chunk.byteLength - offset);
+        parts.push(
+          take === chunk.byteLength && offset === 0
+            ? chunk
+            : chunk.subarray(offset, offset + take),
+        );
+        offset += take;
+        remaining -= take;
+      }
+      return parts;
+    },
+    async skip(length) {
+      let remaining = length;
+      while (remaining > 0) {
+        if (!(await ensureChunk())) {
+          throw new Error("The archive ended unexpectedly.");
+        }
+        const take = Math.min(remaining, chunk.byteLength - offset);
+        offset += take;
+        remaining -= take;
+      }
+    },
+    cancel() {
+      return reader.cancel();
+    },
+  };
+}
+
+async function maybeGunzip(stream) {
+  const reader = stream.getReader();
+  const initial = [];
+  let total = 0;
+  while (total < 2) {
+    const result = await reader.read();
+    if (result.done) break;
+    if (result.value.byteLength === 0) continue;
+    initial.push(result.value);
+    total += result.value.byteLength;
+  }
+  if (total === 0) {
+    reader.releaseLock();
+    throw new Error("The downloaded archive is empty.");
+  }
+  const firstByte = initial[0][0];
+  const secondByte =
+    initial[0].byteLength >= 2 ? initial[0][1] : initial[1]?.[0];
+  const isGzip = firstByte === 0x1f && secondByte === 0x8b;
+  const replay = new ReadableStream({
+    start(controller) {
+      for (const part of initial) controller.enqueue(part);
+    },
+    async pull(controller) {
+      const next = await reader.read();
+      if (next.done) controller.close();
+      else controller.enqueue(next.value);
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+  return isGzip ? replay.pipeThrough(new DecompressionStream("gzip")) : replay;
+}
+
+async function extractCityJsonFromTar(stream) {
+  const reader = createStreamReader(stream);
+  let nextPath = null;
+  let nextSize = null;
+  try {
+    while (true) {
+      const header = await reader.readExact(tarBlockSize);
+      if (!header) break;
+      if (header.byteLength < tarBlockSize) {
+        throw new Error("The archive header is incomplete.");
+      }
+      if (header.every((byte) => byte === 0)) break;
+
+      const typeflag = header[156];
+      const size = nextSize ?? readTarSize(header);
+      if (!Number.isFinite(size) || size < 0) {
+        throw new Error("The archive header is invalid.");
+      }
+      const padding = (tarBlockSize - (size % tarBlockSize)) % tarBlockSize;
+
+      if (typeflag === 0x4c) {
+        const bytes = await reader.readExact(size);
+        if (!bytes || bytes.byteLength < size) {
+          throw new Error("The archive ended unexpectedly.");
+        }
+        nextPath = readTarString(bytes, 0, bytes.byteLength);
+        await reader.skip(padding);
+        continue;
+      }
+
+      if (typeflag === 0x78) {
+        const bytes = await reader.readExact(size);
+        if (!bytes || bytes.byteLength < size) {
+          throw new Error("The archive ended unexpectedly.");
+        }
+        const pax = parsePaxHeaders(bytes);
+        if (pax.path) nextPath = pax.path;
+        if (pax.size) nextSize = Number.parseInt(pax.size, 10);
+        await reader.skip(padding);
+        continue;
+      }
+
+      const name = readTarString(header, 0, 100);
+      const prefix = readTarString(header, 345, 500);
+      const entryPath = nextPath ?? (prefix ? `${prefix}/${name}` : name);
+      nextPath = null;
+      nextSize = null;
+
+      const fileName = entryPath.split("/").pop() ?? "";
+      const isRegularFile = typeflag === 0 || typeflag === 0x30;
+      if (
+        isRegularFile &&
+        !fileName.startsWith("._") &&
+        cityJsonExtension.test(fileName)
+      ) {
+        const parts = await reader.readChunks(size);
+        await reader.cancel();
+        return new File(parts, fileName, { type: "application/json" });
+      }
+
+      await reader.skip(size + padding);
+    }
+    throw new Error("The archive does not contain a CityJSON file.");
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  }
+}
+
+function trackProgress(stream, totalBytes, onProgress) {
+  if (!onProgress) return stream;
+  let loaded = 0;
+  let lastPercent = -1;
+  return stream.pipeThrough(
+    new TransformStream({
+      transform(chunk, controller) {
+        loaded += chunk.byteLength;
+        if (totalBytes > 0) {
+          const percent = Math.min(
+            100,
+            Math.round((loaded / totalBytes) * 100),
+          );
+          if (percent !== lastPercent) {
+            lastPercent = percent;
+            onProgress(percent);
+          }
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+}
+
+export async function downloadModelFile(
+  url,
+  { name, signal, onProgress } = {},
+) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const totalBytes = Number(response.headers.get("content-length")) || 0;
+  const pathname = new URL(url, window.location.href).pathname;
+  const fileName = decodeURIComponent(pathname.split("/").pop() || name);
+  const body = response.body ?? new Response(await response.arrayBuffer()).body;
+  const tracked = trackProgress(body, totalBytes, onProgress);
+
+  if (tarGzExtension.test(pathname)) {
+    const tarStream = await maybeGunzip(tracked);
+    return extractCityJsonFromTar(tarStream);
+  }
+  const blob = await new Response(tracked).blob();
+  return new File([blob], fileName, { type: "application/json" });
+}
+
 export async function loadModel(file, showStage) {
-  const extension = /\.city\.(jsonl?)$/i.exec(file.name)?.[1].toLowerCase();
+  const extension = cityJsonExtension.exec(file.name)?.[1].toLowerCase();
   if (!extension) {
     throw new Error(
       "Open a CityJSON file with the .city.json or .city.jsonl extension.",

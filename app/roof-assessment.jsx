@@ -12,7 +12,6 @@ import {
   DialogClose,
   DialogContent,
   DialogTitle,
-  DialogTrigger,
 } from "@ui-sdk/react/dialog";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import {
@@ -500,6 +499,7 @@ function AssessmentContent({ buildings, combinations, combinationOptions }) {
 }
 
 export function RoofAssessment({
+  controller,
   buildings,
   surfaceCount,
   appliedRules,
@@ -510,10 +510,7 @@ export function RoofAssessment({
 }) {
   const combinationOptions = appliedRules.combinations;
   return (
-    <Dialog onOpenChange={onOpenChange}>
-      <DialogTrigger className="assessment-trigger">
-        Roof assessment
-      </DialogTrigger>
+    <Dialog controller={controller} onOpenChange={onOpenChange}>
       <DialogBackdrop />
       <DialogContent className="roof-assessment" initialFocus="content">
         <header>

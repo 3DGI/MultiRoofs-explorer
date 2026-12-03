@@ -277,7 +277,6 @@
   box-shadow: var(--app-shadow);
 }
 
-.assessment-trigger[data-slot="dialog-trigger"],
 .roof-assessment[data-slot="dialog-content"] {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);

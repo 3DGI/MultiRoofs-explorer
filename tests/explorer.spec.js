@@ -532,10 +532,6 @@ test("navigates the map with the keyboard and draggable compass", async ({
   await expect(navigation.locator('button[tabindex="0"]')).toHaveCount(1);
   await page.getByRole("button", { name: "MultiRoofs" }).focus();
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("button", { name: "Roof assessment" }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(zoomIn).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(zoomOut).toBeFocused();
@@ -1159,14 +1155,19 @@ test("explains single-capacity assessments after import", async ({ page }) => {
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true);
   }
 
-  const trigger = page.getByRole("button", { name: "Roof assessment" });
+  const trigger = page.getByRole("button", { name: "MultiRoofs" });
   const dialog = page.getByRole("dialog", { name: "Roof assessment" });
   await act("Color by attribute", "press");
   await act("Coloring options", "setValue", ["Utilities"]);
   const capacityLegend = page.locator(".continuous-legend");
   await expect(capacityLegend.getByTitle("0.95833–1 (1)")).toBeAttached();
-  await trigger.focus();
-  await act("Roof assessment", "press");
+  await expect(
+    page.getByRole("button", { name: "Roof assessment" }),
+  ).toHaveCount(0);
+  await trigger.click();
+  const debugGroup = page.getByRole("group", { name: "Debug" });
+  await expect(debugGroup).toBeVisible();
+  await debugGroup.getByRole("menuitem", { name: "Roof assessment" }).click();
   await expect(dialog).toBeVisible();
   await expect(
     modelNotification(page, "2 roof surfaces found across 1 building"),

@@ -3,13 +3,22 @@
 import { createAgent, registerTools } from "@ui-sdk/react/agent";
 import { Button } from "@ui-sdk/react/button";
 import {
+  createDialogController,
   Dialog,
   DialogBackdrop,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/react/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
 import {
   Progress,
   ProgressIndicator,
@@ -60,6 +69,7 @@ export default function Explorer() {
   const viewerRef = useRef(null);
   const importRequest = useRef(0);
   const [toast] = useState(() => createToaster({ duration: 5000 }));
+  const [assessmentDialog] = useState(() => createDialogController());
   const [dragging, setDragging] = useState(false);
   const [model, setModel] = useState(null);
   const [loadingStage, setLoadingStage] = useState(null);
@@ -210,6 +220,10 @@ export default function Explorer() {
       openFilePicker();
       return;
     }
+    if (action === "assessment") {
+      assessmentDialog.open();
+      return;
+    }
     const viewer = viewerRef.current;
     if (action === "fit") {
       viewer?.fitToData();
@@ -274,6 +288,11 @@ export default function Explorer() {
               <>
                 <MenuItem value="fit">Zoom to model</MenuItem>
                 <MenuItem value="remove">Remove model</MenuItem>
+                <MenuSeparator />
+                <MenuGroup>
+                  <MenuGroupLabel>Debug</MenuGroupLabel>
+                  <MenuItem value="assessment">Roof assessment</MenuItem>
+                </MenuGroup>
               </>
             )}
           </MenuContent>
@@ -281,6 +300,7 @@ export default function Explorer() {
         {model && (
           <RoofAssessment
             key={model.request}
+            controller={assessmentDialog}
             buildings={model.roofAssessment.buildings}
             surfaceCount={model.roofAssessment.surfaceCount}
             appliedRules={model.roofRules}

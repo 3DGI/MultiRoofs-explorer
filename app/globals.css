@@ -323,35 +323,34 @@
 }
 
 .roof-assessment[data-slot="dialog-content"] {
+  display: block;
+  width: min(50rem, calc(100vw - 2 * var(--app-inset)));
+  max-width: none;
+  max-height: min(52rem, calc(100dvh - 2 * var(--app-inset)));
+  padding: 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
   background: var(--app-surface);
   color: var(--app-ink);
   box-shadow: var(--app-shadow);
-}
-
-.roof-assessment[data-slot="dialog-content"] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: min(50rem, calc(100vw - 2 * var(--app-inset)));
-  max-width: none;
-  max-height: min(52rem, calc(100dvh - 2 * var(--app-inset)));
-  padding: 0;
-  gap: 0;
+  scroll-padding-block-start: 4rem;
 }
 
 .roof-assessment > header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
   border-block-end: 1px solid var(--app-border);
+  background: var(--app-surface);
 }
 
 .assessment-body {
   display: grid;
   gap: 1.25rem;
-  overflow: auto;
   padding: 1rem;
   overflow-wrap: anywhere;
 }

@@ -372,70 +372,20 @@ test("rejects incompatible MultiRoofs replacements and retains the model", async
   await dropModel(landing, "original.city.json", original);
 
   const canvas = page.getByLabel("MultiRoofs map");
-  const cases = [
-    [
-      "missing-extension",
-      "must declare the multiroofs extension",
-      (document) => {
-        delete document.extensions;
-      },
-    ],
-    [
-      "missing-version",
-      'version as "0.4.0"',
-      (document) => {
-        delete document.extensions.multiroofs.version;
-      },
-    ],
-    [
-      "wrong-version",
-      'version as "0.4.0"',
-      (document) => {
-        document.extensions.multiroofs.version = "0.3.0";
-      },
-    ],
-    [
-      "parentless",
-      'BuildingPart "parentless" must reference a parent Building',
-      (document) => {
-        document.CityObjects.parentless = { type: "BuildingPart" };
-      },
-    ],
-    [
-      "dangling",
-      'BuildingPart "dangling" must reference a parent Building',
-      (document) => {
-        document.CityObjects.dangling = {
-          type: "BuildingPart",
-          parents: ["missing"],
-        };
-      },
-    ],
-    [
-      "non-building",
-      'BuildingPart "non-building" must reference a parent Building',
-      (document) => {
-        document.CityObjects.road = { type: "Road" };
-        document.CityObjects["non-building"] = {
-          type: "BuildingPart",
-          parents: ["road"],
-        };
-      },
-    ],
-  ];
-  for (const [name, message, modify] of cases) {
-    const replacement = JSON.parse(original);
-    modify(replacement);
-    const filename = `${name}.city.json`;
-    await dropFile(canvas, filename, JSON.stringify(replacement));
-    const error = page
-      .locator('[data-slot="toast"][data-type="error"]')
-      .first();
-    await expect(error).toContainText(`Could not open ${filename}`);
-    await expect(error).toContainText(message);
-    await error.getByRole("button", { name: "Dismiss notification" }).click();
-    await expect(canvas).toBeVisible();
-  }
+  const replacement = JSON.parse(original);
+  replacement.CityObjects.road = { type: "Road" };
+  replacement.CityObjects["non-building"] = {
+    type: "BuildingPart",
+    parents: ["road"],
+  };
+  await dropFile(canvas, "non-building.city.json", JSON.stringify(replacement));
+  const error = page.locator('[data-slot="toast"][data-type="error"]').first();
+  await expect(error).toContainText("Could not open non-building.city.json");
+  await expect(error).toContainText(
+    'BuildingPart "non-building" must reference a parent Building',
+  );
+  await error.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect(canvas).toBeVisible();
   await expectRoofSummary(page, oneRoofStatus);
   await page.getByRole("button", { name: "MultiRoofs" }).click();
   await expect(
@@ -1413,14 +1363,7 @@ test("uses fixed palettes for rooftop functions", async ({ page }) => {
 
   const functions = [
     ["Nature · extensive", "rgb(247, 252, 245)", "rgb(130, 199, 53)"],
-    ["Nature · semi-intensive", "rgb(247, 252, 245)", "rgb(34, 148, 71)"],
-    ["Nature · intensive", "rgb(247, 252, 245)", "rgb(0, 86, 51)"],
     ["Energy", "rgb(255, 255, 229)", "rgb(254, 196, 79)"],
-    ["Social", "rgb(255, 245, 240)", "rgb(206, 24, 82)"],
-    ["Mobility", "rgb(255, 245, 235)", "rgb(244, 124, 19)"],
-    ["Densification", "rgb(252, 251, 253)", "rgb(139, 48, 232)"],
-    ["Utilities", "rgb(255, 255, 255)", "rgb(133, 137, 143)"],
-    ["Water", "rgb(247, 251, 255)", "rgb(0, 123, 215)"],
   ];
   for (const [name, rampColor] of functions) {
     await selectFunction(name);

@@ -506,11 +506,10 @@ export function RoofAssessment({
   onApplyRules,
   combinations,
   onCalculateCombinations,
-  onOpenChange,
 }) {
   const combinationOptions = appliedRules.combinations;
   return (
-    <Dialog controller={controller} onOpenChange={onOpenChange}>
+    <Dialog controller={controller}>
       <DialogBackdrop />
       <DialogContent className="roof-assessment" initialFocus="content">
         <header>
@@ -518,7 +517,7 @@ export function RoofAssessment({
           <DialogClose>Close</DialogClose>
         </header>
         <div className="assessment-body">
-          {surfaceCount > 0 && combinationOptions?.length > 0 && (
+          {surfaceCount > 0 && (
             <div className="assessment-combination-actions">
               <Button
                 disabled={Boolean(combinations)}

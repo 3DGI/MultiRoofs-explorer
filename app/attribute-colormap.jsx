@@ -82,7 +82,10 @@ import {
 } from "vimoc/colors";
 import { defaultModelColors, missingAttributeColor } from "./model-colors";
 import { rooftopStyleByColour } from "./roof-function-colormaps";
-import { defaultRoofRules } from "./roof-function-engine/rules";
+import {
+  defaultRoofRules,
+  roofFunctionKeys,
+} from "./roof-function-engine/rules";
 
 const formatBound = new Intl.NumberFormat("en", {
   maximumSignificantDigits: 5,
@@ -147,29 +150,22 @@ function isFunctionMap(value) {
 
 function fieldGroups(dataset) {
   const keys = collectAttributeFields(dataset, displayMode);
-  const functionKeys = new Set();
-  if (keys.surface.includes(rooftopFunctionAttribute)) {
-    for (const [, scores] of rooftopFunctionEntries(dataset)) {
-      if (!isFunctionMap(scores)) continue;
-      for (const key of Object.keys(scores)) functionKeys.add(key);
-    }
-  }
   const { functionMetadata } = defaultRoofRules;
-  const functionFields = Array.from(functionKeys, (key) => {
-    const metadata = Object.hasOwn(functionMetadata, key)
-      ? functionMetadata[key]
-      : undefined;
-    const style = rooftopStyleByColour.get(metadata?.colour);
-    return {
-      key,
-      scope: "surface",
-      value: `${rooftopFunctionGroup}/${key}`,
-      label: metadata?.label ?? key,
-      rooftopFunction: true,
-      defaultPalette: style?.palette,
-      accentColor: style?.accent,
-    };
-  });
+  const functionFields = keys.surface.includes(rooftopFunctionAttribute)
+    ? roofFunctionKeys.map((key) => {
+        const metadata = functionMetadata[key];
+        const style = rooftopStyleByColour.get(metadata.colour);
+        return {
+          key,
+          scope: "surface",
+          value: `${rooftopFunctionGroup}/${key}`,
+          label: metadata.label,
+          rooftopFunction: true,
+          defaultPalette: style?.palette,
+          accentColor: style?.accent,
+        };
+      })
+    : [];
   if (functionFields.length) {
     keys.surface = keys.surface.filter(
       (key) => key !== rooftopFunctionAttribute,
@@ -959,23 +955,18 @@ export function AttributeColormap({
         : model,
     [model, dataset, roofBuildings, rooftopFunctionKey],
   );
-  const [unrestrictedColors, loadBearingColors] = useMemo(() => {
-    if (!model || !rooftopFunction || !capacityBand)
-      return [model, loadBearingModel];
-    return [
-      filterCapacityBand(model, capacityBand, feasibilityThreshold),
-      filterCapacityBand(loadBearingModel, capacityBand, feasibilityThreshold),
-    ];
-  }, [
-    model,
-    loadBearingModel,
-    rooftopFunction,
-    capacityBand,
-    feasibilityThreshold,
-  ]);
-  const mapColorModel = loadBearingOnly
-    ? loadBearingColors
-    : unrestrictedColors;
+  const activeColorModel = loadBearingOnly ? loadBearingModel : model;
+  const mapColorModel = useMemo(
+    () =>
+      activeColorModel && rooftopFunction && capacityBand
+        ? filterCapacityBand(
+            activeColorModel,
+            capacityBand,
+            feasibilityThreshold,
+          )
+        : activeColorModel,
+    [activeColorModel, rooftopFunction, capacityBand, feasibilityThreshold],
+  );
   useEffect(() => {
     if (!mapColorModel) {
       layer.setAttributeColors(defaultModelColors);

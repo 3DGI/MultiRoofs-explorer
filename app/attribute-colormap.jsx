@@ -579,9 +579,7 @@ function RoofCapacityLegend({ model, colors, threshold, band, onBandChange }) {
         </div>
       </div>
       <div className="roof-capacity-ticks">
-        <span className="roof-capacity-excluded">
-          0 <span>Excluded</span>
-        </span>
+        <span>0</span>
         <span className="roof-capacity-cutoff">{cutoff}</span>
         <span>1</span>
       </div>

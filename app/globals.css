@@ -1035,11 +1035,6 @@
   translate: 50% 0;
 }
 
-.roof-capacity-excluded span {
-  margin-inline-start: 0.1875rem;
-  color: var(--app-error);
-}
-
 .missing-values {
   display: flex;
   align-items: center;

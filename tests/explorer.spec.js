@@ -1427,12 +1427,14 @@ test("selects rooftop capacity bands and filters colors by load-bearing capacity
   const weak = legend.getByRole("button", { name: "Weak" });
   const feasible = legend.getByRole("button", { name: "Feasible" });
   const loadBearing = page.getByRole("switch", {
-    name: /pass the load-bearing check/,
+    name: "Load-bearing check",
   });
-  await expect(legend.locator(".roof-capacity-excluded")).toHaveText(
-    "0 Excluded",
-  );
-  await expect(legend.locator(".roof-capacity-cutoff")).toHaveText("0.5");
+  await expect(legend.locator(".roof-capacity-ticks > span")).toHaveText([
+    "0",
+    "0.5",
+    "1",
+  ]);
+  await expect(legend).not.toContainText("Excluded");
   await expect(weak).toHaveAttribute("aria-pressed", "false");
   await expect(feasible).toHaveAttribute("aria-pressed", "false");
   await expect(loadBearing).not.toBeChecked();
@@ -1628,7 +1630,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await expect(field).toBeFocused();
   await expect(field).toHaveText("pitch (surface)");
   await expect(
-    page.getByRole("switch", { name: /pass the load-bearing check/ }),
+    page.getByRole("switch", { name: "Load-bearing check" }),
   ).toHaveCount(0);
   await expect(legend).toContainText("1 missing");
   const missingSwatch = legend.locator(".missing-values .legend-swatch");

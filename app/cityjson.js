@@ -88,10 +88,6 @@ function loadGrid(name, prepare) {
   return gridLoads.get(name);
 }
 
-function registerHorizontalGrid(name, tiff) {
-  return proj4.nadgrid(name, tiff).ready;
-}
-
 async function readHeightGrid(name, tiff) {
   const image = await tiff.getImage();
   const [west, north] = image.getOrigin();
@@ -250,14 +246,6 @@ export async function loadModelFromUrl(url, { name, signal, showStage }) {
 }
 
 async function prepareModel(dataset, showStage) {
-  const hasPolygons = dataset.features.some((feature) =>
-    feature.objects.some((object) =>
-      object.geometries.some((geometry) => geometry.polygons.length),
-    ),
-  );
-  if (!hasPolygons)
-    throw new Error("The file contains no CityJSON surfaces to display.");
-
   const crs = getDatasetCrs(dataset);
   if (!crs) {
     throw new Error(
@@ -276,7 +264,8 @@ async function prepareModel(dataset, showStage) {
   if (horizontalGrid || verticalGrid) await showStage("Loading datum grids…");
 
   const [, sampleHeightGrid] = await Promise.all([
-    horizontalGrid && loadGrid(horizontalGrid, registerHorizontalGrid),
+    horizontalGrid &&
+      loadGrid(horizontalGrid, (name, tiff) => proj4.nadgrid(name, tiff).ready),
     verticalGrid && loadGrid(verticalGrid, readHeightGrid),
   ]);
   const toGeographic = proj4(

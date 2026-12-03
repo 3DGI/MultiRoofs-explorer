@@ -9,11 +9,7 @@ async function fetchTileJson() {
     signal: AbortSignal.timeout(projectionRequestTimeout),
   });
   if (!response.ok) throw new Error(`Geoid TileJSON HTTP ${response.status}`);
-  const tileJson = await response.json();
-  if (!tileJson.tiles?.[0]) {
-    throw new Error("The geoid TileJSON has no tile template.");
-  }
-  return tileJson;
+  return response.json();
 }
 
 export async function sampleGeoidOffset(longitude, latitude) {
@@ -67,8 +63,6 @@ export async function sampleGeoidOffset(longitude, latitude) {
       canvas.width = 1;
       canvas.height = 1;
       const context = canvas.getContext("2d");
-      if (!context)
-        throw new Error("Could not create a geoid sampling canvas.");
       context.drawImage(bitmap, px, py, 1, 1, 0, 0, 1, 1);
 
       const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;

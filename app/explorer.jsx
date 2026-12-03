@@ -296,11 +296,13 @@ export default function Explorer() {
 
       {model && (
         <>
-          <MapNavigation map={model.viewer.map} />
+          <MapNavigation viewer={model.viewer} />
           <AttributeColormap
             key={model.request}
             dataset={model.dataset}
             layer={model.viewer.cityLayer}
+            roofBuildings={model.roofAssessment.buildings}
+            feasibilityThreshold={model.roofRules.feasibilityThreshold}
           />
           <div className="map-footer">
             <MapAttribution viewer={model.viewer} />

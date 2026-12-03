@@ -10,6 +10,7 @@ import {
   ColorPickerSlider,
   ColorPickerSliderThumb,
 } from "@ui-sdk/react/color-picker";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import {
   Popover,
@@ -32,6 +33,7 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@ui-sdk/react/slider";
+import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import {
@@ -66,6 +68,7 @@ import {
   collectSurfaceAttributeValues,
 } from "vimoc/cityjson-core/attributes";
 import {
+  ATTRIBUTE_COLOR_BIN_COUNT,
   analyzeAttributeValues,
   attributeColorState,
   CATEGORICAL_COLORMAP_GROUPS,
@@ -110,7 +113,6 @@ const groupIcons = {
   object: Box,
   surface: Layers,
 };
-
 const rangeSteps = 1000;
 const fullRange = [0, rangeSteps];
 const defaultRandomColors = { seed: 0, overrides: {} };
@@ -197,11 +199,13 @@ function* fieldEntries(dataset, field) {
   const { scope, key, rooftopFunction } = field;
   if (rooftopFunction) {
     for (const [surfaceKey, scores] of rooftopFunctionEntries(dataset)) {
-      yield [
-        surfaceKey,
+      const score =
         isFunctionMap(scores) && Object.hasOwn(scores, key)
           ? scores[key]
-          : null,
+          : null;
+      yield [
+        surfaceKey,
+        Number.isFinite(score) && score >= 0 && score <= 1 ? score : null,
       ];
     }
   } else if (scope === "surface") {
@@ -209,6 +213,67 @@ function* fieldEntries(dataset, field) {
   } else {
     yield* collectAttributeValues(dataset, key, true, displayMode);
   }
+}
+
+function filterLoadBearingColors(model, dataset, roofBuildings, functionKey) {
+  const passing = new Set();
+  for (const { building, loadBearingCapacity } of roofBuildings) {
+    if (loadBearingCapacity.checks[functionKey]?.status === "within") {
+      passing.add(building.id);
+    }
+  }
+  const features = [];
+  for (const feature of dataset.features) {
+    const objects = feature.objects.filter((object) => {
+      if (object.type === "Building") return passing.has(object.id);
+      if (object.type !== "BuildingPart") return false;
+      return object.parentIds.includes(feature.rootObjectId)
+        ? passing.has(feature.rootObjectId)
+        : object.parentIds.some((parent) => passing.has(parent));
+    });
+    if (!objects.some((object) => object.geometries.length)) continue;
+    features.push(
+      objects.length === feature.objects.length
+        ? feature
+        : { ...feature, objects },
+    );
+  }
+  const valuesByObjectKey = Object.create(null);
+  for (const [key] of rooftopFunctionEntries({ ...dataset, features })) {
+    const value = model.valuesByObjectKey[key];
+    if (value !== undefined) valuesByObjectKey[key] = value;
+  }
+  return { ...model, valuesByObjectKey };
+}
+
+function withCapacityDomain(analysis) {
+  const binCount = ATTRIBUTE_COLOR_BIN_COUNT;
+  const bins = Array.from({ length: binCount }, (_, index) => ({
+    start: index / binCount,
+    end: (index + 1) / binCount,
+    count: 0,
+  }));
+  for (const score of analysis.values) {
+    const index = Math.max(
+      0,
+      Math.min(Math.floor(score * binCount), binCount - 1),
+    );
+    bins[index].count++;
+  }
+  return { ...analysis, dataMin: 0, dataMax: 1, bins };
+}
+
+function filterCapacityBand(model, band, threshold) {
+  const valuesByObjectKey = Object.create(null);
+  for (const [key, capacity] of Object.entries(model.valuesByObjectKey)) {
+    if (
+      capacity > 0 &&
+      (band === "weak" ? capacity < threshold : capacity >= threshold)
+    ) {
+      valuesByObjectKey[key] = capacity;
+    }
+  }
+  return { ...model, valuesByObjectKey };
 }
 
 function reverseCategoryColors(model) {
@@ -301,6 +366,51 @@ function BandLabel({ position, children }) {
   );
 }
 
+function HistogramRamp({ model, colors, range, activeBand }) {
+  const maxCount = Math.max(1, ...model.bins.map((bin) => bin.count));
+  return (
+    <>
+      <span className="histogram">
+        {model.bins.map((bin) => (
+          <span
+            key={bin.start}
+            title={`${formatBound.format(bin.start)}–${formatBound.format(bin.end)} (${bin.count})`}
+            style={{ height: `${(100 * bin.count) / maxCount}%` }}
+          />
+        ))}
+      </span>
+      <span
+        className="color-ramp"
+        data-muted={activeBand ? "" : undefined}
+        style={{
+          "--ramp-background":
+            model.dataMin === model.dataMax
+              ? colors[0]
+              : rampBackground(colors, range),
+          ...(activeBand && {
+            "--ramp-muted-color": missingAttributeColor,
+            "--ramp-band-start": `${100 * activeBand[0]}%`,
+            "--ramp-band-end": `${100 * activeBand[1]}%`,
+          }),
+        }}
+      />
+    </>
+  );
+}
+
+function ColorBand({ from, to }) {
+  return (
+    <span
+      className="colormap-band"
+      style={{
+        insetInlineStart: `${100 * from}%`,
+        width: `${100 * (to - from)}%`,
+      }}
+      aria-hidden="true"
+    />
+  );
+}
+
 function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
   const stopDrag = useRef(null);
   const [hover, setHover] = useState(null);
@@ -313,7 +423,6 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
   const hoverPosition = hover?.position ?? null;
   const [from, to] = selected ?? [hoverPosition, hoverPosition];
   const constant = model.dataMin === model.dataMax;
-  const maxCount = Math.max(...model.bins.map((bin) => bin.count));
   const values = from === null ? null : bandValues(model, [from, to]);
   const showBounds = selected && !constant;
   const separatedLabels = showBounds && to - from >= 0.35;
@@ -389,39 +498,23 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
         preview(null);
       }}
     >
-      <span className="histogram">
-        {model.bins.map((bin) => (
-          <span
-            key={bin.start}
-            title={`${formatBound.format(bin.start)}–${formatBound.format(bin.end)} (${bin.count})`}
-            style={{ height: `${(100 * bin.count) / maxCount}%` }}
-          />
-        ))}
-      </span>
-      <span
-        className="color-ramp"
-        data-muted={activeBand ? "" : undefined}
-        style={{
-          "--ramp-background": constant
-            ? colors[0]
-            : rampBackground(colors, range),
-          ...(activeBand && {
-            "--ramp-muted-color": missingAttributeColor,
-            "--ramp-band-start": `${100 * activeBand[0]}%`,
-            "--ramp-band-end": `${100 * activeBand[1]}%`,
-          }),
-        }}
+      <HistogramRamp
+        model={model}
+        colors={colors}
+        range={range}
+        activeBand={activeBand}
       />
       {values && (
         <>
-          <span
-            className={selected ? "colormap-band" : "colormap-hover"}
-            style={{
-              insetInlineStart: `${100 * from}%`,
-              ...(selected && { width: `${100 * (to - from)}%` }),
-            }}
-            aria-hidden="true"
-          />
+          {selected ? (
+            <ColorBand from={from} to={to} />
+          ) : (
+            <span
+              className="colormap-hover"
+              style={{ insetInlineStart: `${100 * from}%` }}
+              aria-hidden="true"
+            />
+          )}
           {separatedLabels ? (
             <>
               <BandLabel position={from}>{formatValue(values.min)}</BandLabel>
@@ -440,13 +533,68 @@ function ColorBandChart({ model, colors, range, layer, band, onBandChange }) {
   );
 }
 
+function RoofCapacityLegend({ model, colors, threshold, band, onBandChange }) {
+  const activeBand =
+    band === "weak"
+      ? [0, threshold]
+      : band === "feasible"
+        ? [threshold, 1]
+        : null;
+  const cutoff = formatValue(threshold);
+  return (
+    <figure
+      className="continuous-legend roof-capacity-legend"
+      aria-label="Value distribution"
+      style={{ "--capacity-threshold": `${100 * threshold}%` }}
+    >
+      <div className="roof-capacity-plot">
+        <HistogramRamp
+          model={model}
+          colors={colors}
+          range={fullRange}
+          activeBand={activeBand}
+        />
+        {activeBand && <ColorBand from={activeBand[0]} to={activeBand[1]} />}
+        <span className="roof-capacity-threshold" aria-hidden="true" />
+        {!model.continuousCount && (
+          <span className="roof-capacity-empty">No values</span>
+        )}
+        <div className="roof-capacity-bands">
+          <Toggle
+            pressed={band === "weak"}
+            onPressedChange={(pressed) => onBandChange(pressed ? "weak" : null)}
+            aria-description={`Scores greater than 0 and below ${cutoff}`}
+          >
+            <span>Weak</span>
+          </Toggle>
+          <Toggle
+            pressed={band === "feasible"}
+            onPressedChange={(pressed) =>
+              onBandChange(pressed ? "feasible" : null)
+            }
+            aria-description={`Scores from ${cutoff} to 1, above 0`}
+          >
+            <span>Feasible</span>
+          </Toggle>
+        </div>
+      </div>
+      <div className="roof-capacity-ticks">
+        <span className="roof-capacity-excluded">
+          0 <span>Excluded</span>
+        </span>
+        <span className="roof-capacity-cutoff">{cutoff}</span>
+        <span>1</span>
+      </div>
+    </figure>
+  );
+}
+
 function ContinuousLegend({
   model,
   colors,
   range,
   layer,
   band,
-  showMissingValues,
   onBandChange,
   onRangeChange,
 }) {
@@ -509,7 +657,7 @@ function ContinuousLegend({
           </span>
         </div>
       </div>
-      {showMissingValues && model.missingCount > 0 && (
+      {model.missingCount > 0 && (
         <figcaption className="missing-values">
           <ColorSwatch color={missingAttributeColor} />
           {model.missingCount} missing
@@ -562,10 +710,10 @@ function CategoryColor({ category, onColorChange }) {
   );
 }
 
-function CategoryLegend({ model, showMissingValues, onCategoryColorChange }) {
+function CategoryLegend({ model, onCategoryColorChange }) {
   const maxCount = model.categories.reduce(
     (max, category) => Math.max(max, category.count),
-    showMissingValues ? model.missingCount : 0,
+    model.missingCount,
   );
   return (
     <figure className="category-legend" aria-label="Category colors">
@@ -585,7 +733,7 @@ function CategoryLegend({ model, showMissingValues, onCategoryColorChange }) {
             <CategoryCount count={category.count} maxCount={maxCount} />
           </li>
         ))}
-        {showMissingValues && model.missingCount > 0 && (
+        {model.missingCount > 0 && (
           <li>
             <ColorSwatch color={missingAttributeColor} />
             <span className="category-label">Missing</span>
@@ -743,22 +891,34 @@ function AttributeFieldPicker({ groups, field, onFieldChange, trigger }) {
   );
 }
 
-export function AttributeColormap({ dataset, layer }) {
+export function AttributeColormap({
+  dataset,
+  layer,
+  roofBuildings,
+  feasibilityThreshold,
+}) {
   const groups = useMemo(() => fieldGroups(dataset), [dataset]);
   const [field, setField] = useState(null);
+  const [capacityBand, setCapacityBand] = useState(null);
+  const [loadBearingOnly, setLoadBearingOnly] = useState(false);
   const fieldTrigger = useRef(null);
   const [palettes, setPalettes] = useState({});
   const [reversals, setReversals] = useState({});
   const [ranges, setRanges] = useState({});
   const [bands, setBands] = useState({});
   const [randomSettings, setRandomSettings] = useState({});
+  const rooftopFunction = field?.rooftopFunction;
+  const rooftopFunctionKey = rooftopFunction ? field.key : null;
   const analysis = useMemo(() => {
     if (!field) return null;
-    return analyzeAttributeValues(field.key, fieldEntries(dataset, field));
+    const result = analyzeAttributeValues(
+      field.key,
+      fieldEntries(dataset, field),
+    );
+    return field.rooftopFunction ? withCapacityDomain(result) : result;
   }, [dataset, field]);
   const kind = analysis?.kind;
   const scope = field?.scope;
-  const rooftopFunction = field?.rooftopFunction;
   const palette =
     (rooftopFunction ? field.defaultPalette : palettes[kind]) ??
     (kind === "categorical"
@@ -766,8 +926,10 @@ export function AttributeColormap({ dataset, layer }) {
       : DEFAULT_ATTRIBUTE_COLOR_MAP_ID);
   const reversed =
     !rooftopFunction && palette !== "random" && Boolean(reversals[kind]);
-  const range = ranges[field?.value] ?? fullRange;
-  const band = bands[field?.value] ?? null;
+  const range = rooftopFunction
+    ? fullRange
+    : (ranges[field?.value] ?? fullRange);
+  const band = rooftopFunction ? null : (bands[field?.value] ?? null);
   const random = randomSettings[field?.value] ?? defaultRandomColors;
   const colors = useMemo(() => {
     const stops = getContinuousAttributeColorMapColors(palette);
@@ -785,22 +947,51 @@ export function AttributeColormap({ dataset, layer }) {
       ? reverseCategoryColors(next)
       : next;
   }, [analysis, palette, colors, reversed, random]);
+  const loadBearingModel = useMemo(
+    () =>
+      model && rooftopFunctionKey
+        ? filterLoadBearingColors(
+            model,
+            dataset,
+            roofBuildings,
+            rooftopFunctionKey,
+          )
+        : model,
+    [model, dataset, roofBuildings, rooftopFunctionKey],
+  );
+  const [unrestrictedColors, loadBearingColors] = useMemo(() => {
+    if (!model || !rooftopFunction || !capacityBand)
+      return [model, loadBearingModel];
+    return [
+      filterCapacityBand(model, capacityBand, feasibilityThreshold),
+      filterCapacityBand(loadBearingModel, capacityBand, feasibilityThreshold),
+    ];
+  }, [
+    model,
+    loadBearingModel,
+    rooftopFunction,
+    capacityBand,
+    feasibilityThreshold,
+  ]);
+  const mapColorModel = loadBearingOnly
+    ? loadBearingColors
+    : unrestrictedColors;
   useEffect(() => {
-    if (!model) {
+    if (!mapColorModel) {
       layer.setAttributeColors(defaultModelColors);
       return;
     }
-    const state = attributeColorState(model, scope, colors);
+    const state = attributeColorState(mapColorModel, scope, colors);
     state.missingColor = missingAttributeColor;
-    if (model.kind === "continuous") {
-      state.domainMin = valueAt(model, range[0]);
-      state.domainMax = valueAt(model, range[1]);
+    if (mapColorModel.kind === "continuous") {
+      state.domainMin = valueAt(mapColorModel, range[0]);
+      state.domainMax = valueAt(mapColorModel, range[1]);
     }
     layer.setAttributeColors(state);
-    if (model.kind === "continuous" && band) {
-      layer.previewColorMapBand(bandValues(model, band));
+    if (mapColorModel.kind === "continuous" && band) {
+      layer.previewColorMapBand(bandValues(mapColorModel, band));
     }
-  }, [layer, model, scope, colors, range, band]);
+  }, [layer, mapColorModel, scope, colors, range, band]);
   if (!groups.length) return null;
   const palettesForField =
     kind === "categorical"
@@ -820,8 +1011,34 @@ export function AttributeColormap({ dataset, layer }) {
   }
 
   return (
-    <section className="attribute-colormap" aria-label="Attribute coloring">
+    <section
+      className="attribute-colormap"
+      aria-label="Attribute coloring"
+      data-rooftop-function={rooftopFunction ? "" : undefined}
+      style={{ "--roof-chart-accent": field?.accentColor }}
+    >
+      {model && rooftopFunction && (
+        <>
+          <RoofCapacityLegend
+            model={model}
+            colors={colors}
+            threshold={feasibilityThreshold}
+            band={capacityBand}
+            onBandChange={setCapacityBand}
+          />
+          <Field className="roof-load-filter">
+            <FieldLabel>Load-bearing check</FieldLabel>
+            <Switch
+              checked={loadBearingOnly}
+              onCheckedChange={setLoadBearingOnly}
+            >
+              <SwitchThumb />
+            </Switch>
+          </Field>
+        </>
+      )}
       {model &&
+        !rooftopFunction &&
         (model.kind === "continuous" ? (
           <ContinuousLegend
             key={field.value}
@@ -830,7 +1047,6 @@ export function AttributeColormap({ dataset, layer }) {
             layer={layer}
             range={range}
             band={band}
-            showMissingValues={!rooftopFunction}
             onBandChange={(value) =>
               setBands((current) => ({ ...current, [field.value]: value }))
             }
@@ -841,7 +1057,6 @@ export function AttributeColormap({ dataset, layer }) {
         ) : (
           <CategoryLegend
             model={model}
-            showMissingValues={!rooftopFunction}
             onCategoryColorChange={editable ? changeCategoryColor : undefined}
           />
         ))}

@@ -565,6 +565,153 @@ test("navigates the map with the keyboard and draggable compass", async ({
   await expect(needle).toHaveAttribute("transform", northCompass);
 });
 
+test("hides and restores basemap labels with road shields", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 550, height: 480 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await registerAgentTools(page);
+  const { promise: styleReady, resolve: releaseStyle } =
+    Promise.withResolvers();
+  const sprite = "https://tiles.openfreemap.org/test-label-sprite";
+  await page.route(`${sprite}.json`, (route) =>
+    route.fulfill({
+      json: {
+        shield: { x: 0, y: 0, width: 16, height: 12, pixelRatio: 1 },
+        marker: { x: 16, y: 0, width: 16, height: 12, pixelRatio: 1 },
+      },
+    }),
+  );
+  await page.route(`${sprite}.png`, (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAMCAIAAACMdijuAAAAHUlEQVR4nGP4z8BAEiJR+X9SlY9aMGrBqAUj0gIAznd+kN0oPXEAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    }),
+  );
+  await page.route(basemapUrl, async (route) => {
+    await styleReady;
+    await route.fulfill({
+      json: {
+        version: 8,
+        sprite,
+        sources: {
+          basemap: {
+            type: "geojson",
+            data: {
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [4.4704, 51.9173] },
+              properties: { label: "Test label" },
+            },
+          },
+        },
+        layers: [
+          {
+            id: "background",
+            type: "background",
+            paint: { "background-color": "#00ff00" },
+          },
+          {
+            id: "basemap-label",
+            type: "symbol",
+            source: "basemap",
+            layout: {
+              "icon-image": "shield",
+              "icon-offset": [0, -72],
+              "icon-allow-overlap": true,
+              "text-field": ["get", "label"],
+              "text-size": 24,
+              "text-offset": [0, -3],
+              "text-allow-overlap": true,
+            },
+            paint: { "text-color": "#ff00ff" },
+          },
+          {
+            id: "basemap-marker",
+            type: "symbol",
+            source: "basemap",
+            layout: {
+              "icon-image": "marker",
+              "icon-offset": [80, -72],
+              "icon-allow-overlap": true,
+            },
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/");
+  await dropModel(
+    page.getByRole("main"),
+    "labels.city.json",
+    cityJson([4.47, 51.917, 0]),
+  );
+
+  const toggle = page.getByRole("button", { name: "Hide map labels" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Reset north and tilt" }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(toggle).toBeFocused();
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  releaseStyle();
+
+  async function basemapPixels() {
+    const screenshot = await page.screenshot();
+    return page.evaluate(async (png) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let background = 0;
+      let text = 0;
+      let shield = 0;
+      let marker = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        const red = data[index];
+        const green = data[index + 1];
+        const blue = data[index + 2];
+        if (red < 60 && green > 200 && blue < 60) background++;
+        if (red > 200 && green < 60 && blue > 200) text++;
+        if (red > 200 && green < 60 && blue < 60) shield++;
+        if (red < 60 && green < 60 && blue > 200) marker++;
+      }
+      return { background, text, shield, marker };
+    }, screenshot.toString("base64"));
+  }
+
+  await expect
+    .poll(async () => (await basemapPixels()).marker)
+    .toBeGreaterThan(20);
+  expect(await basemapPixels()).toMatchObject({ text: 0, shield: 0 });
+
+  const result = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Hide map labels", action: "toggle" }],
+    }),
+  );
+  expect(
+    result.structuredContent?.ok ?? result.ok,
+    JSON.stringify(result),
+  ).toBe(true);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(async () => (await basemapPixels()).text)
+    .toBeGreaterThan(20);
+  expect((await basemapPixels()).shield).toBeGreaterThan(20);
+
+  await toggle.click();
+  await expect.poll(basemapPixels).toMatchObject({ text: 0, shield: 0 });
+  const { background, marker } = await basemapPixels();
+  expect(background).toBeGreaterThan(20);
+  expect(marker).toBeGreaterThan(20);
+});
+
 async function testDatumGrid(samples, origin = [3, 52]) {
   return Buffer.from(
     await writeArrayBuffer(samples, {
@@ -1017,7 +1164,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await act("Color by attribute", "press");
   await act("Coloring options", "setValue", ["Utilities"]);
   const capacityLegend = page.locator(".continuous-legend");
-  await expect(capacityLegend.getByTitle("1–1 (1)")).toBeAttached();
+  await expect(capacityLegend.getByTitle("0.95833–1 (1)")).toBeAttached();
   await trigger.focus();
   await act("Roof assessment", "press");
   await expect(dialog).toBeVisible();
@@ -1141,7 +1288,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
   await expect(utilities).toContainText("Weak · 20%");
   await expect(utilities).toContainText("Cutoffs 0–64");
   await expect(utilitiesSummary).toContainText("1 Weak · 1 Unscored");
-  await expect(capacityLegend.getByTitle("0.2–0.2 (1)")).toBeAttached();
+  await expect(capacityLegend.getByTitle("0.16667–0.20833 (1)")).toBeAttached();
   await expect(calculateCombinations).toBeEnabled();
   await expect(combinationResults).toHaveCount(0);
 
@@ -1154,7 +1301,7 @@ test("explains single-capacity assessments after import", async ({ page }) => {
 
   await act("Restore defaults", "press");
   await expect(utilities).toContainText("Feasible · 100%");
-  await expect(capacityLegend.getByTitle("1–1 (1)")).toBeAttached();
+  await expect(capacityLegend.getByTitle("0.95833–1 (1)")).toBeAttached();
   await act("Roof assessment", "press", ["Close"]);
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -1195,7 +1342,11 @@ test("uses fixed palettes for rooftop functions", async ({ page }) => {
   ];
   for (const [name, rampColor] of functions) {
     await selectFunction(name);
-    await expect(ramp).toHaveCSS("background-color", rampColor);
+    await expect
+      .poll(() =>
+        ramp.evaluate((element) => getComputedStyle(element).backgroundImage),
+      )
+      .toContain(`${rampColor} 0%`);
     await expect(toolbar).toHaveCount(0);
   }
 
@@ -1216,6 +1367,143 @@ test("uses fixed palettes for rooftop functions", async ({ page }) => {
       .locator(".legend-swatch"),
   ).toHaveCSS("background-color", "rgb(254, 196, 79)");
   await search.press("Escape");
+});
+
+test("selects rooftop capacity bands and filters colors by load-bearing capacity", async ({
+  page,
+}) => {
+  const viewport = { width: 1100, height: 650 };
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await registerAgentTools(page);
+  await page.goto("/");
+  const source = JSON.parse(cityJson([4.47, 51.917, 0]));
+  const { building } = source.CityObjects;
+  const observations = [
+    { "mr_roof-gradient": 66, "mr_roof-compactness": 1 },
+    { "mr_roof-gradient": 30 },
+    {},
+    { "mr_roof-gradient": 63, "mr_roof-compactness": 1 },
+    { "mr_roof-gradient": 62.5, "mr_roof-compactness": 1 },
+  ];
+  const loadBearingLimits = [4, undefined, 2, 2, 4];
+  const vertices = source.vertices;
+  source.vertices = [];
+  source.CityObjects = Object.fromEntries(
+    observations.map((attributes, index) => {
+      const object = structuredClone(building);
+      object.attributes = {
+        "+building-load-bearing-capacity": loadBearingLimits[index],
+      };
+      const geometry = object.geometry[0];
+      geometry.boundaries = geometry.boundaries.map((shell) =>
+        shell.map((face) =>
+          face.map((ring) =>
+            ring.map((vertex) => vertex + vertices.length * index),
+          ),
+        ),
+      );
+      Object.assign(geometry.semantics.surfaces[0], attributes);
+      source.vertices.push(
+        ...vertices.map(([x, y, z]) => [x + 200 * index, y, z]),
+      );
+      return [`building-${index}`, object];
+    }),
+  );
+  await dropModel(
+    page.getByRole("main"),
+    "status.city.json",
+    JSON.stringify(source),
+  );
+
+  await page.getByRole("button", { name: "Color by attribute" }).click();
+  await page.getByRole("treeitem", { name: "Utilities" }).click();
+  const legend = page.getByRole("figure", { name: "Value distribution" });
+  const weak = legend.getByRole("button", { name: "Weak" });
+  const feasible = legend.getByRole("button", { name: "Feasible" });
+  const loadBearing = page.getByRole("switch", {
+    name: /pass the load-bearing check/,
+  });
+  await expect(legend.locator(".roof-capacity-excluded")).toHaveText(
+    "0 Excluded",
+  );
+  await expect(legend.locator(".roof-capacity-cutoff")).toHaveText("0.5");
+  await expect(weak).toHaveAttribute("aria-pressed", "false");
+  await expect(feasible).toHaveAttribute("aria-pressed", "false");
+  await expect(loadBearing).not.toBeChecked();
+
+  const capture = async () =>
+    (
+      await page.screenshot({
+        clip: { x: 0, y: 120, width: viewport.width, height: 255 },
+      })
+    ).toString("base64");
+  const allColors = await capture();
+  async function changedRoofs() {
+    return page.evaluate(
+      async ([before, after]) => {
+        async function pixels(png) {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height);
+        }
+        const [reference, current] = await Promise.all([
+          pixels(before),
+          pixels(after),
+        ]);
+        const differences = [0, 0, 0, 0, 0];
+        for (let offset = 0; offset < reference.data.length; offset += 4) {
+          const delta = Math.abs(reference.data[offset] - current.data[offset]);
+          if (delta <= 3) continue;
+          const x = (offset / 4) % reference.width;
+          differences[Math.floor((x * differences.length) / reference.width)] +=
+            1;
+        }
+        return differences.map((count) => count > 20);
+      },
+      [allColors, await capture()],
+    );
+  }
+
+  const result = await page.evaluate(() =>
+    window.appTools.get("act")({
+      steps: [{ ref: "Weak", action: "toggle" }],
+    }),
+  );
+  expect(
+    result.structuredContent?.ok ?? result.ok,
+    JSON.stringify(result),
+  ).toBe(true);
+  await expect(weak).toHaveAttribute("aria-pressed", "true");
+  await expect(legend.locator(".colormap-band")).toBeVisible();
+  await expect.poll(changedRoofs).toEqual([true, true, false, false, true]);
+
+  await feasible.click();
+  await expect(feasible).toHaveAttribute("aria-pressed", "true");
+  await expect(feasible).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect.poll(changedRoofs).toEqual([true, false, false, true, false]);
+  await feasible.click();
+  await expect(legend.locator(".colormap-band")).toHaveCount(0);
+  await expect.poll(changedRoofs).toEqual([false, false, false, false, false]);
+
+  await loadBearing.press("Space");
+  await expect(loadBearing).toBeChecked();
+  await expect.poll(changedRoofs).toEqual([false, true, false, true, false]);
+  await expect(legend.getByTitle("0.95833–1 (1)")).toBeAttached();
+
+  const field = page.getByRole("button", { name: "Color by attribute" });
+  await field.click();
+  await page.getByRole("treeitem", { name: "Mobility" }).click();
+  await expect(loadBearing).toBeChecked();
+  await expect.poll(changedRoofs).toEqual([true, true, false, true, true]);
+  await field.click();
+  await page.getByRole("treeitem", { name: "Utilities" }).click();
+  await loadBearing.press("Space");
+  await expect.poll(changedRoofs).toEqual([false, false, false, false, false]);
 });
 
 test("colors object and semantic surface fields and resets on replacement", async ({
@@ -1301,7 +1589,7 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   ).toBeVisible();
   await tree.getByRole("treeitem", { name: "Utilities" }).click();
   await expect(field).toHaveText("Utilities");
-  await expect(legend.getByTitle("0.6–0.6 (1)")).toBeAttached();
+  await expect(legend.getByTitle("0.58333–0.625 (1)")).toBeAttached();
   await expect(legend.locator(".missing-values")).toHaveCount(0);
   await expect
     .poll(async () => (await renderedRoof()).equals(defaultRoof))
@@ -1334,6 +1622,9 @@ test("colors object and semantic surface fields and resets on replacement", asyn
   await page.keyboard.press("Enter");
   await expect(field).toBeFocused();
   await expect(field).toHaveText("pitch (surface)");
+  await expect(
+    page.getByRole("switch", { name: /pass the load-bearing check/ }),
+  ).toHaveCount(0);
   await expect(legend).toContainText("1 missing");
   const missingSwatch = legend.locator(".missing-values .legend-swatch");
   await expect(missingSwatch).toHaveCSS(

@@ -4,6 +4,39 @@ import { terrain } from "./map-config";
 import { defaultModelColors } from "./model-colors";
 
 class MultiRoofsMapViewer extends MapCityJsonViewer {
+  #labelsHidden = false;
+  #labelLayerVisibility = new Map();
+
+  setLabelsHidden(hidden) {
+    this.#labelsHidden = hidden;
+    if (hidden) {
+      this.#hideLabelLayers();
+      return;
+    }
+    for (const [id, visibility] of this.#labelLayerVisibility) {
+      if (this.map.getLayer(id)) {
+        this.map.setLayoutProperty(id, "visibility", visibility);
+      }
+    }
+    this.#labelLayerVisibility.clear();
+  }
+
+  onStyleLoad() {
+    super.onStyleLoad();
+    this.#labelLayerVisibility.clear();
+    if (this.#labelsHidden) this.#hideLabelLayers();
+  }
+
+  #hideLabelLayers() {
+    for (const layer of this.map.getStyle()?.layers ?? []) {
+      if (layer.type !== "symbol" || !layer.layout?.["text-field"]) continue;
+      const { visibility } = layer.layout;
+      if (visibility === "none") continue;
+      this.#labelLayerVisibility.set(layer.id, visibility);
+      this.map.setLayoutProperty(layer.id, "visibility", "none");
+    }
+  }
+
   refreshAttributionControl() {
     if (!this.map) return;
     this.attributionObserver?.disconnect();

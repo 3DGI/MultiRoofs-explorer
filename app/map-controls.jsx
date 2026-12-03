@@ -6,7 +6,9 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from "@ui-sdk/react/collapsible";
+import { Toggle } from "@ui-sdk/react/toggle";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
+import { Captions, CaptionsOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 function readNavigation(map) {
@@ -20,9 +22,12 @@ function readNavigation(map) {
   };
 }
 
-export function MapNavigation({ map }) {
+export function MapNavigation({ viewer }) {
+  const { map } = viewer;
   const [navigation, setNavigation] = useState(() => readNavigation(map));
+  const [labelsHidden, setLabelsHidden] = useState(false);
   const stopDrag = useRef(null);
+  const LabelIcon = labelsHidden ? CaptionsOff : Captions;
 
   useEffect(() => {
     function update() {
@@ -126,6 +131,17 @@ export function MapNavigation({ map }) {
           </g>
         </svg>
       </ToolbarButton>
+      <Toggle
+        aria-label="Hide map labels"
+        title={labelsHidden ? "Show map labels" : "Hide map labels"}
+        pressed={labelsHidden}
+        onPressedChange={(hidden) => {
+          viewer.setLabelsHidden(hidden);
+          setLabelsHidden(hidden);
+        }}
+      >
+        <LabelIcon aria-hidden="true" />
+      </Toggle>
     </Toolbar>
   );
 }

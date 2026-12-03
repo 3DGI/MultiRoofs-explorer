@@ -555,7 +555,7 @@ test("navigates the map with the keyboard and draggable compass", async ({
   await expect(needle).toHaveAttribute("transform", northCompass);
 });
 
-test("hides and restores basemap labels with road shields", async ({
+test("switches basemaps and preserves the road label and shield setting", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 550, height: 480 });
@@ -581,57 +581,67 @@ test("hides and restores basemap labels with road shields", async ({
       ),
     }),
   );
-  await page.route(basemapUrl, async (route) => {
-    await styleReady;
-    await route.fulfill({
-      json: {
-        version: 8,
-        sprite,
-        sources: {
-          basemap: {
-            type: "geojson",
-            data: {
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [4.4704, 51.9173] },
-              properties: { label: "Test label" },
-            },
+  function labelStyle(background) {
+    return {
+      version: 8,
+      sprite,
+      sources: {
+        basemap: {
+          type: "geojson",
+          data: {
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [4.4704, 51.9173] },
+            properties: { label: "Test label" },
           },
         },
-        layers: [
-          {
-            id: "background",
-            type: "background",
-            paint: { "background-color": "#00ff00" },
-          },
-          {
-            id: "basemap-label",
-            type: "symbol",
-            source: "basemap",
-            layout: {
-              "icon-image": "shield",
-              "icon-offset": [0, -72],
-              "icon-allow-overlap": true,
-              "text-field": ["get", "label"],
-              "text-size": 24,
-              "text-offset": [0, -3],
-              "text-allow-overlap": true,
-            },
-            paint: { "text-color": "#ff00ff" },
-          },
-          {
-            id: "basemap-marker",
-            type: "symbol",
-            source: "basemap",
-            layout: {
-              "icon-image": "marker",
-              "icon-offset": [80, -72],
-              "icon-allow-overlap": true,
-            },
-          },
-        ],
       },
-    });
+      layers: [
+        {
+          id: "background",
+          type: "background",
+          paint: { "background-color": background },
+        },
+        {
+          id: "basemap-label",
+          type: "symbol",
+          source: "basemap",
+          layout: {
+            "icon-image": "shield",
+            "icon-offset": [0, -72],
+            "icon-allow-overlap": true,
+            "text-field": ["get", "label"],
+            "text-size": 24,
+            "text-offset": [0, -3],
+            "text-allow-overlap": true,
+          },
+          paint: { "text-color": "#ff00ff" },
+        },
+        {
+          id: "basemap-marker",
+          type: "symbol",
+          source: "basemap",
+          layout: {
+            "icon-image": "marker",
+            "icon-offset": [80, -72],
+            "icon-allow-overlap": true,
+          },
+        },
+      ],
+    };
+  }
+  await page.route(basemapUrl, async (route) => {
+    await styleReady;
+    await route.fulfill({ json: labelStyle("#00ff00") });
   });
+  let brightUnavailable = true;
+  await page.route("https://tiles.openfreemap.org/styles/bright", (route) =>
+    brightUnavailable
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({ json: labelStyle("#ffff00") }),
+  );
+  await page.route("https://tiles.openfreemap.org/styles/liberty", (route) =>
+    route.fulfill({ json: labelStyle("#00ffff") }),
+  );
   await page.goto("/");
   await dropModel(
     page.getByRole("main"),
@@ -639,13 +649,23 @@ test("hides and restores basemap labels with road shields", async ({
     cityJson([4.47, 51.917, 0]),
   );
 
-  const toggle = page.getByRole("button", { name: "Hide map labels" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Reset north and tilt" }).focus();
+  const picker = page.getByRole("button", { name: "Basemap style" });
+  const styles = page.getByRole("menu", { name: "Basemap style" });
+  const toggle = styles.getByRole("menuitemcheckbox", {
+    name: "Show map labels",
+  });
+  const compass = page.getByRole("button", { name: "Reset north and tilt" });
+  await compass.focus();
   await page.keyboard.press("ArrowDown");
+  await expect(picker).toBeFocused();
+  await picker.press("Enter");
+  await expect(styles.getByRole("separator")).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("End");
   await expect(toggle).toBeFocused();
   await toggle.press("Space");
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("Escape");
   releaseStyle();
 
   async function basemapPixels() {
@@ -659,6 +679,8 @@ test("hides and restores basemap labels with road shields", async ({
       context.drawImage(image, 0, 0);
       const { data } = context.getImageData(0, 0, image.width, image.height);
       let background = 0;
+      let bright = 0;
+      let liberty = 0;
       let text = 0;
       let shield = 0;
       let marker = 0;
@@ -667,11 +689,13 @@ test("hides and restores basemap labels with road shields", async ({
         const green = data[index + 1];
         const blue = data[index + 2];
         if (red < 60 && green > 200 && blue < 60) background++;
+        if (red > 200 && green > 200 && blue < 60) bright++;
+        if (red < 60 && green > 200 && blue > 200) liberty++;
         if (red > 200 && green < 60 && blue > 200) text++;
         if (red > 200 && green < 60 && blue < 60) shield++;
         if (red < 60 && green < 60 && blue > 200) marker++;
       }
-      return { background, text, shield, marker };
+      return { background, bright, liberty, text, shield, marker };
     }, screenshot.toString("base64"));
   }
 
@@ -682,24 +706,75 @@ test("hides and restores basemap labels with road shields", async ({
 
   const result = await page.evaluate(() =>
     window.appTools.get("act")({
-      steps: [{ ref: "Hide map labels", action: "toggle" }],
+      steps: [
+        { ref: "Basemap style", action: "press", args: ["Show map labels"] },
+      ],
     }),
   );
   expect(
     result.structuredContent?.ok ?? result.ok,
     JSON.stringify(result),
   ).toBe(true);
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
   await expect
     .poll(async () => (await basemapPixels()).text)
     .toBeGreaterThan(20);
   expect((await basemapPixels()).shield).toBeGreaterThan(20);
 
+  await picker.click();
   await toggle.click();
+  await page.keyboard.press("Escape");
   await expect.poll(basemapPixels).toMatchObject({ text: 0, shield: 0 });
   const { background, marker } = await basemapPixels();
   expect(background).toBeGreaterThan(20);
   expect(marker).toBeGreaterThan(20);
+
+  const positron = styles.getByRole("menuitemradio", { name: "Positron" });
+  const bright = styles.getByRole("menuitemradio", { name: "Bright" });
+  const liberty = styles.getByRole("menuitemradio", { name: "Liberty" });
+  const camera = await compass.locator("g").getAttribute("transform");
+  await picker.click();
+  await expect(positron).toHaveAttribute("aria-checked", "true");
+  await bright.click();
+  const error = page.getByRole("listitem", {
+    name: "Could not load the Bright basemap.",
+  });
+  await expect(error).toBeVisible();
+  expect((await basemapPixels()).background).toBeGreaterThan(20);
+  await error.getByRole("button", { name: "Dismiss notification" }).click();
+
+  brightUnavailable = false;
+  await picker.click();
+  await expect(positron).toHaveAttribute("aria-checked", "true");
+  await bright.click();
+  await expect
+    .poll(async () => (await basemapPixels()).bright)
+    .toBeGreaterThan(20);
+  expect(await basemapPixels()).toMatchObject({ text: 0, shield: 0 });
+
+  await picker.click();
+  await expect(bright).toHaveAttribute("aria-checked", "true");
+  await liberty.click();
+  await expect
+    .poll(async () => (await basemapPixels()).liberty)
+    .toBeGreaterThan(20);
+  expect(await basemapPixels()).toMatchObject({ text: 0, shield: 0 });
+  await expect(compass.locator("g")).toHaveAttribute("transform", camera);
+  await picker.click();
+  await expect(liberty).toHaveAttribute("aria-checked", "true");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(async () => (await basemapPixels()).shield)
+    .toBeGreaterThan(20);
+
+  await picker.click();
+  await positron.click();
+  await expect
+    .poll(async () => (await basemapPixels()).background)
+    .toBeGreaterThan(20);
 });
 
 async function testDatumGrid(samples, origin = [3, 52]) {
@@ -1043,6 +1118,7 @@ test("the ui-sdk agent can operate the menu, map controls, and notifications", a
     "Zoom in",
     "Zoom out",
     "Reset north and tilt",
+    "Basemap style",
     "Map attribution",
   ]) {
     expect(JSON.stringify(entries)).toContain(label);

@@ -1,4 +1,12 @@
 const reEarthMapboxUrl = "https://terrain.reearth.land/mapbox";
+const openFreeMapStylesUrl = "https://tiles.openfreemap.org/styles";
+
+export const defaultBasemapStyle = "Positron";
+export const basemapStyleUrls = {
+  Positron: `${openFreeMapStylesUrl}/positron`,
+  Bright: `${openFreeMapStylesUrl}/bright`,
+  Liberty: `${openFreeMapStylesUrl}/liberty`,
+};
 
 export const projectionRequestTimeout = 15_000;
 

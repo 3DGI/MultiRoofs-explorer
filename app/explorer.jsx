@@ -346,7 +346,14 @@ export default function Explorer() {
 
       {model && (
         <>
-          <MapNavigation viewer={model.viewer} />
+          <MapNavigation
+            viewer={model.viewer}
+            onBasemapError={(style, error) =>
+              toast.error(`Could not load the ${style} basemap.`, {
+                description: error instanceof Error ? error.message : undefined,
+              })
+            }
+          />
           <AttributeColormap
             key={model.request}
             dataset={model.dataset}

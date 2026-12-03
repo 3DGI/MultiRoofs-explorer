@@ -121,7 +121,12 @@
   font-size: 0.875rem;
 }
 
-.app-menu [data-slot="menu-item"] {
+.app-menu
+  :is(
+    [data-slot="menu-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-checkbox-item"]
+  ) {
   min-height: 2.5rem;
   cursor: pointer;
 }
@@ -141,7 +146,7 @@
   padding: 0.1875rem;
 }
 
-.map-navigation :is([data-slot="toolbar-button"], [data-slot="toggle"]),
+.map-navigation :is([data-slot="toolbar-button"], .basemap-trigger),
 .map-attribution [data-slot="collapsible-trigger"] {
   display: grid;
   place-items: center;

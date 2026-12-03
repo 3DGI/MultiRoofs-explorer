@@ -6,10 +6,20 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from "@ui-sdk/react/collapsible";
-import { Toggle } from "@ui-sdk/react/toggle";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
-import { Captions, CaptionsOff } from "lucide-react";
+import { Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { basemapStyleUrls, defaultBasemapStyle } from "./map-config";
 
 function readNavigation(map) {
   const zoom = map.getZoom();
@@ -22,12 +32,13 @@ function readNavigation(map) {
   };
 }
 
-export function MapNavigation({ viewer }) {
+export function MapNavigation({ viewer, onBasemapError }) {
   const { map } = viewer;
   const [navigation, setNavigation] = useState(() => readNavigation(map));
   const [labelsHidden, setLabelsHidden] = useState(false);
+  const [basemapStyle, setBasemapStyle] = useState(defaultBasemapStyle);
+  const basemapRequest = useRef(null);
   const stopDrag = useRef(null);
-  const LabelIcon = labelsHidden ? CaptionsOff : Captions;
 
   useEffect(() => {
     function update() {
@@ -48,8 +59,30 @@ export function MapNavigation({ viewer }) {
       map.off("move", update);
       map.off("resize", update);
       stopDrag.current?.();
+      basemapRequest.current?.abort();
     };
   }, [map]);
+
+  async function changeBasemap(style) {
+    basemapRequest.current?.abort();
+    const request = new AbortController();
+    basemapRequest.current = request;
+    try {
+      // VIMOC detaches its 3D layer for a style swap. Wait for the download first.
+      const response = await fetch(basemapStyleUrls[style], {
+        signal: request.signal,
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const definition = await response.json();
+      if (request.signal.aborted) return;
+      viewer.setBasemapStyle(definition);
+      setBasemapStyle(style);
+    } catch (error) {
+      if (!request.signal.aborted) onBasemapError(style, error);
+    } finally {
+      if (basemapRequest.current === request) basemapRequest.current = null;
+    }
+  }
 
   function startCompassDrag(event) {
     if (!event.isPrimary || event.button !== 0) return;
@@ -131,17 +164,44 @@ export function MapNavigation({ viewer }) {
           </g>
         </svg>
       </ToolbarButton>
-      <Toggle
-        aria-label="Hide map labels"
-        title={labelsHidden ? "Show map labels" : "Hide map labels"}
-        pressed={labelsHidden}
-        onPressedChange={(hidden) => {
-          viewer.setLabelsHidden(hidden);
-          setLabelsHidden(hidden);
-        }}
-      >
-        <LabelIcon aria-hidden="true" />
-      </Toggle>
+      <Menu>
+        <ToolbarButton
+          render={<MenuTrigger />}
+          className="basemap-trigger"
+          aria-label="Basemap style"
+          title={`Basemap style (${basemapStyle})`}
+        >
+          <Layers aria-hidden="true" />
+        </ToolbarButton>
+        <MenuContent
+          className="app-menu"
+          aria-label="Basemap style"
+          side="left"
+          align="start"
+          sideOffset={8}
+        >
+          <MenuRadioGroup value={basemapStyle} onValueChange={changeBasemap}>
+            {Object.keys(basemapStyleUrls).map((style) => (
+              <MenuRadioItem key={style} value={style} closeOnSelect>
+                <MenuItemIndicator keepMounted />
+                {style}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+          <MenuSeparator />
+          <MenuCheckboxItem
+            value="show-labels"
+            checked={!labelsHidden}
+            onCheckedChange={(visible) => {
+              viewer.setLabelsHidden(!visible);
+              setLabelsHidden(!visible);
+            }}
+          >
+            <MenuItemIndicator keepMounted />
+            Show map labels
+          </MenuCheckboxItem>
+        </MenuContent>
+      </Menu>
     </Toolbar>
   );
 }

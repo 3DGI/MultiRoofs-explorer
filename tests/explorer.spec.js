@@ -651,6 +651,8 @@ test("switches basemaps and preserves the road label and shield setting", async 
 
   const picker = page.getByRole("button", { name: "Basemap style" });
   const styles = page.getByRole("menu", { name: "Basemap style" });
+  const navigation = page.getByRole("toolbar", { name: "Map navigation" });
+  const closedToolbar = await navigation.boundingBox();
   const toggle = styles.getByRole("menuitemcheckbox", {
     name: "Show map labels",
   });
@@ -659,6 +661,9 @@ test("switches basemaps and preserves the road label and shield setting", async 
   await page.keyboard.press("ArrowDown");
   await expect(picker).toBeFocused();
   await picker.press("Enter");
+  await expect(styles).toBeVisible();
+  await expect(navigation.getByRole("menu")).toHaveCount(0);
+  expect(await navigation.boundingBox()).toEqual(closedToolbar);
   const mapStyles = styles.getByRole("group", { name: "Map style" });
   await expect(mapStyles.getByRole("menuitemradio")).toHaveCount(3);
   await expect(mapStyles.locator(".basemap-palette")).toHaveCount(3);

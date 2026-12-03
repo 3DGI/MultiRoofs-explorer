@@ -120,52 +120,52 @@ export function MapNavigation({ viewer, onBasemapError }) {
   }
 
   return (
-    <Toolbar
-      className="map-navigation"
-      orientation="vertical"
-      aria-label="Map navigation"
-    >
-      <ToolbarButton
-        aria-label="Zoom in"
-        title="Zoom in"
-        disabled={!navigation.canZoomIn}
-        onClick={(event) =>
-          map.zoomIn({}, { originalEvent: event.nativeEvent })
-        }
+    <Menu>
+      <Toolbar
+        className="map-navigation"
+        orientation="vertical"
+        aria-label="Map navigation"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </ToolbarButton>
-      <ToolbarButton
-        aria-label="Zoom out"
-        title="Zoom out"
-        disabled={!navigation.canZoomOut}
-        onClick={(event) =>
-          map.zoomOut({}, { originalEvent: event.nativeEvent })
-        }
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12h14" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </ToolbarButton>
-      <ToolbarButton
-        className="map-compass"
-        aria-label="Reset north and tilt"
-        title="Drag to rotate or tilt. Click to reset north and tilt."
-        onPointerDown={startCompassDrag}
-        onClick={(event) =>
-          map.resetNorthPitch({}, { originalEvent: event.nativeEvent })
-        }
-      >
-        <svg aria-hidden="true" viewBox="-12 -12 24 24">
-          <g transform={navigation.compassTransform}>
-            <path d="M0-9 5 0H-5Z" fill="currentColor" />
-            <path d="M0 9 5 0H-5Z" fill="currentColor" opacity=".55" />
-          </g>
-        </svg>
-      </ToolbarButton>
-      <Menu>
+        <ToolbarButton
+          aria-label="Zoom in"
+          title="Zoom in"
+          disabled={!navigation.canZoomIn}
+          onClick={(event) =>
+            map.zoomIn({}, { originalEvent: event.nativeEvent })
+          }
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          aria-label="Zoom out"
+          title="Zoom out"
+          disabled={!navigation.canZoomOut}
+          onClick={(event) =>
+            map.zoomOut({}, { originalEvent: event.nativeEvent })
+          }
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          className="map-compass"
+          aria-label="Reset north and tilt"
+          title="Drag to rotate or tilt. Click to reset north and tilt."
+          onPointerDown={startCompassDrag}
+          onClick={(event) =>
+            map.resetNorthPitch({}, { originalEvent: event.nativeEvent })
+          }
+        >
+          <svg aria-hidden="true" viewBox="-12 -12 24 24">
+            <g transform={navigation.compassTransform}>
+              <path d="M0-9 5 0H-5Z" fill="currentColor" />
+              <path d="M0 9 5 0H-5Z" fill="currentColor" opacity=".55" />
+            </g>
+          </svg>
+        </ToolbarButton>
         <ToolbarButton
           render={<MenuTrigger />}
           className="basemap-trigger"
@@ -174,42 +174,42 @@ export function MapNavigation({ viewer, onBasemapError }) {
         >
           <MapIcon aria-hidden="true" />
         </ToolbarButton>
-        <MenuContent
-          className="app-menu"
-          aria-label="Basemap style"
-          side="left"
-          align="start"
-          sideOffset={8}
+      </Toolbar>
+      <MenuContent
+        className="app-menu"
+        aria-label="Basemap style"
+        side="left"
+        align="start"
+        sideOffset={8}
+      >
+        <MenuRadioGroup value={basemapStyle} onValueChange={changeBasemap}>
+          <MenuGroupLabel>Map style</MenuGroupLabel>
+          {Object.entries(basemapStyles).map(([style, { palette }]) => (
+            <MenuRadioItem key={style} value={style} closeOnSelect>
+              <MenuItemIndicator keepMounted />
+              {style}
+              <span className="basemap-palette" aria-hidden="true">
+                {palette.map((color) => (
+                  <span key={color} style={{ backgroundColor: color }} />
+                ))}
+              </span>
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuCheckboxItem
+          value="show-labels"
+          checked={!labelsHidden}
+          onCheckedChange={(visible) => {
+            viewer.setLabelsHidden(!visible);
+            setLabelsHidden(!visible);
+          }}
         >
-          <MenuRadioGroup value={basemapStyle} onValueChange={changeBasemap}>
-            <MenuGroupLabel>Map style</MenuGroupLabel>
-            {Object.entries(basemapStyles).map(([style, { palette }]) => (
-              <MenuRadioItem key={style} value={style} closeOnSelect>
-                <MenuItemIndicator keepMounted />
-                {style}
-                <span className="basemap-palette" aria-hidden="true">
-                  {palette.map((color) => (
-                    <span key={color} style={{ backgroundColor: color }} />
-                  ))}
-                </span>
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          <MenuSeparator />
-          <MenuCheckboxItem
-            value="show-labels"
-            checked={!labelsHidden}
-            onCheckedChange={(visible) => {
-              viewer.setLabelsHidden(!visible);
-              setLabelsHidden(!visible);
-            }}
-          >
-            <MenuItemIndicator keepMounted />
-            Show map labels
-          </MenuCheckboxItem>
-        </MenuContent>
-      </Menu>
-    </Toolbar>
+          <MenuItemIndicator keepMounted />
+          Show map labels
+        </MenuCheckboxItem>
+      </MenuContent>
+    </Menu>
   );
 }
 

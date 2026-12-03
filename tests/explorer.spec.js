@@ -659,6 +659,9 @@ test("switches basemaps and preserves the road label and shield setting", async 
   await page.keyboard.press("ArrowDown");
   await expect(picker).toBeFocused();
   await picker.press("Enter");
+  const mapStyles = styles.getByRole("group", { name: "Map style" });
+  await expect(mapStyles.getByRole("menuitemradio")).toHaveCount(3);
+  await expect(mapStyles.locator(".basemap-palette")).toHaveCount(3);
   await expect(styles.getByRole("separator")).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("End");

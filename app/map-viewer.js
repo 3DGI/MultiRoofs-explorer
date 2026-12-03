@@ -1,6 +1,6 @@
 import { AmbientLight, HemisphereLight } from "three";
 import { MapCityJsonViewer } from "vimoc/maplibre/cityjson";
-import { basemapStyleUrls, defaultBasemapStyle, terrain } from "./map-config";
+import { basemapStyles, defaultBasemapStyle, terrain } from "./map-config";
 import { defaultModelColors } from "./model-colors";
 
 class MultiRoofsMapViewer extends MapCityJsonViewer {
@@ -87,7 +87,7 @@ export function createMapViewer(container, dataset) {
     showHillshade: false,
     fitOnLoad: false,
     config: {
-      mapStyleUrl: basemapStyleUrls[defaultBasemapStyle],
+      mapStyleUrl: basemapStyles[defaultBasemapStyle].url,
       terrainTileJsonUrl: showTerrain ? terrain.tileJsonUrl : undefined,
       terrainEncoding: terrain.encoding,
     },

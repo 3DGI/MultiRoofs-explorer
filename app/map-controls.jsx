@@ -10,6 +10,7 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroupLabel,
   MenuItemIndicator,
   MenuRadioGroup,
   MenuRadioItem,
@@ -19,7 +20,7 @@ import {
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import { Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { basemapStyleUrls, defaultBasemapStyle } from "./map-config";
+import { basemapStyles, defaultBasemapStyle } from "./map-config";
 
 function readNavigation(map) {
   const zoom = map.getZoom();
@@ -69,7 +70,7 @@ export function MapNavigation({ viewer, onBasemapError }) {
     basemapRequest.current = request;
     try {
       // VIMOC detaches its 3D layer for a style swap. Wait for the download first.
-      const response = await fetch(basemapStyleUrls[style], {
+      const response = await fetch(basemapStyles[style].url, {
         signal: request.signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -181,10 +182,16 @@ export function MapNavigation({ viewer, onBasemapError }) {
           sideOffset={8}
         >
           <MenuRadioGroup value={basemapStyle} onValueChange={changeBasemap}>
-            {Object.keys(basemapStyleUrls).map((style) => (
+            <MenuGroupLabel>Map style</MenuGroupLabel>
+            {Object.entries(basemapStyles).map(([style, { palette }]) => (
               <MenuRadioItem key={style} value={style} closeOnSelect>
                 <MenuItemIndicator keepMounted />
                 {style}
+                <span className="basemap-palette" aria-hidden="true">
+                  {palette.map((color) => (
+                    <span key={color} style={{ backgroundColor: color }} />
+                  ))}
+                </span>
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>

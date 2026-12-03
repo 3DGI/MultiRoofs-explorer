@@ -2,10 +2,19 @@ const reEarthMapboxUrl = "https://terrain.reearth.land/mapbox";
 const openFreeMapStylesUrl = "https://tiles.openfreemap.org/styles";
 
 export const defaultBasemapStyle = "Positron";
-export const basemapStyleUrls = {
-  Positron: `${openFreeMapStylesUrl}/positron`,
-  Bright: `${openFreeMapStylesUrl}/bright`,
-  Liberty: `${openFreeMapStylesUrl}/liberty`,
+export const basemapStyles = {
+  Positron: {
+    url: `${openFreeMapStylesUrl}/positron`,
+    palette: ["#f2f3f0", "#e6e9e5", "#c2c8ca", "#d5d5d5"],
+  },
+  Bright: {
+    url: `${openFreeMapStylesUrl}/bright`,
+    palette: ["#f8f4f0", "#d8e8c8", "#aecfe2", "#fc8"],
+  },
+  Liberty: {
+    url: `${openFreeMapStylesUrl}/liberty`,
+    palette: ["#f8f4f0", "#b0d59a", "#9ebdff", "#fc8"],
+  },
 };
 
 export const projectionRequestTimeout = 15_000;

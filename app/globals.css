@@ -138,6 +138,20 @@
   font-size: 0.75rem;
 }
 
+.basemap-palette {
+  display: flex;
+  flex: 0 0 3.75rem;
+  block-size: 0.875rem;
+  margin-inline-start: auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.25rem;
+}
+
+.basemap-palette > span {
+  flex: 1;
+}
+
 .map-navigation {
   position: absolute;
   inset-block-start: var(--app-inset);

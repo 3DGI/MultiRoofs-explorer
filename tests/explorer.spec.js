@@ -1457,7 +1457,7 @@ test("selects rooftop capacity bands and filters colors by load-bearing capacity
   await expect(legend).not.toContainText("Excluded");
   await expect(weak).toHaveAttribute("aria-pressed", "false");
   await expect(feasible).toHaveAttribute("aria-pressed", "false");
-  await expect(loadBearing).not.toBeChecked();
+  await expect(loadBearing).toBeChecked();
 
   const capture = async () =>
     (
@@ -1465,10 +1465,19 @@ test("selects rooftop capacity bands and filters colors by load-bearing capacity
         clip: { x: 0, y: 120, width: viewport.width, height: 255 },
       })
     ).toString("base64");
-  const allColors = await capture();
-  async function changedRoofs() {
+  const defaultLoadBearingColors = await capture();
+  await loadBearing.press("Space");
+  await expect(loadBearing).not.toBeChecked();
+  let allColors;
+  await expect
+    .poll(async () => {
+      allColors = await capture();
+      return allColors !== defaultLoadBearingColors;
+    })
+    .toBe(true);
+  async function changedRoofs(after) {
     return page.evaluate(
-      async ([before, after]) => {
+      async ([before, currentPng]) => {
         async function pixels(png) {
           const image = new Image();
           image.src = `data:image/png;base64,${png}`;
@@ -1480,7 +1489,7 @@ test("selects rooftop capacity bands and filters colors by load-bearing capacity
         }
         const [reference, current] = await Promise.all([
           pixels(before),
-          pixels(after),
+          pixels(currentPng),
         ]);
         const differences = [0, 0, 0, 0, 0];
         for (let offset = 0; offset < reference.data.length; offset += 4) {
@@ -1492,9 +1501,16 @@ test("selects rooftop capacity bands and filters colors by load-bearing capacity
         }
         return differences.map((count) => count > 20);
       },
-      [allColors, await capture()],
+      [allColors, after ?? (await capture())],
     );
   }
+  expect(await changedRoofs(defaultLoadBearingColors)).toEqual([
+    false,
+    true,
+    false,
+    true,
+    false,
+  ]);
 
   const result = await page.evaluate(() =>
     window.appTools.get("act")({

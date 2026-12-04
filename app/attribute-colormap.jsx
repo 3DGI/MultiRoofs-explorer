@@ -896,7 +896,7 @@ export function AttributeColormap({
   const groups = useMemo(() => fieldGroups(dataset), [dataset]);
   const [field, setField] = useState(null);
   const [capacityBand, setCapacityBand] = useState(null);
-  const [loadBearingOnly, setLoadBearingOnly] = useState(false);
+  const [loadBearingOnly, setLoadBearingOnly] = useState(true);
   const fieldTrigger = useRef(null);
   const [palettes, setPalettes] = useState({});
   const [reversals, setReversals] = useState({});
